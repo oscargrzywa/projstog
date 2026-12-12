@@ -181,10 +181,10 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "7. Pliki cookies",
         blocks: [
           {
-            text: "Strona nie korzysta z ciasteczek analitycznych, reklamowych ani śledzących. Nie ma tu Google Analytics, pikseli reklamowych, map ciepła ani nagrywania sesji.",
+            text: "Strona używa ciasteczek analitycznych Google Analytics 4 (Google Ireland Ltd.), które mierzą, jakie strony są odwiedzane. Uruchamiają się wyłącznie po Twojej zgodzie z banera, a adresy IP są anonimizowane. Nie ma tu pikseli reklamowych, map ciepła ani nagrywania sesji.",
           },
           {
-            text: "Jeśli w przyszłości takie narzędzia zostaną dodane, ta polityka zostanie zaktualizowana, a zgoda zostanie pozyskana przed uruchomieniem skryptów.",
+            text: "Odmowa nie ogranicza korzystania ze strony. Zgodę możesz wycofać w każdej chwili, usuwając dane strony w przeglądarce, po czym baner pojawi się ponownie.",
           },
           {
             text: "Ustawieniami ciasteczek zarządzasz w swojej przeglądarce — każda z popularnych przeglądarek pozwala je blokować i usuwać.",
@@ -350,10 +350,10 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "7. Cookies",
         blocks: [
           {
-            text: "This site uses no analytics, advertising or tracking cookies. There is no Google Analytics, no advertising pixel, no heatmaps and no session recording.",
+            text: "This site uses Google Analytics 4 analytics cookies (Google Ireland Ltd.) to measure which pages are visited. They run only after you consent in the banner, and IP addresses are anonymised. There is no advertising pixel, no heatmaps and no session recording.",
           },
           {
-            text: "If such tools are added in the future, this policy will be updated and consent will be collected before any script is loaded.",
+            text: "Declining does not limit your use of the site. You can withdraw consent at any time by clearing the site data in your browser, after which the banner appears again.",
           },
           {
             text: "Cookie settings are managed in your browser — every popular browser lets you block and delete them.",

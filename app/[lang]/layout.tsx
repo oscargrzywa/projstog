@@ -8,6 +8,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { Cursor } from "@/components/Cursor";
+import { CookieConsent } from "@/components/CookieConsent";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { localBusinessSchema } from "@/lib/schema";
 import { SITE } from "@/content/site";
@@ -76,6 +77,7 @@ export default async function RootLayout({
             i przy prefers-reduced-motion. */}
         <SmoothScroll />
         <Cursor />
+        <CookieConsent locale={locale} />
       </body>
     </html>
   );
