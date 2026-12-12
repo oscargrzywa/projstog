@@ -62,6 +62,9 @@ export const SITE = {
    */
   areaServed: { country: "PL", name: "Polska" },
 
+  /** Godziny pracy — identyczne jak w wizytówce Google (pn–pt 9–17). */
+  hours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "17:00" },
+
   social: {
     instagram: "https://www.instagram.com/oscargrzywa",
     linkedin: "https://www.linkedin.com/in/oscar-grzywa",
