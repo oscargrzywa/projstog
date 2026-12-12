@@ -68,9 +68,13 @@ export function localBusinessSchema(locale: Locale) {
     },
     /* Wskazuje wprost wizytówkę Google — spina stronę z profilem w Mapach. */
     hasMap: SITE.mapsUrl,
-    /* Celowo bez `openingHoursSpecification` — strona nie podaje godzin
-       pracy (decyzja właściciela, 2026-10-09), a dane strukturalne nie
-       mogą mówić więcej niż treść. */
+    /* Godziny zgodne z wizytówką Google i z treścią /kontakt (2026-12-12). */
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: SITE.hours.days,
+      opens: SITE.hours.opens,
+      closes: SITE.hours.closes,
+    },
     founder: { "@type": "Person", "@id": OWNER_ID, name: SITE.owner },
     taxID: SITE.nip,
     identifier: { "@type": "PropertyValue", propertyID: "REGON", value: SITE.regon },
