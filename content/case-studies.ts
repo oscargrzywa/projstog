@@ -20,6 +20,79 @@ import type { CaseStudy } from "@/lib/cms/types";
 const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
   pl: [
     {
+      slug: "skalniak24",
+      name: "Skalniak",
+      domain: "skalniak24.pl",
+      url: "https://skalniak24.pl",
+      industry: "maszyny ogrodnicze i serwis",
+      location: "Sędziszów Małopolski",
+      outcome:
+        "Strona sklepu i serwisu maszyn ogrodniczych, na której klient przegląda traktorki, kosiarki, roboty koszące i pilarki, a o raty, serwis i wysyłkę kurierem pyta bez wizyty w sklepie.",
+      tech: ["Next.js", "React"],
+      order: -2,
+      body: [
+        { type: "paragraph", text: "Skalniak to sklep ogrodniczy w Sędziszowie Małopolskim z własnym serwisem. W ofercie są traktorki, kosiarki, roboty koszące, odśnieżarki, pilarki i agregaty." },
+        { type: "heading", level: 2, text: "Co było do zrobienia" },
+        { type: "paragraph", text: "Pokazać szeroki asortyment tak, żeby klient szybko trafił na właściwą kategorię, i od razu dać mu odpowiedzi na pytania, które zadaje przed zakupem: czy jest serwis, czy można kupić na raty i czy sprzęt dojedzie kurierem." },
+        { type: "heading", level: 2, text: "Co dostał klient" },
+        { type: "list", ordered: false, items: ["Strona z podziałem oferty na kategorie maszyn", "Informacje o serwisie, ratach i wysyłce kurierem w całej Polsce na widoku", "Lokalizacja sklepu w Sędziszowie Małopolskim i dane kontaktowe na każdej podstronie", "Strona zbudowana w Next.js, więc szybko ładuje się też na telefonie"] },
+      ],
+      seo: {
+        title: "Skalniak — strona sklepu i serwisu maszyn ogrodniczych | PROJSTOG",
+        description:
+          "Strona sklepu ogrodniczego z serwisem z Sędziszowa Małopolskiego: kategorie maszyn, raty, wysyłka kurierem. Next.js.",
+      },
+    },
+    {
+      slug: "uszczelki-podkladki",
+      name: "Uszczelki i podkładki",
+      domain: "uszczelkipodkladki.com.pl",
+      url: "https://uszczelkipodkladki.com.pl",
+      industry: "producent uszczelek i podkładek",
+      location: "Sokołów Małopolski",
+      outcome:
+        "Katalog producenta podkładek i uszczelek metalowych, w którym klient wybiera materiał, wpisuje trzy wymiary i od razu pyta o cenę albo wymiar na zamówienie.",
+      tech: ["Next.js", "React"],
+      order: -1,
+      body: [
+        { type: "paragraph", text: "Zakład w Sokołowie Małopolskim produkuje uszczelki i podkładki miedziane, aluminiowe, fibrowe, stalowe i z innych materiałów. W katalogu jest ponad 400 wymiarów, a nietypowe wykonuje na zamówienie." },
+        { type: "heading", level: 2, text: "Co było do zrobienia" },
+        { type: "paragraph", text: "Klient przychodzi z konkretną częścią w ręku: podkładką pod wtryskiwacz, przewód ciśnieniowy albo do ciągnika. Strona miała pozwolić mu znaleźć ją bez dzwonienia, a gdy jej nie ma w katalogu, zamówić na własny wymiar." },
+        { type: "heading", level: 2, text: "Co dostał klient" },
+        { type: "list", ordered: false, items: ["Katalog podzielony na grupy materiałów, z grubościami i liczbą wymiarów", "Wyszukiwarka po trzech wymiarach: średnica wewnętrzna, zewnętrzna i grubość", "Formularz „Zapytaj o ten wymiar” wymagający tylko telefonu albo e-maila", "Numer telefonu i informacja o wysyłce paczek w całej Polsce na wierzchu"] },
+        { type: "paragraph", text: "Całość stoi na Next.js. Strona jest tak zaprojektowana, żeby warsztat albo hurtownia znaleźli właściwą podkładkę w kilka sekund." },
+      ],
+      seo: {
+        title: "Uszczelki i podkładki — katalog producenta | PROJSTOG",
+        description:
+          "Strona producenta uszczelek i podkładek metalowych z Sokołowa Małopolskiego: katalog wymiarów, wyszukiwarka po trzech wymiarach, zapytanie o wymiar. Next.js.",
+      },
+    },
+    {
+      slug: "saunomors",
+      name: "Saunomors",
+      domain: "saunomors.pl",
+      url: "https://saunomors.pl",
+      industry: "sauna i balia nad stawem",
+      location: "Krasne",
+      outcome:
+        "Strona obiektu z sauną, balią, morsowaniem i ogniskiem nad stawem 15 minut od Rzeszowa, na której gość wybiera atrakcje i rezerwuje termin online.",
+      tech: ["Strona WWW", "Rezerwacja online"],
+      order: 0,
+      body: [
+        { type: "paragraph", text: "Saunomors w Krasnem, 15 minut od centrum Rzeszowa, to sauna opalana drewnem, balia z hydromasażem, miejsce do morsowania w stawie i zadaszona altana z paleniskiem. Obiekt wynajmuje się na wyłączność dla jednej grupy." },
+        { type: "heading", level: 2, text: "Co było do zrobienia" },
+        { type: "paragraph", text: "Pokazać klimat miejsca i od razu dać gościowi wszystko, czego potrzebuje do decyzji: co jest na miejscu, ile to kosztuje i jak zarezerwować termin." },
+        { type: "heading", level: 2, text: "Co dostał klient" },
+        { type: "list", ordered: false, items: ["Wybór atrakcji z cennikiem i rezerwacją online", "Opis rytuału saunowania krok po kroku", "Galeria miejsca i opinie z wizytówki Google", "Dane dojazdu i kontakt telefoniczny na wierzchu"] },
+      ],
+      seo: {
+        title: "Saunomors — strona obiektu z rezerwacją online | PROJSTOG",
+        description:
+          "Strona obiektu z sauną, balią i ogniskiem nad stawem pod Rzeszowem: atrakcje, galeria, opinie, rezerwacja terminu online.",
+      },
+    },
+    {
       slug: "finanse-szelagowski",
       name: "Finanse Adam Szelągowski",
       domain: "finanseszelagowski.pl",
@@ -331,6 +404,79 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
   ],
 
   en: [
+    {
+      slug: "skalniak24",
+      name: "Skalniak",
+      domain: "skalniak24.pl",
+      url: "https://skalniak24.pl",
+      industry: "garden machinery and service",
+      location: "Sędziszów Małopolski",
+      outcome:
+        "A site for a garden machinery shop and workshop where customers browse tractors, mowers, robotic mowers and chainsaws, and ask about instalments, servicing and courier delivery without visiting the shop.",
+      tech: ["Next.js", "React"],
+      order: -2,
+      body: [
+        { type: "paragraph", text: "Skalniak is a garden machinery shop in Sędziszów Małopolski with its own workshop. The range covers ride-on mowers, lawn mowers, robotic mowers, snow blowers, chainsaws and generators." },
+        { type: "heading", level: 2, text: "The problem" },
+        { type: "paragraph", text: "Show a wide range so customers reach the right category fast, and answer the questions people ask before buying: is there a workshop, can I pay in instalments, will it arrive by courier." },
+        { type: "heading", level: 2, text: "What the client got" },
+        { type: "list", ordered: false, items: ["A site that splits the range into machine categories", "Servicing, instalments and nationwide courier delivery stated up front", "The shop location in Sędziszów Małopolski and contact details on every page", "Built in Next.js, so it loads quickly on a phone too"] },
+      ],
+      seo: {
+        title: "Skalniak — garden machinery shop and service site | PROJSTOG",
+        description:
+          "A site for a garden machinery shop with a workshop in Sędziszów Małopolski: machine categories, instalments, courier delivery. Next.js.",
+      },
+    },
+    {
+      slug: "uszczelki-podkladki",
+      name: "Uszczelki i podkładki",
+      domain: "uszczelkipodkladki.com.pl",
+      url: "https://uszczelkipodkladki.com.pl",
+      industry: "gasket and washer manufacturer",
+      location: "Sokołów Małopolski",
+      outcome:
+        "A manufacturer's catalogue of metal washers and gaskets where customers pick a material, enter three dimensions and ask for a price or a custom size straight away.",
+      tech: ["Next.js", "React"],
+      order: -1,
+      body: [
+        { type: "paragraph", text: "The workshop in Sokołów Małopolski makes copper, aluminium, fibre, steel and other washers and gaskets. The catalogue lists over 400 sizes, and non-standard ones are made to order." },
+        { type: "heading", level: 2, text: "The problem" },
+        { type: "paragraph", text: "Customers arrive with a part in hand: an injector washer, a pressure line fitting or a tractor part. The site had to let them find it without phoning, and order a custom size when it is not in the catalogue." },
+        { type: "heading", level: 2, text: "What the client got" },
+        { type: "list", ordered: false, items: ["A catalogue split by material, with thicknesses and the number of sizes", "A search by three dimensions: inner diameter, outer diameter and thickness", "An “Ask about this size” form that needs only a phone number or email", "Phone number and nationwide parcel shipping stated up front"] },
+        { type: "paragraph", text: "The site runs on Next.js and is built so a workshop or wholesaler finds the right washer in seconds." },
+      ],
+      seo: {
+        title: "Gaskets and washers — manufacturer catalogue | PROJSTOG",
+        description:
+          "A site for a metal gasket and washer manufacturer in Sokołów Małopolski: size catalogue, three-dimension search, size enquiry. Next.js.",
+      },
+    },
+    {
+      slug: "saunomors",
+      name: "Saunomors",
+      domain: "saunomors.pl",
+      url: "https://saunomors.pl",
+      industry: "lakeside sauna and hot tub",
+      location: "Krasne",
+      outcome:
+        "A site for a lakeside venue with a sauna, hot tub, cold plunge and fire pit 15 minutes from Rzeszów, where guests pick attractions and book a slot online.",
+      tech: ["Strona WWW", "Rezerwacja online"],
+      order: 0,
+      body: [
+        { type: "paragraph", text: "Saunomors in Krasne, 15 minutes from central Rzeszów, offers a wood-fired sauna, a hot tub with hydromassage, a cold-plunge spot in the pond and a covered fire pit. The venue is hired exclusively for one group." },
+        { type: "heading", level: 2, text: "The problem" },
+        { type: "paragraph", text: "Show the atmosphere of the place and give guests everything they need to decide: what is on site, what it costs and how to book." },
+        { type: "heading", level: 2, text: "What the client got" },
+        { type: "list", ordered: false, items: ["A choice of attractions with prices and online booking", "A step-by-step sauna ritual guide", "A photo gallery and reviews from the Google profile", "Directions and a phone number up front"] },
+      ],
+      seo: {
+        title: "Saunomors — venue site with online booking | PROJSTOG",
+        description:
+          "A site for a sauna, hot tub and fire pit venue near Rzeszów: attractions, gallery, reviews, online booking.",
+      },
+    },
     {
       slug: "finanse-szelagowski",
       name: "Finanse Adam Szelągowski",
@@ -656,6 +802,9 @@ const COVER_HEIGHTS: Record<string, number> = {
   landrew: 5400,
   "luksusowy-ogrod": 4240,
   "kasza-ubezpieczenia": 4652,
+  skalniak24: 5400,
+  "uszczelki-podkladki": 5400,
+  saunomors: 5400,
 };
 
 const COVER_ALT: Record<Locale, (domain: string) => string> = {
