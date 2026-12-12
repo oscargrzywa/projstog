@@ -31,7 +31,7 @@ const pl = {
 
   home: {
     badge: "Rzeszów / Mielec · obsługa w całej Polsce",
-    h1: "Strony internetowe, które zarabiają.",
+    h1: "Strony internetowe w Rzeszowie, które zarabiają.",
     lead:
       "Dostajesz stronę, sklep albo automatyzację, która pomaga Ci zdobywać klientów i zdejmuje z Ciebie ręczną robotę. Od pierwszej rozmowy po opiekę po starcie masz jeden numer telefonu i jedną osobę, która odpowiada za całość.",
     ctaPrimary: "Umów bezpłatną rozmowę",

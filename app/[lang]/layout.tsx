@@ -23,6 +23,10 @@ export function generateStaticParams() {
 export const metadata: Metadata = {
   /* Pozwala używać ścieżek względnych w canonical i OG — składa je w pełny URL. */
   metadataBase: new URL(SITE.url),
+  /* Kod weryfikacyjny Search Console — z env, bez sekretów w repo. */
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
   /* Tytuł i opis Next dziedziczy z metadanych podstrony. */
   openGraph: { type: "website", siteName: SITE.name },

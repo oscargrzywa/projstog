@@ -7,7 +7,6 @@ import { getDictionary } from "@/content/dictionary";
 import { LiquidField } from "@/components/LiquidField";
 import { HeroLens } from "@/components/HeroLens";
 import { CodeField } from "@/components/CodeField";
-import { StackWipe } from "@/components/StackWipe";
 import { ProcessFilm } from "@/components/ProcessFilm";
 import { HomeServices } from "@/components/HomeServices";
 import { CaseLocation } from "@/components/CaseLocation";
@@ -28,7 +27,7 @@ export async function generateMetadata({
   const pl = lang === "pl";
   return {
     title: pl
-      ? "Strony internetowe Rzeszów i cała Polska | PROJSTOG"
+      ? "Strony internetowe Rzeszów | PROJSTOG"
       : "Web design in Rzeszów and across Poland | PROJSTOG",
     description: pl
       ? "Strony internetowe i sklepy dla firm z Rzeszowa i całej Polski. Zakres, termin i cenę znasz przed startem, a przez cały projekt masz jeden kontakt."
@@ -148,9 +147,6 @@ export default async function HomePage({
           </div>
         </div>
       </section>
-
-      {/* Przejście przy zjeździe z hero: warstwy „budującej się" strony + dym. */}
-      <StackWipe />
 
       {/* ============================================================= usługi */}
       <section className="mx-auto max-w-6xl px-5 py-28">

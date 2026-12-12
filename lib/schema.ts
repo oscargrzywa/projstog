@@ -31,7 +31,10 @@ function postalAddress() {
 
 /** Obszar obsługi — wspólny dla profilu firmy i wszystkich `Service`. */
 export function areaServedSchema() {
-  return { "@type": "Country", name: SITE.areaServed.name };
+  return [
+    { "@type": "Country", name: SITE.areaServed.name },
+    ...SITE.cities.map((name) => ({ "@type": "City", name })),
+  ];
 }
 
 /**
