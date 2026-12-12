@@ -57,12 +57,6 @@ export const SITE = {
   mapsUrl: "https://www.google.com/maps?cid=4443834914241095971",
 
   /**
-   * Widełki cenowe. Konkurencja w regionie cen NIE podaje — jawny cennik
-   * jest tu realną przewagą. ⚠ DO USTALENIA przez właściciela.
-   */
-  priceRange: "1500 PLN - 15000 PLN",
-
-  /**
    * Obszar obsługi — cała Polska (decyzja właściciela, 2026-10-09).
    * Do `areaServed` w JSON-LD; musi zgadzać się z „Zasięg" na /o-mnie.
    */

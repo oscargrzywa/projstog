@@ -78,7 +78,6 @@ export function localBusinessSchema(locale: Locale) {
     /* Google nie wymienia `areaServed` w dokumentacji — to nie jest
        dźwignia rankingowa, tylko zgodność z treścią strony. */
     areaServed: areaServedSchema(),
-    priceRange: SITE.priceRange,
   };
 }
 
