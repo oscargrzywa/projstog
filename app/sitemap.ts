@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(["realizacje"]),
     ...caseStudies.map((c) => entry(["realizacje", c.slug])),
 
-    entry(["blog"]),
+    ...(posts.length > 0 ? [entry(["blog"])] : []),
     ...posts.map((p) => entry(["blog", p.slug], p.updatedAt ?? p.publishedAt)),
 
     entry(["kontakt"]),

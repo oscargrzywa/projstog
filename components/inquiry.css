@@ -1,0 +1,232 @@
+/* Konfigurator zapytania (components/Inquiry) — dymek na jasnym tle. */
+
+.inquiry {
+  padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  scroll-margin-top: 5.5rem;
+}
+
+.inquiry h2:focus {
+  outline: none;
+}
+
+/* --- Udzielone odpowiedzi ---------------------------------------------- */
+
+.inquiry__answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.inquiry__answers button {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 1rem;
+  border-radius: 1.25rem 1.25rem 0 1.25rem;
+  background-color: var(--color-obsydian);
+  color: var(--color-bone);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.inquiry__answers button span {
+  color: var(--color-lichen);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.inquiry__answers button:hover span {
+  color: var(--color-voltage);
+}
+
+/* --- Odpowiedzi do wyboru ------------------------------------------------ */
+
+.inquiry__options {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 30rem) {
+  .inquiry__options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.inquiry__option {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  padding: 0.75rem 1.125rem;
+  border: 1.5px solid var(--color-obsydian);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.inquiry__option:hover,
+.inquiry__option[aria-current="true"] {
+  background-color: var(--color-obsydian);
+  color: var(--color-bone);
+}
+
+/* --- Dane kontaktowe ------------------------------------------------------ */
+
+.inquiry__form {
+  position: relative;
+  display: grid;
+  gap: 1.125rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 30rem) {
+  .inquiry__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inquiry__field--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.inquiry__field label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.inquiry__field input,
+.inquiry__field textarea {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid rgb(6 8 7 / 0.55);
+  border-radius: 0.625rem;
+  background-color: #fff;
+  color: var(--color-obsydian);
+  font-size: 1rem;
+}
+
+.inquiry__field textarea {
+  display: block;
+  resize: vertical;
+}
+
+.inquiry__field ::placeholder {
+  color: rgb(6 8 7 / 0.6);
+}
+
+.inquiry__field [aria-invalid="true"] {
+  border-color: var(--color-alert);
+}
+
+.inquiry__error,
+.inquiry__failure {
+  display: block;
+  color: var(--color-alert);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.inquiry__error {
+  margin-top: 0.375rem;
+}
+
+.inquiry__failure:not(:empty) {
+  margin-top: 1rem;
+}
+
+.inquiry__submit {
+  min-height: 3.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background-color: var(--color-obsydian);
+  color: var(--color-bone);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.inquiry__submit:hover {
+  background-color: var(--color-voltage);
+  color: var(--color-obsydian);
+}
+
+.inquiry__submit:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* --- Ruch: kropki z logo „piszą", potem pojawia się pytanie --------------
+   Jedyna animacja, która rusza sama — i tylko przy zmianie kroku. */
+
+.inquiry__step {
+  position: relative;
+}
+
+.inquiry__dots {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inquiry__dots {
+    position: absolute;
+    top: 0.75rem;
+    left: 0;
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: none;
+    animation: inquiry-out 100ms 300ms linear both;
+  }
+
+  .inquiry__dots i {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background-color: var(--color-obsydian);
+    animation: inquiry-type 260ms ease-in-out both;
+  }
+
+  .inquiry__dots i:nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  .inquiry__dots i:nth-child(3) {
+    animation-delay: 100ms;
+  }
+
+  .inquiry__dots ~ * {
+    animation: inquiry-in 180ms 340ms ease-out both;
+  }
+}
+
+@keyframes inquiry-type {
+  50% {
+    transform: translateY(-0.4rem);
+  }
+}
+
+@keyframes inquiry-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes inquiry-in {
+  from {
+    opacity: 0;
+  }
+}

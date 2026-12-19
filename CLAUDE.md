@@ -40,7 +40,7 @@ blokuje `.env*`, `node_modules/`, buildy i artefakty `.playwright-mcp/`.
 
 | | |
 |---|---|
-| Działanie | **Rzeszów / Mielec**, woj. podkarpackie — firma działa w Rzeszowie, właściciel mieszka w Mielcu. W treści zawsze kolejność **Rzeszów / Mielec** |
+| Działanie | **Rzeszów / Mielec**, woj. podkarpackie — firma działa w Rzeszowie, właściciel mieszka w Mielcu. **W widocznej treści nie pisać nazw miast** (patrz niżej) |
 | Adres (CEIDG) | ul. Jana i Jędrzeja Śniadeckich 20D/7, 35-006 Rzeszów |
 | Firma (CEIDG) | PROJSTOG Oscar Grzywa · NIP 8172228348 · REGON 545844575 |
 | E-mail | biuro@projstog.pl |
@@ -77,7 +77,7 @@ lokalne SEO, social media, copywriting, hosting i wsparcie.
 | Oferta | Produkt wiodący „Profit Site" + 4 kategorie usług |
 | Języki | PL bez prefiksu + EN pod `/en/...`, `hreflang`, serwerowo |
 | Wizualia | Restart — zostaje tylko paleta i logo z brand-concept |
-| Blog | **Tak** — pełna sekcja, filar strategii SEO |
+| Blog | Kod gotowy, **wpisy usunięte** decyzją właściciela 2026-12-19. Pusty blog przekierowuje na główną i znika z menu, stopki i sitemapy; wraca sam po dodaniu wpisu w `content/posts.ts` |
 
 ### Mapa route'ów
 
@@ -108,35 +108,33 @@ Stara strona miała pod to zerowe fundamenty. Nowa musi mieć:
 - **JSON-LD `LocalBusiness`** z adresem, telefonem, `areaServed` — **bez godzin
   pracy** (właściciel nie podaje ich na stronie, decyzja 2026-10-09)
 - spójność NAP (nazwa, adres, telefon) z wizytówką Google Moja Firma
-- **blog** budujący topical authority
 
 ### Podstrony miast — usunięte
 
 Podstrony lokalizacyjne (`/strony-internetowe/[miasto]`, hub
 `/strony-internetowe`, `content/cities.ts`) zostały **usunięte decyzją
 właściciela 2026-09-29**. Lokalne SEO = **Rzeszów / Mielec** (decyzja
-2026-10-09): w treści oba miasta, w JSON-LD `LocalBusiness` adres z CEIDG
+2026-10-09), ale od 2026-12-19 **tylko dla Google**: w JSON-LD `LocalBusiness` adres z CEIDG
 (Rzeszów) + wizytówka Google Moja Firma. Dane firmy (NAP, NIP, REGON) żyją
 w `content/site.ts` (`SITE`).
 
 Priorytet właściciela od 2026-11-05: **widoczność w Rzeszowie, ale klient
-docelowy to cała Polska** — Rzeszów jest sygnałem lokalnym, treść nie może
-zawężać oferty do jednego miasta (dlatego H1 bez miasta). Frazę „strony
-internetowe Rzeszów" niosą: title strony głównej, tekst nad H1 i sekcja lokalna,
-a tytuły podstron mają samo „Rzeszów". Mielec zostaje w opisach i treści.
+docelowy to cała Polska**. Decyzja z 2026-12-19: **Rzeszów nie pojawia się
+w widocznej treści** („po co taka informacja"). Zostaje w `title` i `description`,
+w JSON-LD oraz w adresie firmy (stopka, /kontakt, polityka prywatności).
 Kanoniczna domena to `https://www.projstog.pl` (apex przekierowuje 308 na `www`).
 
 ## Realizacje (portfolio)
 
-**Nowe do dodania:** `finanseszelagowski.pl`, `apartsea.pl`, `mojagruzja.pl`, `landrew.pl`
+Siedem w `content/case-studies.ts`: skalniak24.pl, uszczelkipodkladki.com.pl,
+saunomors.pl, finanseszelagowski.pl, apartsea.pl, mojagruzja.pl, landrew.pl.
+Kolejne dodaje właściciel. Każda ma `kind` (`katalog` / `firmowa` /
+`rezerwacje`) — po nim filtruje /realizacje.
 
-**Zostawić ze starych:** `luksusowyogrod.pl`, `kaszaubezpieczenia.pl`
-
-**Usunąć:** Luxury Car Care, Drzewka Wałęga, Meble Antek, Eko-Stal Mielec
-
-Docelowo 6 realizacji. Screenshoty starych leżą w
-`old_projstog/my-app/public/img/portfolio/` (stara strona ich nie używała —
-renderowała sztuczny wireframe `BrowserMock`).
+Obraz: **jeden nieruchomy kadr** 1424×890 w `public/img/portfolio/<slug>-kadr.jpg`,
+zrobiony z żywej strony klienta bez banerów cookies i wyskakujących okien.
+**Bez ramek przeglądarki, zrzutów całej strony i przewijanych podglądów** —
+właściciel odrzucił je 2026-12-19.
 
 ---
 
@@ -164,12 +162,40 @@ i `/en/about` przekierowują na stronę główną.
 Rytm 4px, radii 10/16px.
 Strona jest **wyłącznie ciemna** — brak trybu jasnego.
 
-**Podstrony** budować z zestawu `components/PageHero.tsx` (nagłówek z okruszkami,
-wejściem i stogiem w tle), `CtaBand.tsx` (pas CTA) i `SiteShot.tsx` (zrzut strony
-klienta w ramce, przewijany). Każda podstrona ma jeden „żywy" element związany
-z treścią (np. etapy na /oferta, status na /kontakt) — nie
-rozsypywać efektów. Style strony w osobnym pliku CSS obok jej komponentu.
-Zrzuty realizacji: `public/img/portfolio/<slug>.jpg`, wysokości w `content/case-studies.ts`.
+### Zasady od przebudowy 2026-12-19
+
+Uwaga właściciela: strona miała „za dużo efektów" i „wyglądała jak AI".
+Priorytet to przejrzystość, mało tekstu i spójność.
+
+**Trzy klocki, z których składa się każda strona:**
+
+1. `components/Section.tsx` — nagłówek + opcjonalny link, jeden układ i odstępy.
+   Do tego `PageHero.tsx` (okruszki, tytuł, jedno zdanie) i `CtaBand.tsx`
+   (wszędzie ten sam tekst, słownik `t.cta`).
+2. `.bubble` — dymek, kształt P z logo. **Tylko tam, gdzie ktoś mówi:**
+   konfigurator zapytania (`Inquiry.tsx`, jasny) i opinie (`Reviews.tsx`, ciemny).
+3. `WorkTile.tsx` — nieruchomy kadr strony klienta, nazwa, branża.
+
+**Kolor:** zieleń tylko w logo, przycisku nawigacji, gwiazdkach, ptaszkach
+i podkreśleniu po najechaniu. Przyciski w treści są w kolorze kości (`.btn`,
+`.btn--line`). Na `/oferta` jest jeden jasny blok (Profit Site).
+
+**Ruch wyłącznie jako odpowiedź na działanie klienta:** kropki „pisania" przy
+zmianie pytania w konfiguratorze, przestawianie kafli po filtrze (View
+Transitions), menu, krótkie przenikanie między podstronami. Nie dodawać:
+animacji przy przewijaniu, poświat, ziarna, własnego kursora, smooth-scrolla,
+paralaksy, chipów technologii, nadtytułów wersalikami, `backdrop-filter`.
+
+**Nawigacja** podoba się właścicielowi — nie przebudowywać.
+
+**Teksty:** strona główna ok. 350 słów (było 1241). Jedno zdanie zamiast akapitu.
+
+**Konfigurator** (`content/pages/inquiry.ts`) zastępuje formularz kontaktowy:
+potrzeba → szczegół → termin → kontakt. Wystarczy telefon **albo** e-mail;
+walidacja w `app/api/contact/route.ts`.
+
+**Opinie** (`content/reviews.ts`) przepisane z Google 1:1. `GOOGLE_RATING`
+aktualizować ręcznie razem z nimi.
 
 ## Czego NIE powtarzać ze starej strony
 

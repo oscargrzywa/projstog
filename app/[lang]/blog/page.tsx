@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
+import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { SITE } from "@/content/site";
@@ -48,6 +49,8 @@ export default async function BlogIndexPage({
   const copy = getPageCopy(lang);
   /* Źródło zwraca listę już posortowaną malejąco po dacie publikacji. */
   const posts = await listPosts(lang);
+  /* Pusty blog nie ma czego pokazać ani Google, ani klientowi. */
+  if (posts.length === 0) redirect(publicPath(lang));
 
   return (
     <>
@@ -68,62 +71,24 @@ export default async function BlogIndexPage({
         lead={<p>{copy.blog.lead}</p>}
       />
 
-      <section>
-        <div className="mx-auto max-w-6xl px-5 py-16">
-          {posts.length === 0 ? (
-            <p className="reveal flex max-w-[54ch] items-center gap-3 leading-relaxed text-lichen">
-              <span className="live-dot" aria-hidden="true" />
-              {copy.blog.empty}
-            </p>
-          ) : (
-            /* Lista, nie siatka kart: wpisy różnią się długością tytułu
-               i zajawki, a hairline'y czytają się lepiej niż kafelki. */
-            <ul className="divide-y divide-hairline border-y border-hairline">
-              {posts.map((post) => (
-                <li key={post.slug}>
-                  <Link
-                    href={publicPath(lang, ["blog", post.slug])}
-                    className="group block py-8"
-                  >
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-lichen">
-                      <time dateTime={post.publishedAt}>
-                        {formatDate(lang, post.publishedAt)}
-                      </time>
-                      <span aria-hidden="true" className="opacity-40">
-                        /
-                      </span>
-                      <span>
-                        {post.readingMinutes} {copy.blog.readingTime}
-                      </span>
-                    </div>
+      <ul className="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:py-20">
+        {posts.map((post) => (
+          <li key={post.slug}>
+            <Link href={publicPath(lang, ["blog", post.slug])} className="group block">
+              <h2 className="max-w-[26ch] text-4xl decoration-voltage decoration-2 underline-offset-[0.2em] group-hover:underline">
+                {post.title}
+              </h2>
+              <p className="mt-3 max-w-[62ch] leading-relaxed text-bone-70">{post.excerpt}</p>
+              <p className="mt-3 text-sm text-lichen">
+                <time dateTime={post.publishedAt}>{formatDate(lang, post.publishedAt)}</time>,{" "}
+                {post.readingMinutes} {copy.blog.readingTime}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
-                    <h2 className="mt-3 max-w-[24ch] text-3xl transition-colors group-hover:text-voltage">
-                      {post.title}
-                    </h2>
-
-                    <p className="mt-3 max-w-[62ch] leading-relaxed text-lichen">
-                      {post.excerpt}
-                    </p>
-
-                    {post.tags.length > 0 && (
-                      <ul className="mt-5 flex flex-wrap gap-2">
-                        {post.tags.map((tag) => (
-                          <li
-                            key={tag}
-                            className="rounded-sm border border-hairline px-2 py-0.5 text-xs text-lichen"
-                          >
-                            {tag}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+      <CtaBand locale={lang} />
     </>
   );
 }

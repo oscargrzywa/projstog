@@ -17,9 +17,7 @@ export function NotFoundContent() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-start px-5 py-24 lg:py-32">
-      <p className="font-display text-7xl text-signal">404</p>
-
-      <h1 className="mt-6 max-w-[18ch] text-5xl">Tej strony tu nie ma.</h1>
+            <h1 className="max-w-[18ch] text-6xl">Tej strony tu nie ma.</h1>
       <p className="mt-5 max-w-[50ch] leading-relaxed text-lichen">
         Adres mógł się zmienić albo zawiera literówkę. Poniżej najkrótsza
         droga do tego, czego prawdopodobnie szukasz.
@@ -28,19 +26,19 @@ export function NotFoundContent() {
       <div className="mt-9 flex flex-wrap gap-3">
         <Link
           href={publicPath(DEFAULT_LOCALE)}
-          className="rounded-md bg-signal px-5 py-3 text-sm font-medium text-bone transition-colors hover:bg-voltage hover:text-obsydian"
+          className="btn"
         >
           {t.common.backToHome}
         </Link>
         <Link
           href={publicPath(DEFAULT_LOCALE, ["oferta"])}
-          className="rounded-md border border-hairline px-5 py-3 text-sm font-medium text-bone transition-colors hover:border-signal"
+          className="btn btn--line"
         >
           {t.nav.offer}
         </Link>
         <Link
           href={publicPath(DEFAULT_LOCALE, ["kontakt"])}
-          className="rounded-md border border-hairline px-5 py-3 text-sm font-medium text-bone transition-colors hover:border-signal"
+          className="btn btn--line"
         >
           {t.nav.contact}
         </Link>

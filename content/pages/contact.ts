@@ -1,11 +1,9 @@
 /**
  * Treści strony kontaktu i formularza.
  *
- * ⚠ Formularz jest jedynym dużym komponentem klienckim na stronie, więc teksty
- * interfejsu formularza trzymamy w osobnym eksporcie (`CONTACT_FORM_COPY`).
- * Dzięki temu do paczki klienta trafia tylko ta część, a nie treść strony.
- * Małe wyspy (status „na żywo", kopiowanie NIP) dostają swoje teksty
- * przez propsy z Server Componentu.
+ * Pytania i teksty samego formularza mieszkają w `content/pages/inquiry.ts` —
+ * trafiają do paczki klienta, a te z tego pliku nie. Stąd importują je strona
+ * kontaktu (treść) i `app/api/contact` (walidacja).
  *
  * Słowniki interfejsu (`content/dictionary.ts`) celowo NIE puchną o te teksty —
  * mieszkają tu, bo dotyczą jednej strony.
@@ -67,171 +65,6 @@ export const FIELD_LIMITS = {
 export const HONEYPOT_FIELD = "nazwa-firmy-www";
 
 /* ==========================================================================
-   Teksty formularza (trafiają do paczki klienta)
-   ========================================================================== */
-
-type FormCopy = {
-  legend: string;
-  fields: {
-    name: { label: string; placeholder: string; error: string };
-    phone: { label: string; placeholder: string; error: string };
-    email: { label: string; placeholder: string; error: string };
-    service: { label: string; placeholder: string; error: string };
-    message: { label: string; placeholder: string; hint: string };
-  };
-  serviceOptions: Record<ServiceValue, string>;
-  consent: {
-    before: string;
-    linkText: string;
-    after: string;
-    error: string;
-  };
-  required: string;
-  optional: string;
-  submit: string;
-  submitting: string;
-  /* Komunikaty statusu — konkretne, nigdy „coś poszło nie tak". */
-  status: {
-    success: string;
-    networkError: string;
-    serverError: string;
-    validationError: string;
-    rateLimited: string;
-    fallback: string;
-  };
-};
-
-export const CONTACT_FORM_COPY: Record<Locale, FormCopy> = {
-  pl: {
-    legend: "Formularz kontaktowy",
-    fields: {
-      name: {
-        label: "Imię i nazwisko",
-        placeholder: "Jan Kowalski",
-        error: "Podaj imię — przynajmniej 2 znaki.",
-      },
-      phone: {
-        label: "Telefon",
-        placeholder: "+48 600 100 200",
-        error: "Podaj numer telefonu — co najmniej 7 cyfr.",
-      },
-      email: {
-        label: "E-mail",
-        placeholder: "jan@firma.pl",
-        error: "Adres e-mail wygląda na niepełny — sprawdź znak @ i domenę.",
-      },
-      service: {
-        label: "Czego dotyczy zapytanie",
-        placeholder: "Wybierz z listy",
-        error: "Wybierz jedną z pozycji z listy.",
-      },
-      message: {
-        label: "Wiadomość",
-        placeholder:
-          "Czym zajmuje się firma, co ma robić strona, na kiedy jest potrzebna…",
-        hint: "Im więcej szczegółów, tym konkretniejszą odpowiedź dostaniesz.",
-      },
-    },
-    serviceOptions: {
-      "strony-i-sklepy": "Strona internetowa lub sklep",
-      "sztuczna-inteligencja": "Automatyzacje AI, chatbot, CRM",
-      "marketing-i-widocznosc": "Google Moja Firma, SEO, social media",
-      "opieka-i-wsparcie": "Hosting, opieka nad stroną, wsparcie",
-      inne: "Coś innego — opiszę w wiadomości",
-    },
-    consent: {
-      before:
-        "Wyrażam zgodę na przetwarzanie moich danych osobowych przez Oscara Grzywę (PROJSTOG) w celu odpowiedzi na to zapytanie, zgodnie z ",
-      linkText: "polityką prywatności",
-      after: ". Zgodę mogę wycofać w każdej chwili.",
-      error: "Bez tej zgody nie mogę odpisać — zaznacz pole powyżej.",
-    },
-    required: "pole wymagane",
-    optional: "opcjonalnie",
-    submit: "Wyślij zapytanie",
-    submitting: "Wysyłam…",
-    status: {
-      success:
-        "Wiadomość dotarła. Odpowiedź dostaniesz w ciągu jednego dnia roboczego — jeśli sprawa jest pilna, zadzwoń.",
-      networkError:
-        "Nie udało się połączyć z serwerem. Sprawdź internet i spróbuj jeszcze raz albo zadzwoń.",
-      serverError:
-        "Serwer poczty nie przyjął wiadomości. Napisz proszę bezpośrednio na biuro@projstog.pl lub zadzwoń.",
-      validationError:
-        "Formularz nie przeszedł sprawdzenia — popraw zaznaczone pola i wyślij ponownie.",
-      rateLimited:
-        "Wiadomość z tego formularza została już wysłana przed chwilą. Odczekaj minutę albo zadzwoń.",
-      fallback:
-        "Wysyłka się nie powiodła. Napisz proszę na biuro@projstog.pl lub zadzwoń — odbieram osobiście.",
-    },
-  },
-
-  en: {
-    legend: "Contact form",
-    fields: {
-      name: {
-        label: "Name",
-        placeholder: "John Smith",
-        error: "Please enter your name — at least 2 characters.",
-      },
-      phone: {
-        label: "Phone",
-        placeholder: "+48 600 100 200",
-        error: "Please enter a phone number — at least 7 digits.",
-      },
-      email: {
-        label: "Email",
-        placeholder: "john@company.com",
-        error: "This email looks incomplete — check the @ sign and the domain.",
-      },
-      service: {
-        label: "What is this about",
-        placeholder: "Pick one",
-        error: "Please pick one item from the list.",
-      },
-      message: {
-        label: "Message",
-        placeholder:
-          "What your company does, what the site should do, when you need it…",
-        hint: "The more detail you give, the more specific the answer you get.",
-      },
-    },
-    serviceOptions: {
-      "strony-i-sklepy": "A website or an online store",
-      "sztuczna-inteligencja": "AI automation, chatbot, CRM",
-      "marketing-i-widocznosc": "Google Business Profile, SEO, social media",
-      "opieka-i-wsparcie": "Hosting, website care, support",
-      inne: "Something else — I will describe it below",
-    },
-    consent: {
-      before:
-        "I agree to Oscar Grzywa (PROJSTOG) processing my personal data in order to answer this enquiry, in line with the ",
-      linkText: "privacy policy",
-      after: ". I can withdraw this consent at any time.",
-      error: "Without this consent I cannot reply — please tick the box above.",
-    },
-    required: "required",
-    optional: "optional",
-    submit: "Send enquiry",
-    submitting: "Sending…",
-    status: {
-      success:
-        "Your message arrived. You will get a reply within one working day — if it is urgent, please call.",
-      networkError:
-        "Could not reach the server. Check your connection and try again, or call instead.",
-      serverError:
-        "The mail server rejected the message. Please write directly to biuro@projstog.pl or call.",
-      validationError:
-        "The form did not pass validation — fix the highlighted fields and send again.",
-      rateLimited:
-        "A message from this form was just sent. Wait a minute or call instead.",
-      fallback:
-        "Sending failed. Please write to biuro@projstog.pl or call — I answer in person.",
-    },
-  },
-};
-
-/* ==========================================================================
    Treść strony (Server Component — nie trafia do paczki klienta)
    ========================================================================== */
 
@@ -242,22 +75,10 @@ type ContactPageCopy = {
   crumbsLabel: string;
   h1: string;
   lead: string;
-  /** Przycisk w nagłówku — skok do formularza. */
-  formJump: string;
-  /** Etykiety przy klikalnych danych kontaktowych. Godzin pracy celowo
-      nie podajemy (decyzja właściciela, 2026-10-09). */
-  phoneLabel: string;
-  phoneNote: string;
-  emailLabel: string;
-  emailNote: string;
-  addressNote: string;
-  responseHeading: string;
-  responsePoints: string[];
-  formHeading: string;
+  hours: string;
   /** Dane rejestrowe z CEIDG. */
   companyHeading: string;
   companyLabels: { name: string; nip: string; regon: string; address: string };
-  companyNote: string;
   companyLink: string;
   /** Przycisk kopiowania NIP / REGON (wyspa `CopyValue`). */
   copyLabel: string;
@@ -274,30 +95,14 @@ export const CONTACT_PAGE: Record<Locale, ContactPageCopy> = {
     breadcrumbHome: "Strona główna",
     crumbsLabel: "Ścieżka nawigacji",
     h1: "Kontakt",
-    lead:
-      "Dzwonisz albo piszesz prosto do osoby, która zrobi Twoją stronę. Bez infolinii, systemu zgłoszeń i opiekuna klienta, który przekaże sprawę dalej.",
-    formJump: "Wypełnij formularz",
-    phoneLabel: "Telefon",
-    phoneNote: "Najszybsza droga — dzwoń śmiało. Pn–pt, 9:00–17:00.",
-    emailLabel: "E-mail",
-    emailNote: "Wolisz napisać? Odpowiedź przyjdzie z tego samego adresu.",
-    addressNote: "Otwórz w Mapach Google.",
-    responseHeading: "Co dostajesz po wysłaniu wiadomości",
-    responsePoints: [
-      "Odpowiedź w ciągu jednego dnia roboczego — telefonicznie albo mailem, jak wolisz.",
-      "Rozmowę z osobą, która potem zrobi Twój projekt, a nie z pośrednikiem.",
-      "Pierwsza rozmowa jest bezpłatna i do niczego nie zobowiązuje.",
-      "Jasną informację od razu, jeśli z Twoim problemem lepiej pójść gdzie indziej.",
-    ],
-    formHeading: "Napisz, czego potrzebujesz",
-    companyHeading: "Dane firmy",
+    lead: "Zadzwoń, napisz albo odpowiedz na kilka pytań.",
+    hours: "Od poniedziałku do piątku, 9:00–17:00",
+    companyHeading: "Dane do faktury",
     companyLabels: { name: "Firma", nip: "NIP", regon: "REGON", address: "Adres" },
-    companyNote: "Fakturę dostajesz na te dane.",
     companyLink: "Sprawdź wpis w CEIDG",
     copyLabel: "Kopiuj",
     copiedLabel: "Skopiowano",
   },
-
   en: {
     seo: {
       title: "Contact — Oscar Grzywa, PROJSTOG Rzeszów / Mielec",
@@ -307,26 +112,11 @@ export const CONTACT_PAGE: Record<Locale, ContactPageCopy> = {
     breadcrumbHome: "Home",
     crumbsLabel: "Breadcrumb",
     h1: "Contact",
-    lead:
-      "You call or write straight to the person who will build your site. No call centre, no ticket queue and no account manager passing your case along.",
-    formJump: "Fill in the form",
-    phoneLabel: "Phone",
-    phoneNote: "The fastest route — just call. Mon–Fri, 9:00–17:00.",
-    emailLabel: "Email",
-    emailNote: "Prefer writing? The reply comes from the same address.",
-    addressNote: "Open in Google Maps.",
-    responseHeading: "What you get after you write",
-    responsePoints: [
-      "A reply within one working day — by phone or email, whichever you prefer.",
-      "A conversation with the person who will then build your project, not a middleman.",
-      "The first conversation is free and commits you to nothing.",
-      "A straight answer right away if your problem is better taken elsewhere.",
-    ],
-    formHeading: "Tell me what you need",
+    lead: "Call, write or answer a few questions.",
+    hours: "Monday to Friday, 9:00–17:00",
     companyHeading: "Company details",
     companyLabels: { name: "Company", nip: "Tax ID (NIP)", regon: "REGON", address: "Address" },
-    companyNote: "Your invoice is issued from these details.",
-    companyLink: "Verify in CEIDG, the Polish business register",
+    companyLink: "Check the public register",
     copyLabel: "Copy",
     copiedLabel: "Copied",
   },

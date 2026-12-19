@@ -136,7 +136,7 @@ export default async function BlogPostPage({
 
           <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t border-hairline pt-5 text-sm">
             <div>
-              <dt className="text-xs uppercase tracking-wide text-lichen">
+              <dt className="text-sm text-lichen">
                 {copy.blog.author}
               </dt>
               <dd className="mt-1 text-bone">
@@ -148,7 +148,7 @@ export default async function BlogPostPage({
             </div>
 
             <div>
-              <dt className="text-xs uppercase tracking-wide text-lichen">
+              <dt className="text-sm text-lichen">
                 {copy.blog.published}
               </dt>
               <dd className="mt-1 text-bone">
@@ -160,7 +160,7 @@ export default async function BlogPostPage({
 
             {post.updatedAt && (
               <div>
-                <dt className="text-xs uppercase tracking-wide text-lichen">
+                <dt className="text-sm text-lichen">
                   {copy.blog.updated}
                 </dt>
                 <dd className="mt-1 text-bone">
@@ -172,7 +172,7 @@ export default async function BlogPostPage({
             )}
 
             <div>
-              <dt className="text-xs uppercase tracking-wide text-lichen">
+              <dt className="text-sm text-lichen">
                 {copy.blog.readingTime}
               </dt>
               <dd className="mt-1 text-bone">{post.readingMinutes}</dd>

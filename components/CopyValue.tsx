@@ -46,18 +46,8 @@ export function CopyValue({
         onClick={copy}
         aria-label={`${copyLabel} ${label}`}
         data-copied={copied ? "" : undefined}
-        className="copy-value"
+        className="hit text-sm text-lichen underline underline-offset-4 transition-colors hover:text-bone"
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          {copied ? (
-            <path d="M3 8.5L6.5 12L13 4.5" />
-          ) : (
-            <>
-              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-              <path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3V8A1.5 1.5 0 0 0 4 9.5H4.5" />
-            </>
-          )}
-        </svg>
         <span aria-hidden="true">{copied ? copiedLabel : copyLabel}</span>
       </button>
       <span role="status" className="sr-only">

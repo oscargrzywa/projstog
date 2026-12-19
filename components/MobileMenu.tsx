@@ -15,8 +15,7 @@
  * - fokus wychodzący poza nagłówek (Tab za ostatni link) zamyka — bez
  *   pułapki fokusu, ale też bez chodzenia po niewidocznej treści pod spodem,
  * - przejście do szerokości desktopowej zamyka i zdejmuje blokadę scrolla,
- * - tło nie przewija się (overflow na <html>), a nakładka ma
- *   `data-lenis-prevent`, więc Lenis nie przechwytuje w niej kółka.
+ * - tło nie przewija się (overflow na <html>).
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -103,7 +102,6 @@ export function MobileMenu({
         id={MENU_ID}
         className="menu"
         data-open={open}
-        data-lenis-prevent
         onClick={(e) => {
           if (e.target instanceof Element && e.target.closest("a")) setOpen(false);
         }}

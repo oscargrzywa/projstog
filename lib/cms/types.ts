@@ -71,8 +71,12 @@ export type Post = PostSummary & {
 
 /* ------------------------------------------------------------ realizacje */
 
+/** Rodzaj strony — filtr na liście realizacji. */
+export type CaseStudyKind = "katalog" | "firmowa" | "rezerwacje";
+
 export type CaseStudySummary = {
   slug: string;
+  kind: CaseStudyKind;
   /** Nazwa klienta lub projektu. */
   name: string;
   /** Domena bez protokołu — „luksusowyogrod.pl". */
@@ -113,6 +117,8 @@ export type Service = {
 export type ServiceCategory = {
   slug: ServiceCategorySlug;
   title: string;
+  /** Jedno zdanie na listy kategorii. */
+  short: string;
   lead: string;
   services: Service[];
   seo: Seo;

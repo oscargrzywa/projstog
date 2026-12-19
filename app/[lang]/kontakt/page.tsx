@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ContactForm } from "@/components/ContactForm";
 import { CopyValue } from "@/components/CopyValue";
+import { Inquiry } from "@/components/Inquiry";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { CEIDG_URL, CONTACT_PAGE } from "@/content/pages/contact";
@@ -10,8 +10,6 @@ import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
 import { breadcrumbSchema } from "@/lib/schema";
 import { isLocale, metadataAlternates, publicPath } from "@/lib/routes";
-
-import "@/components/contact.css";
 
 export async function generateMetadata({
   params,
@@ -27,17 +25,6 @@ export async function generateMetadata({
     description: copy.seo.description,
     alternates: metadataAlternates(lang, ["kontakt"]),
   };
-}
-
-/** Strzałka w kółku przy klikalnym wierszu karty kontaktu. */
-function GoArrow() {
-  return (
-    <span aria-hidden="true" className="contact-card__go">
-      <svg viewBox="0 0 16 16">
-        <path d="M3 8h10M9 4l4 4-4 4" />
-      </svg>
-    </span>
-  );
 }
 
 export default async function ContactPage({
@@ -60,9 +47,6 @@ export default async function ContactPage({
         ])}
       />
 
-      {/* ============================================================ nagłówek */}
-      {/* Telefon i mail w karcie obok nagłówka — kto chce zadzwonić, nie
-          przewija przez formularz. */}
       <PageHero
         crumbs={[
           { label: copy.breadcrumbHome, href: publicPath(lang, []) },
@@ -70,165 +54,73 @@ export default async function ContactPage({
         ]}
         crumbsLabel={copy.crumbsLabel}
         title={copy.h1}
-        lead={copy.lead}
-        actions={
-          <a
-            href="#formularz"
-            data-magnetic
-            className="btn-fill rounded-full bg-signal px-7 py-3.5 text-sm font-medium text-bone"
-          >
-            {copy.formJump}
-          </a>
-        }
-        aside={
-          <div className="contact-card">
-            <dl>
-              <div className="contact-card__row">
-                <dt>{copy.phoneLabel}</dt>
-                <dd>
-                  <a
-                    href={`tel:${SITE.phoneRaw}`}
-                    className="contact-card__link font-display text-2xl whitespace-nowrap sm:text-3xl"
-                  >
-                    {SITE.phone}
-                  </a>
-                  <p className="contact-card__note">{copy.phoneNote}</p>
-                  <GoArrow />
-                </dd>
-              </div>
-
-              <div className="contact-card__row">
-                <dt>{copy.emailLabel}</dt>
-                <dd>
-                  <a
-                    href={`mailto:${SITE.email}`}
-                    className="contact-card__link font-display text-xl break-all"
-                  >
-                    {SITE.email}
-                  </a>
-                  <p className="contact-card__note">{copy.emailNote}</p>
-                  <GoArrow />
-                </dd>
-              </div>
-
-              <div className="contact-card__row">
-                <dt>{copy.companyLabels.address}</dt>
-                <dd>
-                  <a
-                    href={SITE.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-card__link font-display text-lg leading-snug"
-                  >
-                    {SITE.address.street}
-                    <br />
-                    {SITE.address.postalCode} {SITE.address.city}
-                  </a>
-                  <p className="contact-card__note">{copy.addressNote}</p>
-                  <GoArrow />
-                </dd>
-              </div>
-            </dl>
-          </div>
-        }
+        lead={<p>{copy.lead}</p>}
       />
 
-      {/* ========================================================= formularz */}
-      <section id="formularz" className="scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl gap-14 px-5 py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:gap-16 lg:py-28">
+      {/* Dwie drogi obok siebie: telefon i mail po lewej, pytania po prawej. */}
+      <section className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-5 pt-6 pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:pb-20">
+        <address className="grid content-start gap-7 not-italic lg:pt-4">
           <div>
-            <h2 className="mask-reveal max-w-[16ch] text-5xl">
-              <span className="mask-reveal__inner">{copy.formHeading}</span>
-            </h2>
-            {/* Opakowanie zmienia tylko wygląd — logika formularza bez zmian. */}
-            <div className="contact-form-shell reveal mt-10">
-              <ContactForm locale={lang} />
-            </div>
+            <a
+              href={`tel:${SITE.phoneRaw}`}
+              className="link hit font-display text-4xl font-semibold whitespace-nowrap [word-spacing:0.14em]"
+            >
+              {SITE.phone}
+            </a>
+            <p className="mt-2 text-lichen">{copy.hours}</p>
           </div>
+          <a
+            href={`mailto:${SITE.email}`}
+            className="link hit justify-self-start font-display text-3xl font-semibold"
+          >
+            {SITE.email}
+          </a>
+        </address>
 
-          <aside className="lg:sticky lg:top-28 lg:self-start lg:pt-24">
-            <h2 className="mask-reveal text-3xl">
-              <span className="mask-reveal__inner">{copy.responseHeading}</span>
-            </h2>
-            <ul className="contact-promises reveal-stagger mt-8">
-              {copy.responsePoints.map((point) => (
-                <li key={point}>
-                  <span aria-hidden="true" className="contact-promises__check">
-                    <svg viewBox="0 0 16 16">
-                      <path d="M3.5 8.5L6.5 11.5L12.5 4.5" />
-                    </svg>
-                  </span>
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        </div>
+        <Inquiry locale={lang} />
       </section>
 
-      {/* ========================================================= dane firmy */}
-      <section className="border-y border-hairline bg-basalt">
-        <div className="mx-auto max-w-6xl px-5 py-24 lg:py-28">
-          {/* Dane rejestrowe — identyczne z CEIDG i JSON-LD (NAP). */}
-          <section aria-labelledby="dane-firmy" className="contact-record reveal">
-            <div className="contact-record__head">
-              <h2 id="dane-firmy" className="text-3xl">
-                {copy.companyHeading}
-              </h2>
-              <p className="text-sm leading-relaxed text-lichen">
-                {copy.companyNote}{" "}
-                <a
-                  href={CEIDG_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hit font-medium text-voltage underline-offset-4 hover:underline"
-                >
-                  {copy.companyLink} ↗
-                </a>
-              </p>
-            </div>
+      {/* Dane rejestrowe — identyczne z CEIDG i JSON-LD (NAP). */}
+      <section className="bg-basalt">
+        <div className="mx-auto max-w-6xl px-5 py-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
+            <h2 className="text-2xl">{copy.companyHeading}</h2>
+            <a href={CEIDG_URL} target="_blank" rel="noopener noreferrer" className="link hit text-sm">
+              {copy.companyLink}
+            </a>
+          </div>
 
-            <dl className="contact-record__grid">
-              <div className="contact-record__cell">
-                <dt>{copy.companyLabels.name}</dt>
-                <dd className="font-display text-xl text-bone">{SITE.legalName}</dd>
-              </div>
-              <div className="contact-record__cell">
-                <dt>{copy.companyLabels.nip}</dt>
-                <dd>
-                  <span className="font-mono text-lg text-bone tabular">{SITE.nip}</span>
+          <dl className="mt-7 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.4fr]">
+            <div>
+              <dt className="text-sm text-lichen">{copy.companyLabels.name}</dt>
+              <dd className="mt-1">{SITE.legalName}</dd>
+            </div>
+            {[
+              { label: copy.companyLabels.nip, value: SITE.nip },
+              { label: copy.companyLabels.regon, value: SITE.regon },
+            ].map((item) => (
+              <div key={item.label}>
+                <dt className="text-sm text-lichen">{item.label}</dt>
+                <dd className="mt-1 flex items-center gap-3 tabular">
+                  {item.value}
                   <CopyValue
-                    value={SITE.nip}
-                    label={copy.companyLabels.nip}
+                    value={item.value}
+                    label={item.label}
                     copyLabel={copy.copyLabel}
                     copiedLabel={copy.copiedLabel}
                   />
                 </dd>
               </div>
-              <div className="contact-record__cell">
-                <dt>{copy.companyLabels.regon}</dt>
-                <dd>
-                  <span className="font-mono text-lg text-bone tabular">{SITE.regon}</span>
-                  <CopyValue
-                    value={SITE.regon}
-                    label={copy.companyLabels.regon}
-                    copyLabel={copy.copyLabel}
-                    copiedLabel={copy.copiedLabel}
-                  />
-                </dd>
-              </div>
-              <div className="contact-record__cell">
-                <dt>{copy.companyLabels.address}</dt>
-                <dd>
-                  <address className="not-italic leading-relaxed text-bone">
-                    {SITE.address.street}
-                    <br />
-                    {SITE.address.postalCode} {SITE.address.city}
-                  </address>
-                </dd>
-              </div>
-            </dl>
-          </section>
+            ))}
+            <div>
+              <dt className="text-sm text-lichen">{copy.companyLabels.address}</dt>
+              <dd className="mt-1">
+                {SITE.address.street}
+                <br />
+                {SITE.address.postalCode} {SITE.address.city}
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
     </>

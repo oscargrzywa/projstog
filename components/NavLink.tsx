@@ -24,15 +24,12 @@ export function NavLink({
   label,
   segment,
   variant = "bar",
-  index,
 }: {
   href: string;
   label: string;
   /** Wewnętrzny segment (nazwa folderu), np. "oferta". */
   segment: string;
   variant?: "bar" | "overlay";
-  /** Numer porządkowy — tylko w nakładce mobilnej. */
-  index?: number;
 }) {
   const active = useSelectedLayoutSegment() === segment;
 
@@ -43,11 +40,6 @@ export function NavLink({
         aria-current={active ? "page" : undefined}
         className="menu-link"
       >
-        {index !== undefined && (
-          <span className="menu-link__index" aria-hidden="true">
-            {String(index).padStart(2, "0")}
-          </span>
-        )}
         <span className="menu-link__label">{label}</span>
       </Link>
     );

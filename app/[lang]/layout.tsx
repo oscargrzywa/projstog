@@ -7,9 +7,7 @@ import "../globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
-import { Cursor } from "@/components/Cursor";
 import { CookieConsent } from "@/components/CookieConsent";
-import { SmoothScroll } from "@/components/SmoothScroll";
 import { localBusinessSchema } from "@/lib/schema";
 import { SITE } from "@/content/site";
 import { LOCALES, isLocale, type Locale } from "@/lib/routes";
@@ -76,10 +74,6 @@ export default async function RootLayout({
 
         <Footer locale={locale} />
 
-        {/* Wyspy klienckie od ruchu — same się wyłączają przy dotyku
-            i przy prefers-reduced-motion. */}
-        <SmoothScroll />
-        <Cursor />
         <CookieConsent locale={locale} />
       </body>
     </html>

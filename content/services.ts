@@ -17,12 +17,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "strony-i-sklepy",
       title: "Strony i sklepy internetowe",
+      short: "Strona firmowa, sklep albo blog. Ładuje się szybko i działa na telefonie.",
       lead:
-        "Strona to najczęściej pierwsze miejsce, w którym ktoś sprawdza, czy " +
-        "warto do Ciebie zadzwonić. Twoja będzie ładować się szybko, dobrze " +
-        "wyglądać na telefonie i jasno mówić, co oferujesz. Gdy trzeba coś " +
-        "poprawić, dzwonisz do osoby, która napisała jej kod. Zasady są te " +
-        "same w Rzeszowie i na drugim końcu Polski.",
+        "Strona, która szybko się ładuje, dobrze wygląda na telefonie i jasno mówi, co oferujesz. Gdy trzeba coś poprawić, dzwonisz do osoby, która napisała jej kod.",
       services: [
         {
           slug: "strona-one-page",
@@ -89,11 +86,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "sztuczna-inteligencja",
       title: "Sztuczna inteligencja i automatyzacje",
+      short: "Zapytania, faktury i odpowiedzi dla klientów załatwiają się w tle.",
       lead:
-        "W małej firmie łatwo stracić godziny na przepisywaniu tego samego " +
-        "ze skrzynki do arkusza. Tę część możesz oddać maszynie. " +
-        "Automatyzacje, chatboty i proste systemy zrobią nudną robotę w tle, " +
-        "a Ty zajmiesz się klientami.",
+        "Powtarzalną robotę przejmuje automat, a Ty zajmujesz się klientami.",
       services: [
         {
           slug: "automatyzacje-ai",
@@ -161,11 +156,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "marketing-i-widocznosc",
       title: "Marketing i widoczność",
+      short: "Klienci znajdują Cię w Google, w mapach i w social mediach.",
       lead:
-        "Najlepsza strona nic nie da, jeśli nikt na nią nie trafi. Gdy ktoś " +
-        "w Twojej okolicy wpisuje nazwę Twojej usługi, Twoja firma ma się " +
-        "pokazać — w mapach Google, w wynikach wyszukiwania i w social mediach. " +
-        "Bez kampanii na oślep i bez raportów, których nikt nie czyta.",
+        "Gdy ktoś szuka Twojej usługi, trafia na Twoją firmę: w mapach Google, w wynikach wyszukiwania i w social mediach.",
       services: [
         {
           slug: "google-moja-firma",
@@ -220,10 +213,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "opieka-i-wsparcie",
       title: "Opieka i wsparcie",
+      short: "Hosting, kopie zapasowe i zmiany na stronie. Dzwonisz i masz z głowy.",
       lead:
-        "Strona nie jest projektem, który kończy się w dniu publikacji. Trzeba " +
-        "ją aktualizować, pilnować kopii i reagować, gdy coś przestanie " +
-        "działać. Przejmę to od Ciebie, więc nie musisz logować się do żadnego panelu.",
+        "Aktualizacje, kopie zapasowe i szybka pomoc, gdy coś przestanie działać. Nie musisz logować się do żadnego panelu.",
       services: [
         {
           slug: "hosting-i-administracja",
@@ -266,11 +258,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "strony-i-sklepy",
       title: "Websites and online stores",
+      short: "A company website, a store or a blog. Loads fast and works on a phone.",
       lead:
-        "Your website is usually the first place someone checks before deciding " +
-        "whether to call you. Yours will load fast, read well on a phone and " +
-        "say plainly what you offer. When something needs fixing, you call " +
-        "the person who wrote its code.",
+        "A website that loads fast, reads well on a phone and says plainly what you offer. When something needs fixing, you call the person who wrote its code.",
       services: [
         {
           slug: "strona-one-page",
@@ -337,11 +327,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "sztuczna-inteligencja",
       title: "Artificial intelligence and automation",
+      short: "Enquiries, invoices and customer replies get handled in the background.",
       lead:
-        "In a small business it is easy to lose hours retyping the same data " +
-        "from an inbox into a spreadsheet. You can hand that part to a " +
-        "machine. Automations, chatbots and small internal systems run the " +
-        "dull work in the background while you deal with customers.",
+        "Repetitive work goes to a machine while you deal with customers.",
       services: [
         {
           slug: "automatyzacje-ai",
@@ -411,11 +399,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "marketing-i-widocznosc",
       title: "Marketing and visibility",
+      short: "Customers find you on Google, on the map and on social media.",
       lead:
-        "The best website in the world does nothing if nobody finds it. I will " +
-        "put your business where customers are already looking — " +
-        "Google Maps, search results and social feeds. No scattergun campaigns " +
-        "and no reports nobody reads.",
+        "When someone looks for your service, they find your business: on Google Maps, in search results and on social media.",
       services: [
         {
           slug: "google-moja-firma",
@@ -470,10 +456,9 @@ export const SERVICE_CATEGORIES: Record<Locale, ServiceCategory[]> = {
     {
       slug: "opieka-i-wsparcie",
       title: "Care and support",
+      short: "Hosting, backups and site changes. One call and it is off your mind.",
       lead:
-        "A website is not a project that ends on launch day. It needs updates, " +
-        "backups and someone to react when something stops working. I will take " +
-        "that off your hands, so you never have to log into a control panel.",
+        "Updates, backups and quick help when something stops working. You never have to log into a control panel.",
       services: [
         {
           slug: "hosting-i-administracja",

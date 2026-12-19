@@ -7,8 +7,7 @@
  * <header>. Cała reszta nawigacji zostaje Server Componentem, a wygląd
  * obu stanów żyje w CSS (components/nav.css).
  *
- * Listener pasywny + jeden odczyt na klatkę (rAF). Lenis przewija przez
- * natywny scroll okna, więc zdarzenie `scroll` przychodzi normalnie.
+ * Listener pasywny + jeden odczyt na klatkę (rAF).
  */
 
 import { useEffect, useRef } from "react";

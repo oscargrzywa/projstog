@@ -51,7 +51,7 @@ const pl = {
   work: {
     title: "Realizacje",
     lead:
-      "Strony, które działają pod prawdziwymi adresami i mają prawdziwych właścicieli. Każdą możesz otworzyć i sprawdzić sam. Nie znajdziesz tu obiecanych wzrostów — tylko zakres pracy i to, po co strona powstała.",
+      "Każda z tych stron działa. Możesz ją otworzyć i sprawdzić sam.",
     empty: "Realizacje są w przygotowaniu.",
     industry: "Branża",
     location: "Skąd jest firma",
@@ -65,16 +65,13 @@ const pl = {
     breadcrumbLabel: "Okruszki nawigacyjne",
     liveAt: "Adres",
     viewStudy: "Zobacz realizację",
-    /* Etykieta kursora nad wierszem realizacji (czyta ją components/Cursor). */
-    cursorView: "Zobacz",
-    shotHint:
-      "Każdy zrzut to cała strona główna klienta. Najedź na niego albo przewiń na telefonie — obejrzysz ją od góry do dołu, tak jak wygląda dziś.",
-    nextStudy: "Następna realizacja",
-    cta: {
-      heading: "Chcesz podobną stronę dla swojej firmy?",
-      body:
-        "Powiedz, co Twoja strona ma robić — układ i technologię dobierzemy do tej odpowiedzi.",
-      button: "Umów bezpłatną rozmowę",
+    nextStudy: "Zobacz też",
+    filterLabel: "Pokaż",
+    filters: {
+      all: "Wszystkie",
+      katalog: "Sklepy i katalogi",
+      firmowa: "Strony firmowe",
+      rezerwacje: "Z rezerwacją online",
     },
   },
 };
@@ -109,7 +106,7 @@ const en: PagesCopy = {
   work: {
     title: "Work",
     lead:
-      "Websites that run under real addresses and belong to real owners. You can open every one of them and check for yourself. There are no promised growth figures here — only the scope of the work and the reason each site exists.",
+      "Every one of these sites is live. Open it and check for yourself.",
     empty: "Case studies are on the way.",
     industry: "Industry",
     location: "Based in",
@@ -122,15 +119,13 @@ const en: PagesCopy = {
     breadcrumbLabel: "Breadcrumb",
     liveAt: "Live at",
     viewStudy: "View the case study",
-    cursorView: "View",
-    shotHint:
-      "Every screenshot is the client's full home page. Hover over it, or scroll on a phone, to see it top to bottom, exactly as it looks today.",
-    nextStudy: "Next project",
-    cta: {
-      heading: "Want a site like this for your business?",
-      body:
-        "Tell me what your site has to do — the layout and the stack are chosen to fit that answer.",
-      button: "Book a free call",
+    nextStudy: "See also",
+    filterLabel: "Show",
+    filters: {
+      all: "All",
+      katalog: "Stores and catalogues",
+      firmowa: "Company websites",
+      rezerwacje: "With online booking",
     },
   },
 };

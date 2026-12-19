@@ -1,16 +1,20 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   PROJSTOG 2.0 — system projektowy
+   PROJSTOG 2.0 — system projektowy (przebudowa 2026-12-19)
 
-   Zasada: jedno miejsce bold, reszta cicha. O wrażeniu „drogiej" strony
-   decyduje typografia i światło między sekcjami, nie efekty.
+   Trzy klocki, z których składa się każda strona:
+     1. sekcja  — `components/Section` (nagłówek + opcjonalny link),
+     2. dymek   — `.bubble`, kształt litery P z logo. Tylko tam, gdzie ktoś
+                  MÓWI: konfigurator zapytania i opinie klientów,
+     3. obraz   — strona klienta jako zwykłe, nieruchome zdjęcie.
 
-   Kolory definiujemy WYŁĄCZNIE tutaj, jako tokeny. Nie wpisywać hexów
-   w komponentach — to był główny dług starej strony (setki powtórzeń).
+   Ruch tylko jako odpowiedź na działanie: kolejny krok konfiguratora, filtr
+   realizacji, menu. Bez poświat, ziarna, animacji przy przewijaniu,
+   własnego kursora i przechwytywania scrolla — decyzja właściciela.
 
-   Mieszanie kolorów robimy w `oklab`, nie w `srgb`: mieszanka nie
-   przechodzi wtedy przez szary środek i zielenie zostają czyste.
+   Zieleń: logo, przycisk w nawigacji, zaznaczenie. Przyciski w treści są
+   w kolorze kości. Kolory definiujemy WYŁĄCZNIE tutaj, jako tokeny.
    ========================================================================== */
 
 @theme {
@@ -40,38 +44,32 @@
 
   --color-hairline: #1d261c;
 
+  /* Dymki opinii na ciemnym tle. */
+  --color-moss: #1a231a;
+  /* Błędy formularza na jasnym dymku (7:1 na kości). */
+  --color-alert: #8f1d14;
+
   /* --- Typografia ------------------------------------------------------ */
   --font-display: var(--font-clash), "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5625rem;
-  --text-3xl: 1.9375rem;
-  /* Nagłówki sekcji i display.
-     Poprzednie wartości były o połowę za małe. Na stronach, które wyglądają
-     drogo, H1 ma 90–210px przy tekście 14–18px — czyli stosunek od 5:1
-     do 13:1. Przy 16px tekstu i 120px nagłówka jesteśmy na 7.5:1. */
-  --text-4xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);
-  --text-5xl: clamp(2.5rem, 1.6rem + 3.8vw, 4.5rem);
-  --text-6xl: clamp(3rem, 1.6rem + 5.8vw, 6rem);
-  --text-7xl: clamp(3.5rem, 1.5rem + 8.4vw, 8rem);
-
-  /* --- Rytm sekcji ------------------------------------------------------
-     150–260px na desktopie. To jest główna różnica między stroną
-     „poprawną" a „drogą" — większa niż jakakolwiek animacja. */
-  --space-section: clamp(5.5rem, 2rem + 9.5vw, 11rem);
-  --space-section-lg: clamp(7rem, 2rem + 13vw, 16rem);
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: clamp(1.625rem, 1.35rem + 1.2vw, 2.125rem);
+  --text-5xl: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
+  --text-6xl: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  --text-7xl: clamp(2.625rem, 1.4rem + 4.6vw, 4.75rem);
 
   /* --- Rytm i kształt --------------------------------------------------- */
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 1rem;
 
-  --shadow-glow-strong: 0 0 0 1px rgb(27 157 23 / 0.4), 0 0 48px -8px rgb(52 225 46 / 0.2);
 
   /* --- Krzywe ruchu ------------------------------------------------------
      Wartości najczęściej spotykane na stronach studiów: easeOutQuart do
@@ -115,94 +113,25 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Ziarno na całym dokumencie.
-   Statyczne, kafelkowane 160×160, ~350 bajtów jako data URI — bez żądania
-   sieciowego. To jest najtańszy sposób, żeby czerń przestała być płaska
-   i żeby gradienty o niskim kontraście nie robiły pasów (banding).
-
-   `stitchTiles` jest obowiązkowe (bez niego widać szwy), a `saturate 0`
-   usuwa kolor — feTurbulence domyślnie generuje szum kolorowy, który na
-   ciemnym tle wygląda jak uszkodzony panel. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-/* Tryb lite (lib/perf — urządzenie gubiło klatki): bez nakładki ziarna.
-   To pełnoekranowa warstwa nad wszystkim, którą GPU dokłada do każdej
-   klatki; przy 4% krycia jej brak jest praktycznie niewidoczny. */
-html[data-perf="lite"] body::after {
-  display: none;
-}
-
 /* ==========================================================================
    Typografia
-
-   Sedno „drogiej" typografii: tracking musi być coraz bardziej ujemny
-   wraz ze wzrostem stopnia pisma. Ten sam letter-spacing przy 16px
-   i przy 76px to najczęstszy znak taniej strony.
    ========================================================================== */
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  /* 620, nie 600 — przy foncie variable oś jest ciągła, a wartości
-     nieokrągłe to najtańszy sposób, żeby typografia przestała wyglądać
-     jak ustawienie domyślne. */
-  font-weight: 620;
-  letter-spacing: clamp(-0.048em, -0.018em - 0.3vw, -0.018em);
-  /* Ujemny tracking zjada też spacje — w Clash Display słowa zaczynały
-     się zlewać. Oddajemy odstęp tylko między słowami. */
-  word-spacing: 0.08em;
-  /* Poniżej 1.0 — przy dużym stopniu pisma wiersze muszą się niemal stykać.
-     To jest ten detal, po którym poznaje się złożenie zrobione ręcznie. */
-  line-height: 0.92;
-  text-wrap: balance;
-  font-synthesis: none;
-  font-kerning: normal;
-}
-
-/* Nagłówek hero — jedyne miejsce „bold" na stronie.
-   Pełny zestaw właściwości h1 powtórzony jawnie, bo tę samą klasę nosi
-   kopia w soczewce (div, nie h1) — łamanie wierszy i przycięcie linii
-   muszą być identyczne, inaczej obraz pod kroplą się rozjedzie. */
-.hero-title {
-  font-family: var(--font-display);
-  /* `14vw` mieści „internetowe," w jednym wierszu na telefonach 320–375 px. */
-  font-size: clamp(min(3.4rem, 14vw), 0.4rem + 9.4vw, 10.5rem);
-  font-weight: 640;
-  letter-spacing: clamp(-0.06em, -0.02em - 0.35vw, -0.03em);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  /* Clash Display ma wąską spację — bez tego słowa się zlewają. */
   word-spacing: 0.14em;
-  line-height: 0.86;
+  line-height: 1.05;
   text-wrap: balance;
   font-synthesis: none;
-  font-kerning: normal;
 }
 
-@supports (text-box-trim: trim-both) {
-  .hero-title {
-    text-box: trim-both cap alphabetic;
-  }
-}
-
-/* Mniejsze nagłówki potrzebują luźniejszego złożenia niż display. */
 h3 {
-  line-height: 1.08;
-}
-
-h4,
-h5,
-h6 {
-  font-family: var(--font-display);
-  font-weight: 540;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1.2;
 }
 
@@ -210,592 +139,143 @@ p {
   text-wrap: pretty;
 }
 
-/* Lead pod nagłówkiem — 1–3 wiersze, więc `balance` tu działa. */
-.lead {
-  text-wrap: balance;
-  letter-spacing: 0.002em;
-}
-
-/* Kolumna tekstu ciągłego. Miara 62–68 znaków, nie 80. */
-.prose-col {
-  max-width: 34rem;
-  line-height: 1.68;
-  letter-spacing: 0.002em;
-  text-wrap: pretty;
-}
-
-/* Cyfry o stałej szerokości — bez tego liczby w cenniku i statystykach
-   „tańczą" przy zmianie wartości. */
 .tabular {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Nadtytuł sekcji.
-   Wersaliki same w sobie nie są błędem — używa ich większość badanych
-   stron studiów. Błędem jest składanie ich jak zwykłego tekstu.
-   Reguła: 10–13px, tracking DODATNI 0.1–0.4em, kolor przygaszony.
-   Wielkie litery bez rozstrzelenia zlepiają się i wyglądają tanio. */
-.eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.26em;
-  color: var(--color-bone-45);
-}
-
-/* Przycięcie światła nad i pod tekstem. Dopiero to sprawia, że wielki
-   nagłówek siedzi w siatce — half-leading fontu dorzuca kilkanaście
-   pikseli, których żaden padding nie naprawi deterministycznie.
-   Bez wsparcia: nagłówki mają nieco więcej powietrza, zero uszkodzeń. */
-@supports (text-box-trim: trim-both) {
-  h1,
-  h2,
-  h3 {
-    text-box: trim-both cap alphabetic;
-  }
-}
-
 /* ==========================================================================
-   Powierzchnie i światło
+   Przyciski i linki
    ========================================================================== */
 
-/* Blok treści.
-   ⚠ Celowo BEZ tła, bez gradientu i bez cienia.
-   Z 17 przebadanych stron studiów sześć ma dokładnie zero niezerowych
-   `box-shadow`, a obrazy leżą bezpośrednio na tle. Separację robi linia
-   włosowa u góry i przestrzeń, nie pudełko. Siatka identycznych
-   zaokrąglonych kart z cieniem to najczęstszy znak szablonu. */
-.panel {
-  position: relative;
-  border-top: 1px solid var(--color-hairline);
-  padding-top: 1.75rem;
-  transition: border-color 240ms var(--ease-out-quart);
-}
-
-a.panel:hover,
-a.panel:focus-visible {
-  border-top-color: color-mix(in oklab, var(--color-signal) 70%, transparent);
-}
-
-/* Wariant z obrysem — tylko tam, gdzie blok musi być wyraźnie oddzielony
-   od sąsiadów (np. wyróżniony produkt). Nadal bez cienia. */
-.panel-outlined {
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  padding: 1.75rem;
-  transition: border-color 240ms var(--ease-out-quart);
-}
-
-a.panel-outlined:hover {
-  border-color: color-mix(in oklab, var(--color-signal) 60%, transparent);
-}
-
-/* Tag: nazwa usługi, technologia, branża. */
-.chip {
-  display: inline-block;
-  padding: 0.25rem 0.625rem;
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--color-lichen);
-  background-color: color-mix(in oklab, var(--color-signal) 9%, transparent);
-  border: 1px solid color-mix(in oklab, var(--color-signal) 22%, transparent);
-  border-radius: 999px;
-}
-
-/* Poświata za hero.
-   Czyste gradienty radialne, BEZ filter: blur(). Blur to osobna warstwa
-   kompozytowa i wieloprzebiegowa konwolucja przy każdym repaint; gradient
-   radialny jest z natury gładki i liczy go GPU przy malowaniu.
-   Efekt wizualnie ten sam, koszt niższy o rząd wielkości. */
-.aurora {
-  position: absolute;
-  inset: -25% -10% auto -10%;
-  height: 80vh;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      58% 52% at 50% 0%,
-      color-mix(in oklab, var(--color-signal) 24%, transparent) 0%,
-      transparent 70%
-    ),
-    radial-gradient(
-      34% 40% at 86% 20%,
-      color-mix(in oklab, var(--color-voltage) 11%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      42% 38% at 10% 34%,
-      color-mix(in oklab, var(--color-signal) 9%, transparent) 0%,
-      transparent 75%
-    );
-  /* Wygaszenie ku dołowi, żeby poświata nie kończyła się krawędzią. */
-  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-}
-
-/* Nagłówek sekcji: tytuł i odnośnik na wspólnej linii bazowej. */
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  column-gap: 2.5rem;
-  row-gap: 0.75rem;
-}
-
-/* Płynny rytm sekcji — jedna reguła zamiast trzech breakpointów. */
-.section {
-  padding-block: clamp(4.5rem, 2rem + 8vw, 9rem);
-}
-
-/* Separator wygaszony na końcach — czytelniejszy niż kreska na całą szerokość. */
-.rule {
-  height: 1px;
-  border: 0;
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-hairline) 15%,
-    var(--color-hairline) 85%,
-    transparent
-  );
-}
-
-/* Mockup przeglądarki — zastępuje zrzut ekranu tam, gdzie go nie mamy,
-   i oprawia go tam, gdzie mamy. Czysty CSS, zero JS. */
-.browser {
-  position: relative;
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-basalt);
-  overflow: clip;
-}
-
-.browser__bar {
-  display: flex;
+.btn {
+  display: inline-flex;
+  min-height: 3rem;
   align-items: center;
-  gap: 0.75rem;
-  height: 2.375rem;
-  padding-inline: 0.875rem;
-  border-bottom: 1px solid var(--color-hairline);
-  background-image: linear-gradient(
-    180deg in oklab,
-    color-mix(in oklab, var(--color-bone) 6%, var(--color-basalt)),
-    var(--color-basalt)
-  );
-}
-
-.browser__dots {
-  display: flex;
-  flex: none;
-  gap: 0.375rem;
-}
-
-.browser__dots span {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background-color: color-mix(in oklab, var(--color-bone) 15%, transparent);
-}
-
-.browser__url {
-  flex: 1;
-  min-width: 0;
-  height: 1.375rem;
-  padding-inline: 0.75rem;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border: 1.5px solid var(--color-bone);
   border-radius: 999px;
-  background-color: color-mix(in oklab, var(--color-bone) 6%, transparent);
-  font: 400 var(--text-xs) / 1.375rem var(--font-sans);
-  color: var(--color-lichen);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background-color: var(--color-bone);
+  color: var(--color-obsydian);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
 }
 
-.browser__viewport {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  background-color: var(--color-slate-moss);
+.btn:hover {
+  background-color: transparent;
+  color: var(--color-bone);
+}
+
+.btn--line {
+  border-color: rgb(236 231 221 / 0.35);
+  background-color: transparent;
+  color: var(--color-bone);
+}
+
+.btn--line:hover {
+  border-color: var(--color-bone);
+}
+
+.link {
+  color: var(--color-bone);
+  text-decoration: underline;
+  text-decoration-color: rgb(236 231 221 / 0.4);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color 150ms;
+}
+
+.link:hover {
+  text-decoration-color: var(--color-voltage);
 }
 
 /* ==========================================================================
-   Ruch
-
-   Wejścia sekcji sterowane osią przewijania, nie JavaScriptem.
-   Zero listenerów scrolla, animacja idzie na wątku kompozytora — więc
-   nie kosztuje INP, w przeciwieństwie do IntersectionObservera i GSAP.
-
-   Stan bazowy jest WIDOCZNY. Firefox nie ma jeszcze scroll-driven
-   animations w wersji stabilnej i jego użytkownicy muszą zobaczyć treść
-   natychmiast, a nie pustą stronę.
-
-   ⚠ Nie nakładać `.reveal` na element kandydujący do LCP (H1, obraz hero).
-   Element z opacity: 0 w pierwszej klatce nie liczy się jako LCP.
+   Dymek — litera P z logo: zaokrąglony prostokąt, którego lewa krawędź
+   schodzi prosto w dół i ucina się skosem.
    ========================================================================== */
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range: entry 12% cover 32%;
-    }
-  }
-}
-
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(1.25rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* --- Fala w listach i siatkach ------------------------------------------
-   Każde dziecko ma własną oś view(), więc elementy w RÓŻNYCH wierszach i tak
-   wchodzą osobno. Przesunięcie `--i` rozkłada w czasie tylko te, które
-   wjeżdżają razem — czyli sąsiadów w jednym rzędzie siatki.
-
-   Indeks liczony modulo 4 (najszersza siatka na stronie ma 4 kolumny).
-   Bez modulo dziesiąty element pionowej listy dostawałby opóźnienie tak
-   duże, że pojawiałby się dopiero w połowie ekranu. Wariant `--dense`
-   dla gęstych, zawijanych list (np. miasta): mniejszy krok, cykl 8. */
-.reveal-stagger > * {
-  --i: 0;
-  --stagger-step: 6%;
-}
-.reveal-stagger > :nth-child(4n + 2) { --i: 1; }
-.reveal-stagger > :nth-child(4n + 3) { --i: 2; }
-.reveal-stagger > :nth-child(4n + 4) { --i: 3; }
-
-.reveal-stagger--dense > * {
-  --stagger-step: 2.5%;
-}
-.reveal-stagger--dense > :nth-child(8n + 5) { --i: 4; }
-.reveal-stagger--dense > :nth-child(8n + 6) { --i: 5; }
-.reveal-stagger--dense > :nth-child(8n + 7) { --i: 6; }
-.reveal-stagger--dense > :nth-child(8n + 8) { --i: 7; }
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal-stagger > * {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range:
-        entry calc(10% + var(--i) * var(--stagger-step))
-        cover calc(30% + var(--i) * var(--stagger-step));
-    }
-  }
-}
-
-/* --- Maska nagłówków sekcji ---------------------------------------------
-   Tekst wysuwa się od dołu z wnętrza własnej ramki — efekt „kurtyny",
-   bez dzielenia na słowa JS-em (nagłówek zostaje jednym węzłem tekstu,
-   dokładnie tak, jak widzi go Googlebot).
-
-   Struktura: <h2 class="mask-reveal"><span class="mask-reveal__inner">…
-   Oś czasu jest NAZWANA i przypięta do rodzica. Gdyby dziecko użyło
-   własnego view(), liczyłoby postęp od pozycji, którą samo sobie
-   przesuwa — animacja goniłaby własny ogon.
-
-   Padding + ujemny margines robią miejsce na descendery (line-height 0.92
-   i text-box-trim ucinają je przy overflow: clip) bez zmiany układu.
-   Cała reguła siedzi w @supports — bez wsparcia nagłówek jest zwykłym,
-   widocznym h2, bez obcinania. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .mask-reveal {
-      overflow: clip;
-      padding-block: 0.14em 0.3em;
-      margin-block: -0.14em -0.3em;
-      view-timeline-name: --mask-reveal;
-    }
-
-    .mask-reveal__inner {
-      display: block;
-      animation: mask-rise linear both;
-      animation-timeline: --mask-reveal;
-      animation-range: entry 20% cover 38%;
-    }
-  }
-}
-
-@keyframes mask-rise {
-  from {
-    transform: translateY(115%);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* --- Wejście hero ---------------------------------------------------------
-   Jedna orkiestrowana sekwencja przy załadowaniu, czas zegarowy (nie oś
-   przewijania — hero jest widoczne od pierwszej klatki, nie ma czego
-   przewijać). Kolejność: badge → H1 → lead → przyciski.
-   Krok 80ms: poniżej 60ms oko widzi jeden blok, powyżej 120ms sekwencja
-   zaczyna się dłużyć i opóźnia moment, w którym można kliknąć CTA.
-
-   ⚠ H1 to kandydat LCP. Dostaje osobny wariant `.enter-emerge` BEZ
-   opacity: 0 — wynurza się (przesuw + rozmycie), ale od pierwszej klatki
-   jest namalowany, więc LCP liczy się normalnie.
-
-   Całość w `no-preference`: przy reduced-motion reguła w ogóle nie
-   istnieje, więc elementy startujące od opacity 0 są od razu widoczne. */
-@media (prefers-reduced-motion: no-preference) {
-  .enter {
-    animation: enter-rise 1000ms var(--ease-out-expo) both;
-    animation-delay: calc(60ms + var(--i, 0) * 80ms);
-  }
-
-  .enter-emerge {
-    animation: enter-emerge 1100ms var(--ease-out-expo) both;
-    animation-delay: calc(60ms + var(--i, 0) * 80ms);
-  }
-}
-
-@keyframes enter-rise {
-  from {
-    opacity: 0;
-    transform: translateY(1rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Bez opacity — patrz uwaga o LCP wyżej. Rozmycie tylko w pierwszej
-   fazie; filter: none na końcu zdejmuje warstwę filtra z kompozytora. */
-@keyframes enter-emerge {
-  from {
-    transform: translateY(0.25em);
-    filter: blur(6px);
-  }
-  to {
-    transform: none;
-    filter: none;
-  }
-}
-
-/* --- Parallax warstw hero -----------------------------------------------
-   Oś: przewinięcie całego dokumentu, zakres pierwszego ekranu. Poza nim
-   animacja stoi na klatce końcowej — hero jest wtedy i tak poza widokiem.
-   Poświata zjeżdża w dół o ~30% drogi treści, czyli „płynie" wolniej;
-   kod w tle lekko się zmniejsza i gaśnie, jakby się oddalał.
-   Tylko transform i opacity — zero layoutu, zero repaintu. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .parallax-drift {
-      animation: parallax-drift linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 100vh;
-    }
-
-    .parallax-recede {
-      animation: parallax-recede linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 100vh;
-    }
-  }
-}
-
-@keyframes parallax-drift {
-  to {
-    transform: translateY(30vh);
-    opacity: 0.55;
-  }
-}
-
-/* Warstwa kodu w tle: `from` pominięty — start z pełnego krycia,
-   które CodeField ustala sam. Kod oddala się i gaśnie. */
-@keyframes parallax-recede {
-  to {
-    transform: translateY(12vh) scale(0.94);
-    opacity: 0.25;
-  }
-}
-
-/* --- Wiersze realizacji -------------------------------------------------
-   Hover: nazwa odsuwa się w prawo, pod wierszem rysuje się linia voltage
-   od lewej. Linia leży tuż nad istniejącym separatorem, w obrębie wiersza
-   (bottom: 0) — przy -1px zasłaniałby ją border następnego <li>, który
-   z animacją `.reveal` jest osobnym kontekstem nakładania.
-   `translate` zamiast `transform` — osobna właściwość nie koliduje
-   z animacją `.reveal`, która steruje `transform` na tym samym drzewie. */
-.work-row {
+.bubble {
+  --bubble-bg: var(--color-bone);
   position: relative;
-}
-
-.work-row::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background-color: var(--color-voltage);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 700ms var(--ease-out-expo);
-  pointer-events: none;
-}
-
-.work-row__name {
-  transition:
-    color 250ms var(--ease-out-quart),
-    translate 600ms var(--ease-out-expo);
-}
-
-@media (hover: hover) {
-  .work-row:hover::after {
-    transform: scaleX(1);
-  }
-
-  .work-row:hover .work-row__name {
-    translate: 0.5rem 0;
-  }
-}
-
-.work-row:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* --- Przycisk z wlewanym wypełnieniem -----------------------------------
-   Voltage „wlewa się" od dołu (scaleY na pseudoelemencie) zamiast skoku
-   koloru tła. Tło bazowe (signal) zostaje na elemencie, więc bez hovera
-   i przy wyłączonym ruchu przycisk wygląda identycznie jak wcześniej.
-   `isolation` trzyma pseudoelement z z-index -1 pod tekstem, ale nad
-   tłem samego przycisku. */
-.btn-fill {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  transition: color 350ms var(--ease-out-quart);
-}
-
-.btn-fill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--color-voltage);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 550ms var(--ease-out-expo);
-}
-
-.btn-fill:hover,
-.btn-fill:focus-visible {
+  margin-bottom: 2rem;
+  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  background-color: var(--bubble-bg);
   color: var(--color-obsydian);
+  /* Pola i checkboxy rysowane przez przeglądarkę — w wersji jasnej. */
+  color-scheme: light;
 }
 
-.btn-fill:hover::before,
-.btn-fill:focus-visible::before {
-  transform: scaleY(1);
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 2.25rem;
+  height: 2rem;
+  background-color: var(--bubble-bg);
+  clip-path: polygon(0 0, 100% 0, 100% 12%, 0 100%);
 }
 
-/* --- Przejścia między podstronami (View Transitions) --------------------
-   React <ViewTransition default="page-swap"> wokół treści <main> nadaje
-   jej klasę przejścia. Stara strona gaśnie szybko, nowa wchodzi wolniej
-   z lekkim podjazdem — asymetria jak w wytycznych Next: to, co odchodzi,
-   nie konkuruje o uwagę z tym, co przychodzi.
-   Grupa bez animacji rozmiaru — strony mają różną wysokość, a morfowanie
-   prostokąta całej treści wygląda jak błąd, nie jak ruch.
-   Nagłówek i stopka są poza granicą, więc się nie ruszają. */
+.bubble--dark {
+  --bubble-bg: var(--color-moss);
+  color: var(--color-bone);
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Zmiana podstrony — krótkie przenikanie, bez przesuwania treści.
+   ========================================================================== */
+
 ::view-transition-group(.page-swap) {
   animation-duration: 0s;
 }
 
 ::view-transition-old(.page-swap) {
-  animation: vt-fade-out 180ms var(--ease-out-quart) both;
+  animation: vt-out 90ms linear both;
 }
 
 ::view-transition-new(.page-swap) {
-  animation: vt-rise-in 520ms var(--ease-out-expo) 120ms both;
+  animation: vt-in 160ms linear both;
 }
 
-@keyframes vt-fade-out {
+@keyframes vt-out {
   to {
     opacity: 0;
   }
 }
 
-@keyframes vt-rise-in {
+@keyframes vt-in {
   from {
     opacity: 0;
-    transform: translateY(0.75rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
-/* --- Zmiana języka ---------------------------------------------------------
-   LanguageSwitcher sam uruchamia przejście z typem `lang-switch` (React-owe
-   <ViewTransition> nie łapie podmiany całego layoutu [lang]). Animuje się root:
-   stara wersja rozmywa się i gaśnie w górę, nowa wyłania się z rozmycia
-   od dołu. Nagłówek, treść i stopka zmieniają język jednym ruchem.
-   Blur tylko na migawkach przejścia — trwa pół sekundy, potem znika. */
-:root:active-view-transition-type(lang-switch)::view-transition-old(root) {
-  animation: lang-out 280ms var(--ease-out-quart) both;
-}
-
-:root:active-view-transition-type(lang-switch)::view-transition-new(root) {
-  animation: lang-in 620ms var(--ease-out-expo) 140ms both;
-}
-@keyframes lang-out {
-  to {
-    opacity: 0;
-    filter: blur(12px);
-    transform: translateY(-0.5rem) scale(0.995);
-  }
-}
-
-@keyframes lang-in {
-  from {
-    opacity: 0;
-    filter: blur(12px);
-    transform: translateY(0.75rem) scale(1.005);
-  }
-  to {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-}
-
-/* Wygaszenie rodzeństwa przy hoverze w siatce.
-   Efekt, za który zwykle płaci się biblioteką animacji. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .focus-group:has(.focus-item:hover) .focus-item:not(:hover) {
-    opacity: 0.5;
-    transition: opacity 280ms ease;
-  }
+/* Nakładka przejścia przechwytuje kliknięcia — bez tego klik w trakcie
+   animacji przepada. */
+::view-transition {
+  pointer-events: none;
 }
 
 /* ==========================================================================
    Dostępność
    ========================================================================== */
 
-/* ⚠ Bez `border-radius` — ta właściwość zmieniałaby REALNY promień
-   elementu w momencie focusu, przez co okrągły element przeskakiwałby
-   na prostokątny. `outline` i tak podąża za promieniem elementu. */
 :focus-visible {
   outline: 2px solid var(--color-voltage);
   outline-offset: 3px;
 }
 
-/* Powiększony obszar dotyku (min. 44×44 px) dla małych linków tekstowych.
-   Niewidoczny pseudoelement wystaje poza link, więc układ i wygląd się
-   nie zmieniają — rośnie tylko cel dla palca. Nie łączyć z elementami,
-   które same używają ::after. */
+.bubble:not(.bubble--dark) :focus-visible {
+  outline-color: var(--color-obsydian);
+}
+
+/* Powiększony obszar dotyku (min. 44×44 px) dla małych linków tekstowych. */
 .hit {
   position: relative;
 }
@@ -821,32 +301,23 @@ a.panel-outlined:hover {
   top: -100%;
   z-index: 100;
   padding: 0.75rem 1.25rem;
-  background-color: var(--color-basalt);
-  color: var(--color-bone);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-glow-strong);
-  transition: top 150ms ease;
+  background-color: var(--color-bone);
+  color: var(--color-obsydian);
 }
 
 .skip-link:focus {
   top: 0.75rem;
 }
 
-/* Szanuj preferencję ograniczenia ruchu — bezwarunkowo.
-   ⚠ Samo `animation-duration` NIE wystarczy: przy animacjach sterowanych
-   osią przewijania postęp wyznacza scroll, nie czas. Stąd jawne
-   wyłączenie osi. Pseudoelementy View Transitions żyją w osobnym drzewie
-   i selektor `*` ich nie dosięga — muszą mieć własną regułę. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-    animation-timeline: none !important;
-    animation-range: normal !important;
   }
 
   ::view-transition-group(*),
@@ -855,11 +326,4 @@ a.panel-outlined:hover {
     animation-duration: 1ms !important;
     animation-delay: 0s !important;
   }
-}
-
-/* Nakładka View Transitions przechwytuje zdarzenia wskaźnika — bez tego
-   kliknięcie w trakcie animacji przepada i liczy się jako opóźniona
-   interakcja (INP). */
-::view-transition {
-  pointer-events: none;
 }

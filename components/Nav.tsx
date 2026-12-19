@@ -25,15 +25,19 @@ import { NavLink } from "./NavLink";
 import { NavScroll } from "./NavScroll";
 import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
+import { listPosts } from "@/lib/cms";
 import { publicPath, type Locale } from "@/lib/routes";
 
-export function Nav({ locale }: { locale: Locale }) {
+export async function Nav({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
+
+  /* Pusty blog nie trafia do menu (content/posts.ts). */
+  const hasBlog = (await listPosts(locale)).length > 0;
 
   const links = [
     { label: t.nav.offer, segment: "oferta" },
     { label: t.nav.work, segment: "realizacje" },
-    { label: t.nav.blog, segment: "blog" },
+    ...(hasBlog ? [{ label: t.nav.blog, segment: "blog" }] : []),
     { label: t.nav.contact, segment: "kontakt" },
   ];
 
@@ -79,7 +83,7 @@ export function Nav({ locale }: { locale: Locale }) {
           <div className="site-nav__actions">
             <LanguageSwitcher locale={locale} label={t.a11y.switchLanguage} />
 
-            <Link href={contactHref} className="nav-cta" data-magnetic>
+            <Link href={contactHref} className="nav-cta">
               <span className="nav-cta__label">{t.nav.cta}</span>
               <svg
                 viewBox="0 0 16 16"
@@ -99,23 +103,20 @@ export function Nav({ locale }: { locale: Locale }) {
               <div className="menu__inner">
                 <nav aria-label={t.a11y.mainNav}>
                   <ul className="menu__list">
-                    {[...links, { label: t.nav.contact, segment: "kontakt" }].map(
-                      (link, i) => (
-                        <li
-                          key={link.segment}
-                          className="menu__item"
-                          style={{ "--i": i } as React.CSSProperties}
-                        >
-                          <NavLink
-                            href={publicPath(locale, [link.segment])}
-                            label={link.label}
-                            segment={link.segment}
-                            variant="overlay"
-                            index={i + 1}
-                          />
-                        </li>
-                      )
-                    )}
+                    {links.map((link, i) => (
+                      <li
+                        key={link.segment}
+                        className="menu__item"
+                        style={{ "--i": i } as React.CSSProperties}
+                      >
+                        <NavLink
+                          href={publicPath(locale, [link.segment])}
+                          label={link.label}
+                          segment={link.segment}
+                          variant="overlay"
+                        />
+                      </li>
+                    ))}
                   </ul>
                 </nav>
 

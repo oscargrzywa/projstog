@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
-import { WorkFeature } from "@/components/WorkFeature";
-import { WorkStack } from "@/components/WorkStack";
+import { WorkGrid } from "@/components/WorkGrid";
 import { SITE } from "@/content/site";
 import { getPageCopy } from "@/content/pages/blog-page";
 import { listCaseStudies } from "@/lib/cms";
@@ -50,7 +48,6 @@ export default async function WorkIndexPage({
 
   const copy = getPageCopy(lang);
   const studies = await listCaseStudies(lang);
-  const contactHref = publicPath(lang, ["kontakt"]);
 
   return (
     <>
@@ -61,7 +58,6 @@ export default async function WorkIndexPage({
         ])}
       />
 
-      {/* ============================================================= nagłówek */}
       <PageHero
         crumbsLabel={copy.work.breadcrumbLabel}
         crumbs={[
@@ -70,53 +66,25 @@ export default async function WorkIndexPage({
         ]}
         title={copy.work.title}
         lead={<p>{copy.work.lead}</p>}
-        actions={
-          <Link
-            href={contactHref}
-            data-magnetic
-            className="btn-fill rounded-full bg-signal px-7 py-3.5 text-sm font-medium text-bone"
-          >
-            {copy.work.cta.button}
-          </Link>
-        }
-        aside={studies.length > 0 ? <WorkStack studies={studies} /> : undefined}
       />
 
-      {/* ================================================================ lista */}
-      <section className="mx-auto max-w-6xl px-5 pt-20 pb-28 lg:pt-24">
-        {studies.length === 0 ? (
-          <p className="max-w-[54ch] leading-relaxed text-lichen">
-            {copy.work.empty}
-          </p>
-        ) : (
-          <>
-            <p className="reveal flex max-w-[60ch] items-start gap-3 text-sm leading-relaxed text-lichen">
-              <span className="live-dot mt-2" aria-hidden="true" />
-              {copy.work.shotHint}
-            </p>
-
-            {/* Duże wiersze zamiast siatki kafelków — zrzut całej strony
-                po jednej stronie, konkret po drugiej, naprzemiennie. */}
-            <ul className="mt-10 border-t border-hairline">
-              {studies.map((study) => (
-                <WorkFeature
-                  key={study.slug}
-                  study={study}
-                  href={publicPath(lang, ["realizacje", study.slug])}
-                  cursorLabel={copy.work.cursorView}
-                  moreLabel={copy.work.viewStudy}
-                />
-              ))}
-            </ul>
-          </>
-        )}
+      <section className="mx-auto max-w-6xl px-5 pt-4 pb-14 lg:pb-20">
+        {/* Do paczki klienta idą tylko pola widoczne na kaflu. */}
+        <WorkGrid
+          label={copy.work.filterLabel}
+          filters={copy.work.filters}
+          items={studies.map(({ slug, kind, name, industry, cover }) => ({
+            slug,
+            kind,
+            name,
+            industry,
+            cover,
+            href: publicPath(lang, ["realizacje", slug]),
+          }))}
+        />
       </section>
 
-      <CtaBand
-        heading={copy.work.cta.heading}
-        lead={copy.work.cta.body}
-        primary={{ label: copy.work.cta.button, href: contactHref }}
-      />
+      <CtaBand locale={lang} />
     </>
   );
 }

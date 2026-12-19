@@ -13,21 +13,24 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
-import { listServiceCategories } from "@/lib/cms";
+import { listPosts, listServiceCategories } from "@/lib/cms";
 import { publicPath, type Locale } from "@/lib/routes";
 
 export async function Footer({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
-  const categories = await listServiceCategories(locale);
+  const [categories, posts] = await Promise.all([
+    listServiceCategories(locale),
+    listPosts(locale),
+  ]);
 
   const company = [
     { label: t.nav.work, segments: ["realizacje"] },
-    { label: t.nav.blog, segments: ["blog"] },
+    ...(posts.length > 0 ? [{ label: t.nav.blog, segments: ["blog"] }] : []),
     { label: t.nav.contact, segments: ["kontakt"] },
   ];
 
   return (
-    <footer className="mt-24 border-t border-hairline">
+    <footer className="border-t border-hairline">
       <div className="mx-auto max-w-6xl px-5 py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">

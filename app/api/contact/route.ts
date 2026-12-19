@@ -2,7 +2,7 @@
  * Obsługa formularza kontaktowego.
  *
  * ⚠ ZASADA: nie ufamy klientowi w żadnym punkcie.
- * Walidacja w `components/ContactForm.tsx` służy wyłącznie wygodzie
+ * Walidacja w `components/Inquiry.tsx` służy wyłącznie wygodzie
  * użytkownika. Każde żądanie może przyjść z curla, więc wszystko jest
  * sprawdzane jeszcze raz tutaj.
  *
@@ -120,11 +120,16 @@ export async function POST(request: Request) {
     console.warn("[contact] odrzucono: nieprawidłowe pole „name”");
     return fail(422, "invalid_payload", "name");
   }
-  if (digitCount(phone) < FIELD_LIMITS.phone.min) {
+  /* Wystarczy jeden sposób kontaktu, ale każdy podany musi być poprawny. */
+  if (!phone && !email) {
+    console.warn("[contact] odrzucono: brak telefonu i e-maila");
+    return fail(422, "invalid_payload", "phone");
+  }
+  if (phone && digitCount(phone) < FIELD_LIMITS.phone.min) {
     console.warn("[contact] odrzucono: nieprawidłowe pole „phone”");
     return fail(422, "invalid_payload", "phone");
   }
-  if (email.length < FIELD_LIMITS.email.min || !EMAIL_PATTERN.test(email)) {
+  if (email && (email.length < FIELD_LIMITS.email.min || !EMAIL_PATTERN.test(email))) {
     console.warn("[contact] odrzucono: nieprawidłowe pole „email”");
     return fail(422, "invalid_payload", "email");
   }
@@ -178,8 +183,8 @@ export async function POST(request: Request) {
 
   const rows: [string, string][] = [
     ["Imię i nazwisko", safe.name],
-    ["Telefon", safe.phone],
-    ["E-mail", safe.email],
+    ["Telefon", safe.phone || "nie podano"],
+    ["E-mail", safe.email || "nie podano"],
     ["Usługa", safe.service],
     ["Język formularza", payload.locale.toUpperCase()],
   ];
@@ -201,7 +206,11 @@ export async function POST(request: Request) {
         }
       </table>
       <p style="margin-top:24px;font-size:12px">
-        Odpowiedz na tego maila, a wiadomość trafi wprost do nadawcy.
+        ${
+          safe.email
+            ? "Odpowiedz na tego maila, a wiadomość trafi wprost do nadawcy."
+            : "Klient nie podał e-maila, zadzwoń."
+        }
       </p>
     </div>
   `;
@@ -211,8 +220,8 @@ export async function POST(request: Request) {
     `Nowe zapytanie z ${SITE.url}`,
     "",
     `Imię i nazwisko: ${payload.name}`,
-    `Telefon: ${payload.phone}`,
-    `E-mail: ${payload.email}`,
+    `Telefon: ${payload.phone || "nie podano"}`,
+    `E-mail: ${payload.email || "nie podano"}`,
     `Usługa: ${serviceLabel}`,
     `Język formularza: ${payload.locale.toUpperCase()}`,
     payload.message ? `\nWiadomość:\n${payload.message}` : "",
@@ -223,7 +232,7 @@ export async function POST(request: Request) {
     const { error } = await resend.emails.send({
       from: FROM,
       to: TO,
-      replyTo: payload.email,
+      ...(payload.email ? { replyTo: payload.email } : {}),
       subject: `Zapytanie: ${serviceLabel} — ${payload.name}`,
       html,
       text,

@@ -7,8 +7,9 @@
  */
 
 /**
- * Firma działa w Rzeszowie, właściciel mieszka w Mielcu (2026-10-14) —
- * w treści zawsze kolejność „Rzeszów / Mielec".
+ * Firma działa w Rzeszowie, właściciel mieszka w Mielcu (2026-10-14).
+ * Nazwy miast tylko w tytułach i opisach SEO, JSON-LD i danych firmy —
+ * nie w widocznej treści (decyzja właściciela 2026-12-19).
  * Adres rejestrowy — z CEIDG — jest w Rzeszowie i to on trafia do JSON-LD.
  * Podstron miast nie ma (decyzja z 2026-09-29).
  */
@@ -22,10 +23,8 @@ export const SITE = {
   nip: "8172228348",
   regon: "545844575",
 
-  /** Miasta działania — do haseł i meta tagów. */
+  /** Miasta działania — do JSON-LD. */
   cities: ["Rzeszów", "Mielec"],
-  /** Etykieta „Rzeszów / Mielec" do treści. */
-  citiesLabel: "Rzeszów / Mielec",
 
   /**
    * Domena produkcyjna — baza dla canonical, OG i sitemapy.

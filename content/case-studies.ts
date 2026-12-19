@@ -21,6 +21,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
   pl: [
     {
       slug: "skalniak24",
+      kind: "katalog",
       name: "Skalniak",
       domain: "skalniak24.pl",
       url: "https://skalniak24.pl",
@@ -45,6 +46,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "uszczelki-podkladki",
+      kind: "katalog",
       name: "Uszczelki i podkładki",
       domain: "uszczelkipodkladki.com.pl",
       url: "https://uszczelkipodkladki.com.pl",
@@ -70,17 +72,18 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "saunomors",
+      kind: "rezerwacje",
       name: "Saunomors",
       domain: "saunomors.pl",
       url: "https://saunomors.pl",
       industry: "sauna i balia nad stawem",
       location: "Krasne",
       outcome:
-        "Strona obiektu z sauną, balią, morsowaniem i ogniskiem nad stawem 15 minut od Rzeszowa, na której gość wybiera atrakcje i rezerwuje termin online.",
+        "Strona obiektu z sauną, balią, morsowaniem i ogniskiem nad stawem, na której gość wybiera atrakcje i rezerwuje termin online.",
       tech: ["Strona WWW", "Rezerwacja online"],
       order: 0,
       body: [
-        { type: "paragraph", text: "Saunomors w Krasnem, 15 minut od centrum Rzeszowa, to sauna opalana drewnem, balia z hydromasażem, miejsce do morsowania w stawie i zadaszona altana z paleniskiem. Obiekt wynajmuje się na wyłączność dla jednej grupy." },
+        { type: "paragraph", text: "Saunomors w Krasnem to sauna opalana drewnem, balia z hydromasażem, miejsce do morsowania w stawie i zadaszona altana z paleniskiem. Obiekt wynajmuje się na wyłączność dla jednej grupy." },
         { type: "heading", level: 2, text: "Co było do zrobienia" },
         { type: "paragraph", text: "Pokazać klimat miejsca i od razu dać gościowi wszystko, czego potrzebuje do decyzji: co jest na miejscu, ile to kosztuje i jak zarezerwować termin." },
         { type: "heading", level: 2, text: "Co dostał klient" },
@@ -94,6 +97,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "finanse-szelagowski",
+      kind: "firmowa",
       name: "Finanse Adam Szelągowski",
       domain: "finanseszelagowski.pl",
       url: "https://finanseszelagowski.pl",
@@ -145,6 +149,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "apartsea",
+      kind: "rezerwacje",
       name: "Apartsea",
       domain: "apartsea.pl",
       url: "https://apartsea.pl",
@@ -196,6 +201,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "moja-gruzja",
+      kind: "katalog",
       name: "Moja Gruzja",
       domain: "mojagruzja.pl",
       url: "https://mojagruzja.pl",
@@ -248,6 +254,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "landrew",
+      kind: "firmowa",
       name: "LANDREW",
       domain: "landrew.pl",
       url: "https://landrew.pl",
@@ -289,7 +296,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
         },
         {
           type: "paragraph",
-          text: "Mapa zasięgu okazała się ważniejsza, niż się wydaje: firma spod Rzeszowa obsługuje też Tarnobrzeg, Stalową Wolę i Sandomierz, a bez takiej informacji klient z drugiego końca województwa po prostu nie zadzwoni. Strona stoi na Next.js i jest przygotowana pod frazy lokalne z nazwą miejscowości, bo tak właśnie szuka się wykonawcy zadaszenia.",
+          text: "Mapa zasięgu okazała się ważniejsza, niż się wydaje: firma z Głogowa Małopolskiego obsługuje też Tarnobrzeg, Stalową Wolę i Sandomierz, a bez takiej informacji klient z drugiego końca województwa po prostu nie zadzwoni. Strona stoi na Next.js i jest przygotowana pod frazy lokalne z nazwą miejscowości, bo tak właśnie szuka się wykonawcy zadaszenia.",
         },
       ],
       seo: {
@@ -303,6 +310,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
   en: [
     {
       slug: "skalniak24",
+      kind: "katalog",
       name: "Skalniak",
       domain: "skalniak24.pl",
       url: "https://skalniak24.pl",
@@ -327,6 +335,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "uszczelki-podkladki",
+      kind: "katalog",
       name: "Uszczelki i podkładki",
       domain: "uszczelkipodkladki.com.pl",
       url: "https://uszczelkipodkladki.com.pl",
@@ -352,17 +361,18 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "saunomors",
+      kind: "rezerwacje",
       name: "Saunomors",
       domain: "saunomors.pl",
       url: "https://saunomors.pl",
       industry: "lakeside sauna and hot tub",
       location: "Krasne",
       outcome:
-        "A site for a lakeside venue with a sauna, hot tub, cold plunge and fire pit 15 minutes from Rzeszów, where guests pick attractions and book a slot online.",
+        "A site for a lakeside venue with a sauna, hot tub, cold plunge and fire pit, where guests pick attractions and book a slot online.",
       tech: ["Strona WWW", "Rezerwacja online"],
       order: 0,
       body: [
-        { type: "paragraph", text: "Saunomors in Krasne, 15 minutes from central Rzeszów, offers a wood-fired sauna, a hot tub with hydromassage, a cold-plunge spot in the pond and a covered fire pit. The venue is hired exclusively for one group." },
+        { type: "paragraph", text: "Saunomors in Krasne offers a wood-fired sauna, a hot tub with hydromassage, a cold-plunge spot in the pond and a covered fire pit. The venue is hired exclusively for one group." },
         { type: "heading", level: 2, text: "The problem" },
         { type: "paragraph", text: "Show the atmosphere of the place and give guests everything they need to decide: what is on site, what it costs and how to book." },
         { type: "heading", level: 2, text: "What the client got" },
@@ -376,6 +386,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "finanse-szelagowski",
+      kind: "firmowa",
       name: "Finanse Adam Szelągowski",
       domain: "finanseszelagowski.pl",
       url: "https://finanseszelagowski.pl",
@@ -427,6 +438,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "apartsea",
+      kind: "rezerwacje",
       name: "Apartsea",
       domain: "apartsea.pl",
       url: "https://apartsea.pl",
@@ -478,6 +490,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "moja-gruzja",
+      kind: "katalog",
       name: "Moja Gruzja",
       domain: "mojagruzja.pl",
       url: "https://mojagruzja.pl",
@@ -530,6 +543,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
     },
     {
       slug: "landrew",
+      kind: "firmowa",
       name: "LANDREW",
       domain: "landrew.pl",
       url: "https://landrew.pl",
@@ -571,7 +585,7 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
         },
         {
           type: "paragraph",
-          text: "The coverage map matters more than it sounds: a firm based outside Rzeszów also serves Tarnobrzeg, Stalowa Wola and Sandomierz, and without that stated plainly a client from the far side of the region simply never calls. The site runs on Next.js and is structured around local search phrases that include a town name, which is how contractors get found.",
+          text: "The coverage map matters more than it sounds: a firm based in Głogów Małopolski also serves Tarnobrzeg, Stalowa Wola and Sandomierz, and without that stated plainly a client from the far side of the region simply never calls. The site runs on Next.js and is structured around local search phrases that include a town name, which is how contractors get found.",
         },
       ],
       seo: {
@@ -584,41 +598,29 @@ const STUDIES: Record<Locale, Omit<CaseStudy, "cover">[]> = {
 };
 
 /**
- * Zrzuty CAŁYCH stron klientów (1440 px szerokości, ucięte na 5400 px),
- * zrobione z żywych adresów 2026-10-09. Nakładki (cookies, popupy,
- * bramka wieku) usunięte przed zrzutem — poza tym strona jak na żywo.
- * Wysokość musi zgadzać się z plikiem: od niej zależy przewijanie zrzutu.
+ * Kadry górnej części stron klientów, 1424 × 890, zrobione z żywych adresów
+ * 2026-12-19, bez banerów cookies i bez komunikatów chwilowych.
+ * Statyczne obrazy — bez ramek przeglądarki i bez przewijania w środku
+ * (decyzja właściciela 2026-12-19).
  */
-const COVER_HEIGHTS: Record<string, number> = {
-  "finanse-szelagowski": 4985,
-  apartsea: 5400,
-  "moja-gruzja": 5400,
-  landrew: 5400,
-  skalniak24: 5400,
-  "uszczelki-podkladki": 5400,
-  saunomors: 5400,
+const COVER_ALT: Record<Locale, (name: string) => string> = {
+  pl: (name) => `${name}, strona główna`,
+  en: (name) => `${name}, home page`,
 };
 
-const COVER_ALT: Record<Locale, (domain: string) => string> = {
-  pl: (domain) => `Strona ${domain} — zrzut całej strony głównej`,
-  en: (domain) => `${domain} — full home page screenshot`,
-};
+function withCover(locale: Locale, study: Omit<CaseStudy, "cover">): CaseStudy {
+  return {
+    ...study,
+    cover: {
+      src: `/img/portfolio/${study.slug}-kadr.jpg`,
+      alt: COVER_ALT[locale](study.name),
+      width: 1424,
+      height: 890,
+    },
+  };
+}
 
 export const CASE_STUDIES: Record<Locale, CaseStudy[]> = {
   pl: STUDIES.pl.map((study) => withCover("pl", study)),
   en: STUDIES.en.map((study) => withCover("en", study)),
 };
-
-function withCover(locale: Locale, study: Omit<CaseStudy, "cover">): CaseStudy {
-  const height = COVER_HEIGHTS[study.slug];
-  if (!height) return study;
-  return {
-    ...study,
-    cover: {
-      src: `/img/portfolio/${study.slug}.jpg`,
-      alt: COVER_ALT[locale](study.domain),
-      width: 1440,
-      height,
-    },
-  };
-}
