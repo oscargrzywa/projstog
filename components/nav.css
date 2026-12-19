@@ -136,9 +136,6 @@ html[data-perf="lite"] .site-nav__bar::before {
   position: relative;
   z-index: 2;
   display: inline-flex;
-  /* Znak ma w viewBoxie własny margines — optycznie wyrównujemy
-     wordmark do krawędzi kolumny treści. */
-  margin-left: -0.5rem;
   border-radius: var(--radius-sm);
 }
 
