@@ -95,7 +95,7 @@ export function personSchema(locale: Locale) {
     "@type": "Person",
     "@id": OWNER_ID,
     name: SITE.owner,
-    url: absolute(publicPath(locale, ["o-mnie"])),
+    url: absolute(publicPath(locale)),
     worksFor: { "@id": BUSINESS_ID },
     knowsAbout:
       locale === "pl"
@@ -154,7 +154,7 @@ export function articleSchema(
     description: post.description,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
-    author: { "@type": "Person", name: SITE.owner, url: absolute(publicPath(locale, ["o-mnie"])) },
+    author: { "@type": "Person", name: SITE.owner, url: absolute(publicPath(locale)) },
     publisher: { "@id": BUSINESS_ID },
     mainEntityOfPage: absolute(publicPath(locale, ["blog", post.slug])),
     inLanguage: locale,

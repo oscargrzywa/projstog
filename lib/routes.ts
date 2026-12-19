@@ -47,7 +47,6 @@ const SEGMENTS = {
   "opieka-i-wsparcie": { pl: "opieka-i-wsparcie", en: "care-and-support" },
   realizacje: { pl: "realizacje", en: "work" },
   blog: { pl: "blog", en: "blog" },
-  "o-mnie": { pl: "o-mnie", en: "about" },
   kontakt: { pl: "kontakt", en: "contact" },
   "polityka-prywatnosci": {
     pl: "polityka-prywatnosci",

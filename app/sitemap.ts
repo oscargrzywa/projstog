@@ -54,7 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(["blog"]),
     ...posts.map((p) => entry(["blog", p.slug], p.updatedAt ?? p.publishedAt)),
 
-    entry(["o-mnie"]),
     entry(["kontakt"]),
 
     /* Polityka prywatności celowo pominięta — jest oznaczona noindex. */

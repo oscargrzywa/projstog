@@ -90,7 +90,7 @@ lokalne SEO, social media, copywriting, hosting i wsparcie.
 /oferta/opieka-i-wsparcie
 /realizacje            /realizacje/[slug]
 /blog                  /blog/[slug]
-/o-mnie   /kontakt   /polityka-prywatnosci
+/kontakt   /polityka-prywatnosci
 ```
 
 Routing i18n: drzewo pod `app/[lang]/`, foldery mają **polskie slugi**,
@@ -154,13 +154,20 @@ renderowała sztuczny wireframe `BrowserMock`).
 Typografia wg brand-concept: **Clash Display / Satoshi / Space Mono**.
 Uwaga: stara strona używała Geist — czyli **nie zgadzała się z własnym specem**.
 
-Rytm 4px, radii 10/16px, elevation „hairline-and-glow", znak „rising-stack / stóg".
+**Logo (od 2026-12-19):** znacznik kodu `<P/>` z P jako dymkiem czatu + napis
+`projstog_`. W kodzie `components/Logo.tsx`, pliki w `public/brand/`. Stary znak
+„rising-stack / stóg" wycofany — nie wracać do niego.
+
+**Podstrona „O mnie" usunięta** (decyzja właściciela 2026-12-19), `/o-mnie`
+i `/en/about` przekierowują na stronę główną.
+
+Rytm 4px, radii 10/16px.
 Strona jest **wyłącznie ciemna** — brak trybu jasnego.
 
 **Podstrony** budować z zestawu `components/PageHero.tsx` (nagłówek z okruszkami,
 wejściem i stogiem w tle), `CtaBand.tsx` (pas CTA) i `SiteShot.tsx` (zrzut strony
 klienta w ramce, przewijany). Każda podstrona ma jeden „żywy" element związany
-z treścią (np. etapy na /oferta, mapa na /o-mnie, status na /kontakt) — nie
+z treścią (np. etapy na /oferta, status na /kontakt) — nie
 rozsypywać efektów. Style strony w osobnym pliku CSS obok jej komponentu.
 Zrzuty realizacji: `public/img/portfolio/<slug>.jpg`, wysokości w `content/case-studies.ts`.
 

@@ -58,7 +58,7 @@ export const SITE = {
 
   /**
    * Obszar obsługi — cała Polska (decyzja właściciela, 2026-10-09).
-   * Do `areaServed` w JSON-LD; musi zgadzać się z „Zasięg" na /o-mnie.
+   * Do `areaServed` w JSON-LD.
    */
   areaServed: { country: "PL", name: "Polska" },
 

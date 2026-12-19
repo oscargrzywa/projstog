@@ -23,7 +23,6 @@ export async function Footer({ locale }: { locale: Locale }) {
   const company = [
     { label: t.nav.work, segments: ["realizacje"] },
     { label: t.nav.blog, segments: ["blog"] },
-    { label: t.nav.about, segments: ["o-mnie"] },
     { label: t.nav.contact, segments: ["kontakt"] },
   ];
 

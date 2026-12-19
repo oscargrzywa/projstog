@@ -34,7 +34,7 @@ export function Nav({ locale }: { locale: Locale }) {
     { label: t.nav.offer, segment: "oferta" },
     { label: t.nav.work, segment: "realizacje" },
     { label: t.nav.blog, segment: "blog" },
-    { label: t.nav.about, segment: "o-mnie" },
+    { label: t.nav.contact, segment: "kontakt" },
   ];
 
   const contactHref = publicPath(locale, ["kontakt"]);
