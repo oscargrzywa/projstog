@@ -141,7 +141,7 @@ export default async function OfferPage({
 
           <Link
             href={contactHref}
-            className="mt-10 inline-flex min-h-12 items-center rounded-full bg-obsydian px-7 py-3 font-semibold text-bone transition-colors hover:bg-voltage hover:text-obsydian"
+            className="btn btn--ink fill mt-10"
           >
             {page.profit.cta}
           </Link>
@@ -157,10 +157,7 @@ export default async function OfferPage({
             return (
               <li key={category.slug}>
                 <h3 className="text-3xl">
-                  <Link
-                    href={href}
-                    className="decoration-voltage decoration-2 underline-offset-[0.2em] hover:underline"
-                  >
+                  <Link href={href} className="line">
                     {category.title}
                   </Link>
                 </h3>
@@ -169,9 +166,9 @@ export default async function OfferPage({
                     <li key={service.slug}>
                       <Link
                         href={`${href}#${service.slug}`}
-                        className="inline-flex min-h-11 items-center text-bone-70 underline-offset-4 transition-colors hover:text-bone hover:underline sm:min-h-9"
+                        className="group inline-flex min-h-11 items-center text-bone-70 transition-colors duration-300 hover:text-bone sm:min-h-9"
                       >
-                        {service.title}
+                        <span className="line">{service.title}</span>
                       </Link>
                     </li>
                   ))}

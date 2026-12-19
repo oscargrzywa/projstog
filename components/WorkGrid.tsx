@@ -65,6 +65,7 @@ export function WorkGrid({
           <button
             key={filter}
             type="button"
+            className="fill"
             aria-pressed={active === filter}
             onClick={() => choose(filter)}
           >

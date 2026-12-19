@@ -16,6 +16,9 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
+  /* Lecąca odpowiedź idzie nad następnym pytaniem. */
+  position: relative;
+  z-index: 1;
 }
 
 .inquiry__answers button {
@@ -69,12 +72,10 @@
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 120ms,
-    color 120ms;
+  --fill: var(--color-obsydian);
+  --fill-ink: var(--color-bone);
 }
 
-.inquiry__option:hover,
 .inquiry__option[aria-current="true"] {
   background-color: var(--color-obsydian);
   color: var(--color-bone);
@@ -155,14 +156,6 @@
   color: var(--color-bone);
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 120ms,
-    color 120ms;
-}
-
-.inquiry__submit:hover {
-  background-color: var(--color-voltage);
-  color: var(--color-obsydian);
 }
 
 .inquiry__submit:disabled {

@@ -50,6 +50,8 @@ export function Inquiry({ locale }: { locale: Locale }) {
   const honeypot = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  /* Skąd wylatuje wybrana odpowiedź (patrz efekt niżej). */
+  const picked = useRef<DOMRect | null>(null);
 
   /* Po zmianie pytania fokus idzie na jego treść — czytnik ekranu czyta
      nowe pytanie, a Tab trafia w pierwszą odpowiedź. Nie przy wejściu
@@ -59,12 +61,28 @@ export function Inquiry({ locale }: { locale: Locale }) {
     if (!moved.current || !heading) return;
     heading.focus({ preventScroll: true });
 
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Kliknięta odpowiedź przelatuje ze swojego miejsca na listę u góry,
+       jak wysłana wiadomość. Sam transform, liczy go kompozytor. */
+    const from = picked.current;
+    picked.current = null;
+    const sent = heading
+      .closest(".inquiry")
+      ?.querySelector<HTMLElement>(".inquiry__answers li:last-child button");
+    if (from && sent && !still) {
+      const to = sent.getBoundingClientRect();
+      sent.animate(
+        [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: "none" }],
+        { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+      );
+    }
+
     /* Telefon: po wyborze z dołu długiej listy góra dymka bywa ponad
        ekranem. Wtedy — i tylko wtedy — strona podjeżdża do niego. */
     const bubble = heading.closest(".inquiry");
     const first = bubble?.querySelector(".inquiry__answers") ?? heading;
     if (first.getBoundingClientRect().top < 84) {
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       bubble?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
     }
   }, [step, status]);
@@ -182,7 +200,7 @@ export function Inquiry({ locale }: { locale: Locale }) {
 
   if (status === "sent") {
     return (
-      <div className="bubble inquiry">
+      <div className="bubble bubble--green bubble--pop inquiry">
         <div className="inquiry__step" key="sent">
           <h2 ref={title} tabIndex={-1} className="text-4xl">
             {t.sent.heading}
@@ -193,7 +211,7 @@ export function Inquiry({ locale }: { locale: Locale }) {
               {SITE.phone}
             </a>
           </p>
-          <button type="button" onClick={restart} className="inquiry__option mt-8">
+          <button type="button" onClick={restart} className="inquiry__option fill mt-8">
             {t.sent.again}
           </button>
         </div>
@@ -236,7 +254,7 @@ export function Inquiry({ locale }: { locale: Locale }) {
     );
 
   return (
-    <div className="bubble inquiry">
+    <div className="bubble bubble--pop inquiry">
       {answers.length > 0 && (
         <ul className="inquiry__answers">
           {answers.map((item) => (
@@ -275,9 +293,12 @@ export function Inquiry({ locale }: { locale: Locale }) {
               <li key={option.key}>
                 <button
                   type="button"
-                  onClick={() => pick(option.key)}
+                  onClick={(event) => {
+                    picked.current = event.currentTarget.getBoundingClientRect();
+                    pick(option.key);
+                  }}
                   aria-current={choices.current === option.key ? "true" : undefined}
-                  className="inquiry__option"
+                  className="inquiry__option fill"
                 >
                   {option.label}
                 </button>
@@ -381,7 +402,7 @@ export function Inquiry({ locale }: { locale: Locale }) {
             <button
               type="submit"
               disabled={status === "sending"}
-              className="inquiry__submit inquiry__field--wide"
+              className="inquiry__submit fill inquiry__field--wide"
             >
               {status === "sending" ? t.submitting : t.submit}
             </button>

@@ -26,19 +26,19 @@ export function NotFoundContent() {
       <div className="mt-9 flex flex-wrap gap-3">
         <Link
           href={publicPath(DEFAULT_LOCALE)}
-          className="btn"
+          className="btn fill"
         >
           {t.common.backToHome}
         </Link>
         <Link
           href={publicPath(DEFAULT_LOCALE, ["oferta"])}
-          className="btn btn--line"
+          className="btn btn--line fill"
         >
           {t.nav.offer}
         </Link>
         <Link
           href={publicPath(DEFAULT_LOCALE, ["kontakt"])}
-          className="btn btn--line"
+          className="btn btn--line fill"
         >
           {t.nav.contact}
         </Link>

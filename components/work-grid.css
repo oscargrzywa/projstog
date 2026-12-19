@@ -14,11 +14,6 @@
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 150ms;
-}
-
-.work-filters button:hover {
-  border-color: var(--color-bone);
 }
 
 .work-filters button[aria-pressed="true"] {

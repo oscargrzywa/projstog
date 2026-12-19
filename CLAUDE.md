@@ -77,7 +77,7 @@ lokalne SEO, social media, copywriting, hosting i wsparcie.
 | Oferta | Produkt wiodący „Profit Site" + 4 kategorie usług |
 | Języki | PL bez prefiksu + EN pod `/en/...`, `hreflang`, serwerowo |
 | Wizualia | Restart — zostaje tylko paleta i logo z brand-concept |
-| Blog | Kod gotowy, **wpisy usunięte** decyzją właściciela 2026-12-19. Pusty blog przekierowuje na główną i znika z menu, stopki i sitemapy; wraca sam po dodaniu wpisu w `content/posts.ts` |
+| Blog | Kod gotowy, **wpisy usunięte** decyzją właściciela 2026-12-19. Pusty blog przekierowuje (301) na główną i znika z menu, stopki i sitemapy; wraca sam po dodaniu wpisu w `content/posts.ts` |
 
 ### Mapa route'ów
 
@@ -159,6 +159,9 @@ Uwaga: stara strona używała Geist — czyli **nie zgadzała się z własnym sp
 **Podstrona „O mnie" usunięta** (decyzja właściciela 2026-12-19), `/o-mnie`
 i `/en/about` przekierowują na stronę główną.
 
+**Przekierowania:** każdy usunięty adres dostaje **301** w `next.config.ts`
+(lista `MOVED`) na stronę o tym samym temacie, nie hurtem na główną.
+
 Rytm 4px, radii 10/16px.
 Strona jest **wyłącznie ciemna** — brak trybu jasnego.
 
@@ -173,18 +176,32 @@ Priorytet to przejrzystość, mało tekstu i spójność.
    Do tego `PageHero.tsx` (okruszki, tytuł, jedno zdanie) i `CtaBand.tsx`
    (wszędzie ten sam tekst, słownik `t.cta`).
 2. `.bubble` — dymek, kształt P z logo. **Tylko tam, gdzie ktoś mówi:**
-   konfigurator zapytania (`Inquiry.tsx`, jasny) i opinie (`Reviews.tsx`, ciemny).
+   kość = pytamy my (konfigurator `Inquiry.tsx`, `CtaBand.tsx`), zieleń =
+   mówi klient (`Reviews.tsx`, potwierdzenie wysłania).
 3. `WorkTile.tsx` — nieruchomy kadr strony klienta, nazwa, branża.
 
-**Kolor:** zieleń tylko w logo, przycisku nawigacji, gwiazdkach, ptaszkach
-i podkreśleniu po najechaniu. Przyciski w treści są w kolorze kości (`.btn`,
-`.btn--line`). Na `/oferta` jest jeden jasny blok (Profit Site).
+Strona główna: hero z konfiguratorem, pas realizacji (`WorkStrip`), opinie
+jako skrzynka wiadomości, oferta wielkimi wierszami (`OfferRows`), CTA.
 
-**Ruch wyłącznie jako odpowiedź na działanie klienta:** kropki „pisania" przy
-zmianie pytania w konfiguratorze, przestawianie kafli po filtrze (View
-Transitions), menu, krótkie przenikanie między podstronami. Nie dodawać:
-animacji przy przewijaniu, poświat, ziarna, własnego kursora, smooth-scrolla,
-paralaksy, chipów technologii, nadtytułów wersalikami, `backdrop-filter`.
+**Kolor:** pełne płaszczyzny kości i Voltage na czerni, bez poświat i gradientów.
+Przyciski w treści `.btn` (na jasnym tle `.btn--ink`).
+
+**Ruch** (po pierwszej wersji właściciel chciał „żeby trochę więcej się działo"
+i „miało jajca", ale bez wyglądu AI). Każdy efekt wynika z działania klienta
+albo z dymka, animuje wyłącznie transform/opacity i ma wersję bez ruchu:
+
+- jeden hover w całej stronie: `.fill` (kolor wlewa się od dołu jak w przycisku
+  nawigacji) dla przycisków i wierszy, `.line` (rysowane podkreślenie) dla linków,
+- konfigurator: odpowiedź przelatuje do góry jak wysłana wiadomość, kropki
+  „piszą", przychodzi następne pytanie,
+- dymki wyskakują z ogonka (`--ease-spring`), CTA rośnie przy wjeździe na ekran,
+- pas realizacji jedzie w bok z przewijaniem (CSS scroll-driven, zero JS),
+- kadr realizacji powiększa się na podstronę (`CaseImage`, ViewTransition),
+- filtr przestawia kafle, logo „pisze" po najechaniu.
+
+Nie dodawać: pojawiania się sekcji od dołu, poświat, ziarna, własnego kursora,
+smooth-scrolla, paralaksy, chipów technologii, nadtytułów wersalikami,
+`backdrop-filter`.
 
 **Nawigacja** podoba się właścicielowi — nie przebudowywać.
 

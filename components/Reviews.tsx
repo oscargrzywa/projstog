@@ -1,29 +1,36 @@
 /**
- * Opinie z Google jako dymki — ten sam kształt, co konfigurator zapytania,
- * bo tu też ktoś mówi. Ocena i link po lewej, wypowiedzi po prawej.
+ * Opinie z Google jak skrzynka wiadomości: po lewej nadawcy, po prawej
+ * wielki zielony dymek z tym, co napisał wybrany klient.
  *
- * Pierwsze cztery widać od razu, reszta w <details>: jest w HTML-u, ale nie
- * wydłuża strony. Treść zostaje po polsku także w wersji EN.
- * Bez `aggregateRating` w JSON-LD — powód w lib/schema.ts.
+ * Zero JS: lista to przyciski radiowe, a dymek pokazuje CSS (reviews.css),
+ * więc działa też klawiatura (strzałki). Wszystkie opinie są w HTML-u.
+ * Treść zostaje po polsku także w wersji EN.
+ * Bez `aggregateRating` w JSON-LD — powód w content/reviews.ts.
  */
+
+import Link from "next/link";
 
 import { getDictionary } from "@/content/dictionary";
 import { GOOGLE_RATING, REVIEWS, type Review } from "@/content/reviews";
 import { SITE } from "@/content/site";
-import type { Locale } from "@/lib/routes";
+import { publicPath, type Locale } from "@/lib/routes";
 
-const VISIBLE = 4;
+import "./reviews.css";
+
+/** Krótka opinia mówi głośno, długa spokojniej — dymki mają podobną wagę. */
+function voice(text: string) {
+  if (text.length < 100) return "font-display text-6xl leading-[1.08] font-semibold [word-spacing:0.14em] lg:text-7xl";
+  if (text.length < 210) return "text-4xl leading-tight font-medium";
+  return "text-xl leading-snug font-medium sm:text-2xl lg:text-3xl lg:leading-snug";
+}
 
 export function ReviewBubble({ review }: { review: Review }) {
   return (
-    <figure className="break-inside-avoid pb-6">
-      <blockquote
-        lang="pl"
-        className="bubble bubble--dark px-6 py-5 leading-relaxed"
-      >
+    <figure>
+      <blockquote lang="pl" className="bubble bubble--green px-7 py-6 text-2xl leading-snug font-medium">
         {review.text}
       </blockquote>
-      <figcaption className="font-medium">{review.name}</figcaption>
+      <figcaption className="font-semibold">{review.name}</figcaption>
     </figure>
   );
 }
@@ -35,46 +42,52 @@ export function Reviews({ locale }: { locale: Locale }) {
   });
 
   return (
-    <section className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-5 py-14 lg:grid-cols-[17rem_minmax(0,1fr)] lg:py-20">
-      <div className="lg:sticky lg:top-28 lg:self-start">
-        <h2 className="text-5xl">{t.heading}</h2>
-        <p className="mt-6 flex items-center gap-3">
-          <span className="font-display text-5xl leading-none font-semibold tabular">{score}</span>
-          <span>
-            <Stars label={`${GOOGLE_RATING.score} ${t.starsLabel}`} />
-            <span className="block text-sm text-lichen">
-              {GOOGLE_RATING.count} {t.count}
-            </span>
-          </span>
-        </p>
+    <section className="mx-auto max-w-6xl px-5 py-14 lg:py-20">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 lg:mb-14">
+        <h2 className="text-6xl">{t.heading}</h2>
         <a
           href={SITE.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="link hit mt-6 inline-block"
+          className="group flex items-center gap-4"
         >
-          {t.all}
+          <span className="font-display text-7xl leading-none font-semibold tabular">{score}</span>
+          <span>
+            <Stars label={`${GOOGLE_RATING.score} ${t.starsLabel}`} />
+            <span className="line mt-1 inline-block">
+              {GOOGLE_RATING.count} {t.count}
+            </span>
+          </span>
         </a>
       </div>
 
-      <div>
-        <div className="gap-6 md:columns-2">
-          {REVIEWS.slice(0, VISIBLE).map((review) => (
-            <ReviewBubble key={review.name} review={review} />
-          ))}
-        </div>
-
-        <details className="group">
-          <summary className="btn btn--line list-none group-open:hidden [&::-webkit-details-marker]:hidden">
-            {t.more} ({REVIEWS.length - VISIBLE})
-          </summary>
-          <div className="gap-6 md:columns-2">
-            {REVIEWS.slice(VISIBLE).map((review) => (
-              <ReviewBubble key={review.name} review={review} />
-            ))}
+      <fieldset className="reviews">
+        <legend className="sr-only">{t.pick}</legend>
+        {REVIEWS.map((review, index) => (
+          <div key={review.name} className="reviews__item">
+            <label className="reviews__name">
+              <input type="radio" name="opinia" defaultChecked={index === 0} className="sr-only" />
+              {review.name}
+            </label>
+            <figure className="reviews__said">
+              <blockquote lang="pl" className={`bubble bubble--green ${voice(review.text)}`}>
+                {review.text}
+              </blockquote>
+              <figcaption>
+                <span className="font-semibold">{review.name}</span>
+                {review.study && (
+                  <Link
+                    href={publicPath(locale, ["realizacje", review.study])}
+                    className="link hit ml-5"
+                  >
+                    {t.seeWork}
+                  </Link>
+                )}
+              </figcaption>
+            </figure>
           </div>
-        </details>
-      </div>
+        ))}
+      </fieldset>
     </section>
   );
 }

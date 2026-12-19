@@ -44,7 +44,7 @@
 
   --color-hairline: #1d261c;
 
-  /* Dymki opinii na ciemnym tle. */
+  /* Nadawcy opinii na telefonie. */
   --color-moss: #1a231a;
   /* Błędy formularza na jasnym dymku (7:1 na kości). */
   --color-alert: #8f1d14;
@@ -77,6 +77,11 @@
      i nigdy `ease` domyślne. */
   --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Sprężyna z jednym lekkim odbiciem — dymki. */
+  --ease-spring: linear(
+    0, 0.0135, 0.0496, 0.1584, 0.3904 17%, 0.7614 29%, 0.9256, 1.0166 43%,
+    1.0462 50%, 1.0419 57%, 1.0053 78%, 0.9985 88%, 1
+  );
 }
 
 /* ==========================================================================
@@ -147,13 +152,59 @@ p {
    Przyciski i linki
    ========================================================================== */
 
+/* Wspólny hover: kolor wlewa się od dołu zaokrąglonym czołem, tak samo jak
+   w przycisku nawigacji. Animuje się wyłącznie transform — kopuła jest
+   wyższa od elementu i wyjeżdża ponad jego górną krawędź. */
+.fill {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  transition:
+    color 350ms var(--ease-out-quart),
+    border-color 350ms var(--ease-out-quart),
+    scale 400ms var(--ease-out-expo);
+}
+
+.fill::before {
+  content: "";
+  position: absolute;
+  inset: -75% -6% -2px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+  background-color: var(--fill, var(--color-voltage));
+  transform: translateY(101%);
+  transition: transform 650ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .fill:hover {
+    color: var(--fill-ink, var(--color-obsydian));
+  }
+
+  .fill:hover::before {
+    transform: none;
+  }
+}
+
+.fill:focus-visible {
+  color: var(--fill-ink, var(--color-obsydian));
+}
+
+.fill:focus-visible::before {
+  transform: none;
+}
+
+.fill:active {
+  scale: 0.98;
+}
+
 .btn {
   display: inline-flex;
-  min-height: 3rem;
+  min-height: 3.25rem;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem 1.5rem;
-  border: 1.5px solid var(--color-bone);
+  padding: 0.75rem 1.75rem;
+  border: 1.5px solid transparent;
   border-radius: 999px;
   background-color: var(--color-bone);
   color: var(--color-obsydian);
@@ -162,14 +213,6 @@ p {
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition:
-    background-color 150ms,
-    color 150ms;
-}
-
-.btn:hover {
-  background-color: transparent;
-  color: var(--color-bone);
 }
 
 .btn--line {
@@ -178,8 +221,34 @@ p {
   color: var(--color-bone);
 }
 
-.btn--line:hover {
-  border-color: var(--color-bone);
+/* Na jasnym tle. */
+.btn--ink {
+  background-color: var(--color-obsydian);
+  color: var(--color-bone);
+}
+
+.btn--ink-line {
+  border-color: var(--color-obsydian);
+  background-color: transparent;
+  --fill: var(--color-obsydian);
+  --fill-ink: var(--color-bone);
+}
+
+/* Podkreślenie, które rysuje się od lewej i znika w prawo. Działa na samym
+   elemencie i na rodzicu z klasą `group`. */
+.line {
+  background: linear-gradient(var(--color-voltage), var(--color-voltage)) 100% 100% / 0 0.09em
+    no-repeat;
+  padding-bottom: 0.06em;
+  transition: background-size 550ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .line:hover,
+  .group:hover .line {
+    background-position: 0 100%;
+    background-size: 100% 0.09em;
+  }
 }
 
 .link {
@@ -188,10 +257,13 @@ p {
   text-decoration-color: rgb(236 231 221 / 0.4);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.28em;
-  transition: text-decoration-color 150ms;
+  transition:
+    color 350ms var(--ease-out-quart),
+    text-decoration-color 350ms var(--ease-out-quart);
 }
 
 .link:hover {
+  color: var(--color-voltage);
   text-decoration-color: var(--color-voltage);
 }
 
@@ -222,10 +294,44 @@ p {
   clip-path: polygon(0 0, 100% 0, 100% 12%, 0 100%);
 }
 
-.bubble--dark {
-  --bubble-bg: var(--color-moss);
-  color: var(--color-bone);
-  color-scheme: dark;
+/* Głos klienta: opinie i potwierdzenie wysłania. */
+.bubble--green {
+  --bubble-bg: var(--color-voltage);
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.bubble {
+  transform-origin: 0 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble--pop {
+    animation: bubble-pop 700ms var(--ease-spring) both;
+  }
+
+  /* Rośnie z ogonka razem z przewijaniem, bez JS. */
+  @supports (animation-timeline: view()) {
+    .bubble--rise {
+      animation: bubble-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+@keyframes bubble-rise {
+  from {
+    transform: scale(0.55);
+  }
 }
 
 /* ==========================================================================
@@ -236,18 +342,14 @@ p {
   animation-duration: 0s;
 }
 
+/* Stara treść znika od razu: jej zrzut ma inną wysokość niż nowa strona,
+   więc w trakcie przenikania byłby widoczny rozciągnięty. */
 ::view-transition-old(.page-swap) {
-  animation: vt-out 90ms linear both;
+  display: none;
 }
 
 ::view-transition-new(.page-swap) {
   animation: vt-in 160ms linear both;
-}
-
-@keyframes vt-out {
-  to {
-    opacity: 0;
-  }
 }
 
 @keyframes vt-in {
@@ -271,7 +373,7 @@ p {
   outline-offset: 3px;
 }
 
-.bubble:not(.bubble--dark) :focus-visible {
+.bubble :focus-visible {
   outline-color: var(--color-obsydian);
 }
 

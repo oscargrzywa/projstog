@@ -1,0 +1,56 @@
+/* Pas realizacji (components/WorkStrip). */
+
+.work-strip {
+  padding-block: 2rem 4.5rem;
+  /* Nazwana oś: najbliższy scroller pasa to on sam, a ma go prowadzić
+     przewijanie strony. */
+  view-timeline: --work-strip block;
+}
+
+.work-strip__window {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+  /* Miejsce na obrys fokusu. */
+  padding-block: 0.5rem;
+}
+
+.work-strip__window::-webkit-scrollbar {
+  display: none;
+}
+
+.work-strip__track {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  padding-inline: max(1.25rem, (100vw - 72rem) / 2 + 1.25rem) 1.25rem;
+}
+
+.work-strip__track > li {
+  width: clamp(17rem, 28vw, 27rem);
+  scroll-snap-align: start;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .work-strip__window {
+      scroll-snap-type: none;
+    }
+
+    .work-strip__track {
+      animation: work-strip linear both;
+      animation-timeline: --work-strip;
+      animation-range: entry 60% exit 100%;
+      /* Pas ma własną warstwę od początku, nie dopiero w trakcie ruchu. */
+      will-change: transform;
+    }
+  }
+}
+
+@keyframes work-strip {
+  to {
+    transform: translateX(calc(-100% + 100vw));
+  }
+}

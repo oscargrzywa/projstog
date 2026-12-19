@@ -75,8 +75,8 @@ export default async function BlogIndexPage({
         {posts.map((post) => (
           <li key={post.slug}>
             <Link href={publicPath(lang, ["blog", post.slug])} className="group block">
-              <h2 className="max-w-[26ch] text-4xl decoration-voltage decoration-2 underline-offset-[0.2em] group-hover:underline">
-                {post.title}
+              <h2 className="max-w-[26ch] text-4xl">
+                <span className="line">{post.title}</span>
               </h2>
               <p className="mt-3 max-w-[62ch] leading-relaxed text-bone-70">{post.excerpt}</p>
               <p className="mt-3 text-sm text-lichen">

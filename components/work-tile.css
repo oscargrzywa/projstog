@@ -1,0 +1,44 @@
+/* Kafel realizacji (components/WorkTile). */
+
+.work-tile {
+  display: block;
+}
+
+.work-tile__frame {
+  display: block;
+  overflow: clip;
+  border-radius: 1rem;
+  background-color: var(--color-basalt);
+  aspect-ratio: 16 / 10;
+}
+
+.work-tile__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--ease-out-expo);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-tile:hover img {
+    transform: scale(1.05);
+  }
+}
+
+/* Kadr przelatuje z listy na podstronę realizacji. */
+::view-transition-group(.case-image) {
+  z-index: 1;
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Kadry bez pary (sąsiednie kafle) znikają razem ze starą stroną. */
+::view-transition-old(.case-image):only-child {
+  display: none;
+}
+
+::view-transition-old(.case-image),
+::view-transition-new(.case-image) {
+  height: 100%;
+  object-fit: cover;
+}

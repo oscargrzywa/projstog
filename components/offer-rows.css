@@ -1,0 +1,77 @@
+/* Wiersze oferty (components/OfferRows). Na szerokim ekranie wystają poza
+   kolumnę o własny padding, więc tytuły stoją w linii z nagłówkiem. */
+
+.offer-rows {
+  display: grid;
+  gap: 0.25rem;
+  margin-inline: -1.25rem;
+}
+
+.offer-row {
+  --fill: var(--color-voltage);
+  --fill-ink: var(--color-obsydian);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 1.25rem;
+  border-radius: 1.75rem 1.75rem 1.75rem 0;
+}
+
+.offer-row p {
+  grid-row: 2;
+  max-width: 40ch;
+  color: var(--color-bone-70);
+  transition: color 350ms var(--ease-out-quart);
+}
+
+@media (min-width: 64rem) {
+  .offer-rows {
+    margin-inline: -2rem;
+  }
+
+  .offer-row {
+    grid-template-columns: minmax(0, 1fr) 22rem auto;
+    column-gap: 3rem;
+    padding: 1.75rem 2rem;
+  }
+
+  .offer-row p {
+    grid-row: auto;
+  }
+}
+
+/* Ta sama strzałka i ten sam obrót, co w przycisku nawigacji. */
+.offer-row__arrow {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: var(--color-voltage);
+  stroke-width: 1.5;
+  transition:
+    rotate 600ms var(--ease-out-expo),
+    stroke 350ms var(--ease-out-quart);
+}
+
+.offer-row h3 {
+  transition: transform 600ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .offer-row:hover p {
+    color: inherit;
+  }
+
+  .offer-row:hover h3 {
+    transform: translateX(0.75rem);
+  }
+
+  .offer-row:hover .offer-row__arrow {
+    rotate: 45deg;
+    stroke: currentColor;
+  }
+}
+
+.offer-row:focus-visible p {
+  color: inherit;
+}

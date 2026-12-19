@@ -2,12 +2,18 @@
  * Realizacja na liście: nieruchomy kadr strony klienta, nazwa i branża.
  * Bez ramki przeglądarki, bez przewijania w środku, bez tagów technologii
  * (decyzja właściciela 2026-12-19). Cały kafel jest linkiem.
+ *
+ * Po kliknięciu kadr rośnie do obrazu na podstronie realizacji — para
+ * `CaseImage` o tej samej nazwie (React ViewTransition).
  */
 
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition, type ReactNode } from "react";
 
 import type { ImageRef } from "@/lib/cms/types";
+
+import "./work-tile.css";
 
 export type WorkItem = {
   slug: string;
@@ -17,21 +23,39 @@ export type WorkItem = {
   cover?: ImageRef;
 };
 
-export function WorkTile({ item }: { item: WorkItem }) {
+/** Wspólna tożsamość kadru na liście i na podstronie realizacji. */
+export function CaseImage({ slug, children }: { slug: string; children: ReactNode }) {
   return (
-    <Link href={item.href} className="group block">
+    <ViewTransition name={`kadr-${slug}`} share="case-image" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+export function WorkTile({
+  item,
+  sizes = "(min-width: 1152px) 34rem, (min-width: 640px) 50vw, calc(100vw - 2.5rem)",
+}: {
+  item: WorkItem;
+  sizes?: string;
+}) {
+  return (
+    <Link href={item.href} className="work-tile group">
       {item.cover && (
-        <Image
-          src={item.cover.src}
-          alt={item.cover.alt}
-          width={item.cover.width}
-          height={item.cover.height}
-          sizes="(min-width: 1152px) 34rem, (min-width: 640px) 50vw, calc(100vw - 2.5rem)"
-          className="aspect-[16/10] w-full rounded-xl bg-basalt object-cover"
-        />
+        <CaseImage slug={item.slug}>
+          <span className="work-tile__frame">
+            <Image
+              src={item.cover.src}
+              alt={item.cover.alt}
+              width={item.cover.width}
+              height={item.cover.height}
+              sizes={sizes}
+            />
+          </span>
+        </CaseImage>
       )}
-      <h3 className="mt-4 text-2xl decoration-voltage decoration-2 underline-offset-[0.2em] group-hover:underline">
-        {item.name}
+      <h3 className="mt-4 text-2xl">
+        <span className="line">{item.name}</span>
       </h3>
       <p className="mt-1 text-lichen first-letter:uppercase">{item.industry}</p>
     </Link>

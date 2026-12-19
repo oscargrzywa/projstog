@@ -1,0 +1,117 @@
+/* Opinie jako skrzynka wiadomości (components/Reviews). */
+
+.reviews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.reviews__item {
+  display: contents;
+}
+
+/* --- Nadawcy -------------------------------------------------------------- */
+
+.reviews__name {
+  position: relative;
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: 1.25rem 1.25rem 1.25rem 0;
+  background-color: var(--color-moss);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 350ms var(--ease-out-quart),
+    background-color 350ms var(--ease-out-quart),
+    transform 600ms var(--ease-out-expo);
+}
+
+.reviews__name:has(:checked) {
+  background-color: var(--color-bone);
+  color: var(--color-obsydian);
+}
+
+.reviews__name:has(:focus-visible) {
+  outline: 2px solid var(--color-voltage);
+  outline-offset: 3px;
+}
+
+/* --- Wypowiedź ------------------------------------------------------------ */
+
+.reviews__said {
+  display: none;
+  order: 1;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.reviews__said .bubble {
+  margin-bottom: 2.75rem;
+  padding: 1.75rem 1.5rem;
+  text-wrap: pretty;
+}
+
+.reviews__name:has(:checked) + .reviews__said {
+  display: block;
+}
+
+/* Komputer: wszystkie dymki leżą w jednej komórce siatki i wypełniają ją
+   całą. Zmienia się tylko wypowiedź, a strona nie skacze. */
+@media (min-width: 64rem) {
+  .reviews {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    column-gap: 4rem;
+    row-gap: 0.125rem;
+  }
+
+  .reviews__name {
+    grid-column: 1;
+    min-height: 3.25rem;
+    padding-inline: 1.25rem;
+    background-color: transparent;
+    color: var(--color-lichen);
+    font-size: var(--text-lg);
+  }
+
+  .reviews__name:has(:checked) {
+    color: var(--color-obsydian);
+  }
+
+  .reviews__said {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-column: 2;
+    grid-row: 1 / span 9;
+    margin: 0;
+    visibility: hidden;
+  }
+
+  .reviews__said .bubble {
+    display: grid;
+    align-content: center;
+    padding: 2.5rem 3.25rem;
+  }
+
+  .reviews__name:has(:checked) + .reviews__said {
+    display: grid;
+    visibility: visible;
+  }
+}
+
+@media (hover: hover) {
+  .reviews__name:not(:has(:checked)):hover {
+    color: var(--color-bone);
+    transform: translateX(0.5rem);
+  }
+}
+
+/* Wiadomość „wyskakuje" z ogonka. Rusza przy zmianie zaznaczenia. */
+@media (prefers-reduced-motion: no-preference) {
+  .reviews__name:has(:checked) + .reviews__said .bubble {
+    animation: bubble-pop 600ms var(--ease-spring) both;
+  }
+}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
+import { OfferRows } from "@/components/OfferRows";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { SITE } from "@/content/site";
@@ -175,18 +175,7 @@ export default async function ServiceCategoryPage({
         heading={page.other}
         link={{ label: page.backToOffer, href: publicPath(lang, ["oferta"]) }}
       >
-        <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
-          {others.map((other) => (
-            <li key={other.slug}>
-              <Link href={publicPath(lang, ["oferta", other.slug])} className="group block">
-                <h3 className="text-2xl decoration-voltage decoration-2 underline-offset-[0.2em] group-hover:underline">
-                  {other.title}
-                </h3>
-                <p className="mt-2 text-sm text-bone-70">{other.short}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <OfferRows locale={lang} categories={others} />
       </Section>
 
       <CtaBand locale={lang} />

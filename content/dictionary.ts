@@ -45,8 +45,8 @@ const pl = {
   reviews: {
     heading: "Co mówią klienci",
     count: "opinii w Google",
-    more: "Pokaż pozostałe opinie",
-    all: "Przeczytaj w Google",
+    pick: "Wybierz, czyją opinię pokazać",
+    seeWork: "Zobacz tę stronę",
     starsLabel: "gwiazdek na 5",
   },
 
@@ -111,8 +111,8 @@ const en: Dictionary = {
   reviews: {
     heading: "What clients say",
     count: "Google reviews",
-    more: "Show the other reviews",
-    all: "Read on Google",
+    pick: "Choose whose review to show",
+    seeWork: "See this website",
     starsLabel: "stars out of 5",
   },
 

@@ -9,7 +9,7 @@ import { PageHero } from "@/components/PageHero";
 import { ReviewBubble } from "@/components/Reviews";
 import { RichText } from "@/components/RichText";
 import { Section } from "@/components/Section";
-import { WorkTile } from "@/components/WorkTile";
+import { CaseImage, WorkTile } from "@/components/WorkTile";
 import { REVIEWS } from "@/content/reviews";
 import { SITE } from "@/content/site";
 import { TODO_MARKER, getPageCopy } from "@/content/pages/blog-page";
@@ -125,7 +125,7 @@ export default async function CaseStudyPage({
             </>
           }
           actions={
-            <a href={study.url} target="_blank" rel="noopener" className="btn">
+            <a href={study.url} target="_blank" rel="noopener" className="btn fill">
               {copy.work.visitSite}
             </a>
           }
@@ -134,6 +134,7 @@ export default async function CaseStudyPage({
         {study.cover && (
           <div className="mx-auto max-w-6xl px-5 pt-8">
             {/* Jedyny obraz z `preload` na stronie — kandydat LCP. */}
+            <CaseImage slug={study.slug}>
             <Image
               src={study.cover.src}
               alt={study.cover.alt}
@@ -141,8 +142,9 @@ export default async function CaseStudyPage({
               height={study.cover.height}
               preload
               sizes="(min-width: 1152px) 70rem, calc(100vw - 2.5rem)"
-              className="h-auto w-full rounded-xl"
+              className="h-auto w-full rounded-2xl"
             />
+            </CaseImage>
           </div>
         )}
 
