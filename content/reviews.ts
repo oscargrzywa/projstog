@@ -20,7 +20,12 @@
 export type Review = {
   name: string;
   stars: 1 | 2 | 3 | 4 | 5;
-  text: string;
+  /**
+   * Treść 1:1 z Google, podzielona na kolejne wiadomości. Wolno wybrać tylko
+   * miejsca podziału: `messages.join(" ")` musi dać oryginał. Ostatnia
+   * wiadomość jest duża i zielona, więc niech kończy ją mocne zdanie.
+   */
+  messages: string[];
   /** Slug realizacji tego klienta — opinia pokazuje się też na jej stronie. */
   study?: string;
 };
@@ -33,47 +38,80 @@ export const REVIEWS: Review[] = [
   {
     name: "Adam Szelągowski",
     stars: 5,
-    text: "Współpraca z Projstog w pełni zasługuje na 5 gwiazdek. Pan Oscar stworzył dla mnie nowoczesną ale za razem nieprzytłaczającą stronę internetową. Bezproblemowy kontakt, szybkie wdrażanie uwag i terminowość. Dostałem dokładnie taki produkt jakiego potrzebowałem i oczekiwałem.",
+    messages: [
+      "Współpraca z Projstog w pełni zasługuje na 5 gwiazdek.",
+      "Pan Oscar stworzył dla mnie nowoczesną ale za razem nieprzytłaczającą stronę internetową. Bezproblemowy kontakt, szybkie wdrażanie uwag i terminowość.",
+      "Dostałem dokładnie taki produkt jakiego potrzebowałem i oczekiwałem.",
+    ],
     study: "finanse-szelagowski",
   },
   {
     name: "Szym Wil",
     stars: 5,
-    text: "Jestem laikiem w temacie jeśli chodzi o budowanie stron internetowych, o ich wygląd i funkcjonalność, więc całość przedsięwzięcia leżała po stronie Oscara. Robota wykonana dobrze i jestem zadowolony :)",
+    messages: [
+      "Jestem laikiem w temacie jeśli chodzi o budowanie stron internetowych, o ich wygląd i funkcjonalność, więc całość przedsięwzięcia leżała po stronie Oscara.",
+      "Robota wykonana dobrze i jestem zadowolony :)",
+    ],
   },
   {
     name: "Aleksandra",
     stars: 5,
-    text: "Serdecznie polecam współpracę z Projstog. Strona internetowa z apartamentami na wynajem, którą stworzył, w pełni spełniła nasze oczekiwania. Jest nowoczesna i funkcjonalna. Kontakt był bezpośredni i bezproblemowy, a wszystkie ustalenia zostały zrealizowane terminowo.",
+    messages: [
+      "Serdecznie polecam współpracę z Projstog.",
+      "Strona internetowa z apartamentami na wynajem, którą stworzył, w pełni spełniła nasze oczekiwania. Jest nowoczesna i funkcjonalna.",
+      "Kontakt był bezpośredni i bezproblemowy, a wszystkie ustalenia zostały zrealizowane terminowo.",
+    ],
   },
   {
     name: "Michał Wałęga",
     stars: 5,
-    text: "Współpraca z Panem Oscarem była super. Kontakt był bardzo dobry, Pan Oscar był konkretny i bardzo zaangażowany, zawsze służył pomocą i dawał różne pomysły na stronę. Moja decyzja o wyborze właśnie jego oferty była trafiona – strona została zrobiona szybciej niż zakładaliśmy (miało być 2–3 tygodnie, a była gotowa w niespełna dwa) i od razu można jej używać. Jestem bardzo zadowolony.",
+    messages: [
+      "Współpraca z Panem Oscarem była super.",
+      "Kontakt był bardzo dobry, Pan Oscar był konkretny i bardzo zaangażowany, zawsze służył pomocą i dawał różne pomysły na stronę.",
+      "Moja decyzja o wyborze właśnie jego oferty była trafiona – strona została zrobiona szybciej niż zakładaliśmy (miało być 2–3 tygodnie, a była gotowa w niespełna dwa) i od razu można jej używać.",
+      "Jestem bardzo zadowolony.",
+    ],
   },
   {
     name: "Katarzyna Kołek-Radłowska",
     stars: 5,
-    text: "Z pełnym przekonaniem polecam współpracę z biurem Projstog. Pan Oskar stworzył dla mnie stronę internetową, która jest nowoczesna, estetyczna i funkcjonalna. Kontakt z biurem był bezproblemowy i bardzo profesjonalny. Pan Oskar cierpliwie odpowiadał na każde moje pytanie.",
+    messages: [
+      "Z pełnym przekonaniem polecam współpracę z biurem Projstog.",
+      "Pan Oskar stworzył dla mnie stronę internetową, która jest nowoczesna, estetyczna i funkcjonalna. Kontakt z biurem był bezproblemowy i bardzo profesjonalny.",
+      "Pan Oskar cierpliwie odpowiadał na każde moje pytanie.",
+    ],
   },
   {
     name: "Agnieszka Flis",
     stars: 5,
-    text: "Fachowa, profesjonalna pomoc. Duża wiedza i szeroki zakres działania. Spełnione oczekiwania. Bardzo dobry kontakt i pomoc w każdym temacie. Profesjonalne doradztwo. POLECAM",
+    messages: [
+      "Fachowa, profesjonalna pomoc. Duża wiedza i szeroki zakres działania. Spełnione oczekiwania.",
+      "Bardzo dobry kontakt i pomoc w każdym temacie. Profesjonalne doradztwo.",
+      "POLECAM",
+    ],
   },
   {
     name: "Marta Ziółkowska",
     stars: 5,
-    text: "Polecam współpracę z tą firmą. Jakość usług zdecydowanie spełniła moje oczekiwania. Profesjonalne i terminowe podejście do sprawy.",
+    messages: [
+      "Polecam współpracę z tą firmą.",
+      "Jakość usług zdecydowanie spełniła moje oczekiwania.",
+      "Profesjonalne i terminowe podejście do sprawy.",
+    ],
   },
   {
     name: "Mateusz Małek",
     stars: 5,
-    text: "Polecam. Osoba godna zaufania z ciekawymi pomysłami.",
+    messages: [
+      "Polecam.",
+      "Osoba godna zaufania z ciekawymi pomysłami.",
+    ],
   },
   {
     name: "Leśny Dwór",
     stars: 5,
-    text: "Bardzo miła i konkretna współpraca, polecam jak najbardziej.",
+    messages: [
+      "Bardzo miła i konkretna współpraca, polecam jak najbardziej.",
+    ],
   },
 ];

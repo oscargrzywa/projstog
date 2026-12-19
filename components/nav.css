@@ -77,9 +77,9 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
   }
 }
 
-/* Tło kapsuły, animowane wyłącznie przez opacity. Bez `backdrop-filter`:
-   rozmycie liczone od nowa w każdej klatce psuło płynność przewijania,
-   a na jasnym dymku konfiguratora linki traciły kontrast. */
+/* Tło kapsuły, animowane wyłącznie przez opacity. Przezroczyste na życzenie
+   właściciela; rozmycie trzyma czytelność linków nad treścią. To jedyne
+   `backdrop-filter` na stronie — na większej powierzchni psuje płynność. */
 .site-nav__bar::before {
   content: "";
   position: absolute;
@@ -87,7 +87,9 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
   z-index: -1;
   border-radius: inherit;
   border: 1px solid color-mix(in oklab, var(--color-bone) 10%, transparent);
-  background-color: color-mix(in oklab, var(--color-obsydian) 94%, transparent);
+  background-color: color-mix(in oklab, var(--color-obsydian) 60%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, var(--color-bone) 6%, transparent),
     0 18px 48px -20px color-mix(in oklab, var(--color-obsydian) 90%, transparent);

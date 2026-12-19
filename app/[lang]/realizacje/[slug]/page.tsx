@@ -6,7 +6,7 @@ import { CaseFacts } from "@/components/CaseStudy";
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
-import { ReviewBubble } from "@/components/Reviews";
+import { ReviewThread } from "@/components/Reviews";
 import { RichText } from "@/components/RichText";
 import { Section } from "@/components/Section";
 import { CaseImage, WorkTile } from "@/components/WorkTile";
@@ -171,7 +171,8 @@ export default async function CaseStudyPage({
             <RichText blocks={study.body} />
             {review && (
               <div className="mt-12 max-w-[40rem]">
-                <ReviewBubble review={review} />
+                <ReviewThread review={review} />
+                <p className="font-semibold">{review.name}</p>
               </div>
             )}
           </div>

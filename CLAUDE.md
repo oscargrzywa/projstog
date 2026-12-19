@@ -181,7 +181,7 @@ Priorytet to przejrzystość, mało tekstu i spójność.
 3. `WorkTile.tsx` — nieruchomy kadr strony klienta, nazwa, branża.
 
 Strona główna: hero z konfiguratorem, pas realizacji (`WorkStrip`), opinie
-jako skrzynka wiadomości, oferta wielkimi wierszami (`OfferRows`), CTA.
+jako rozmowa (koncepcja zaakceptowana: lista klientów + wiadomości, ostatnia zielona), oferta wielkimi wierszami (`OfferRows`), CTA.
 
 **Kolor:** pełne płaszczyzny kości i Voltage na czerni, bez poświat i gradientów.
 Przyciski w treści `.btn` (na jasnym tle `.btn--ink`).
@@ -201,7 +201,8 @@ albo z dymka, animuje wyłącznie transform/opacity i ma wersję bez ruchu:
 
 Nie dodawać: pojawiania się sekcji od dołu, poświat, ziarna, własnego kursora,
 smooth-scrolla, paralaksy, chipów technologii, nadtytułów wersalikami,
-`backdrop-filter`.
+`backdrop-filter` (wyjątek: przezroczysta kapsuła nawigacji, na życzenie
+właściciela).
 
 **Nawigacja** podoba się właścicielowi — nie przebudowywać.
 

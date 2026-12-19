@@ -1,14 +1,15 @@
 /**
- * Opinie z Google jak skrzynka wiadomości: po lewej nadawcy, po prawej
- * wielki zielony dymek z tym, co napisał wybrany klient.
+ * Opinie z Google jak rozmowa: po lewej nadawcy, po prawej wiadomości
+ * wybranego klienta. Przychodzą po kolei, ostatnia jest duża i zielona.
  *
- * Zero JS: lista to przyciski radiowe, a dymek pokazuje CSS (reviews.css),
+ * Zero JS: lista to przyciski radiowe, a rozmowę pokazuje CSS (reviews.css),
  * więc działa też klawiatura (strzałki). Wszystkie opinie są w HTML-u.
  * Treść zostaje po polsku także w wersji EN.
  * Bez `aggregateRating` w JSON-LD — powód w content/reviews.ts.
  */
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { getDictionary } from "@/content/dictionary";
 import { GOOGLE_RATING, REVIEWS, type Review } from "@/content/reviews";
@@ -17,21 +18,21 @@ import { publicPath, type Locale } from "@/lib/routes";
 
 import "./reviews.css";
 
-/** Krótka opinia mówi głośno, długa spokojniej — dymki mają podobną wagę. */
-function voice(text: string) {
-  if (text.length < 100) return "font-display text-6xl leading-[1.08] font-semibold [word-spacing:0.14em] lg:text-7xl";
-  if (text.length < 210) return "text-4xl leading-tight font-medium";
-  return "text-xl leading-snug font-medium sm:text-2xl lg:text-3xl lg:leading-snug";
-}
-
-export function ReviewBubble({ review }: { review: Review }) {
+/** Wiadomości jednego klienta. Używane też na podstronie jego realizacji. */
+export function ReviewThread({ review }: { review: Review }) {
+  const last = review.messages.length - 1;
   return (
-    <figure>
-      <blockquote lang="pl" className="bubble bubble--green px-7 py-6 text-2xl leading-snug font-medium">
-        {review.text}
-      </blockquote>
-      <figcaption className="font-semibold">{review.name}</figcaption>
-    </figure>
+    <blockquote lang="pl" className="thread">
+      {review.messages.map((message, index) => (
+        <p
+          key={message}
+          className={index === last ? "thread__last bubble bubble--green" : "thread__message"}
+          style={{ "--i": index } as CSSProperties}
+        >
+          {message}
+        </p>
+      ))}
+    </blockquote>
   );
 }
 
@@ -70,9 +71,7 @@ export function Reviews({ locale }: { locale: Locale }) {
               {review.name}
             </label>
             <figure className="reviews__said">
-              <blockquote lang="pl" className={`bubble bubble--green ${voice(review.text)}`}>
-                {review.text}
-              </blockquote>
+              <ReviewThread review={review} />
               <figcaption>
                 <span className="font-semibold">{review.name}</span>
                 {review.study && (
