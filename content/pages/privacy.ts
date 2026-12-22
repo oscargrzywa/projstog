@@ -1,19 +1,14 @@
 /**
  * Polityka prywatności — treść.
  *
- * ⚠⚠ TO JEST SZABLON, NIE GOTOWY DOKUMENT PRAWNY.
- * Powstał na bazie starej polityki z `old_projstog/` i został dostosowany do
- * tego, co ta strona faktycznie robi (formularz kontaktowy + Resend jako
- * procesor poczty). Przed publikacją MUSI zostać zweryfikowany przez osobę
- * z uprawnieniami prawnymi — zwłaszcza w zakresie podstawy prawnej,
- * okresów retencji i transferu danych poza EOG.
+ * Opisuje wyłącznie to, co strona faktycznie robi: konfigurator zapytania
+ * (wysyłka przez Resend), hosting na Vercelu i Google Analytics 4 po zgodzie
+ * z banera (`components/CookieConsent.tsx`). Deklarowanie niestosowanych
+ * narzędzi jest gorsze niż ich pominięcie.
  *
- * ⚠ Wyrzucono z niej fragmenty, które były nieprawdziwe dla tej strony:
- * hashowanie haseł (nie ma logowania), Google Analytics, remarketing i mapy
- * ciepła (nie ma tych narzędzi). Deklarowanie niestosowanych rozwiązań
- * w polityce prywatności jest gorsze niż ich pominięcie.
- * Jeśli analityka albo piksel reklamowy kiedyś wejdą na stronę — dopisać
- * sekcję ZANIM skrypt trafi na produkcję.
+ * ⚠ Przy każdej zmianie: nowy dostawca, nowy skrypt, nowe pole formularza,
+ * inne cookies — najpierw tutaj (PL i EN), potem na produkcję. I zmienić
+ * PRIVACY_UPDATED_AT.
  */
 
 import type { Locale } from "@/lib/routes";
@@ -35,9 +30,6 @@ type PrivacyPageCopy = {
   breadcrumbLabel: string;
   h1: string;
   updated: string;
-  /** Ostrzeżenie o statusie dokumentu — renderowane na samej górze. */
-  disclaimerTitle: string;
-  disclaimerBody: string;
   intro: string;
   sections: PrivacySection[];
   contactHeading: string;
@@ -45,26 +37,22 @@ type PrivacyPageCopy = {
 };
 
 /** ⚠ Aktualizować przy każdej zmianie treści polityki. */
-export const PRIVACY_UPDATED_AT = "2026-10-09";
+export const PRIVACY_UPDATED_AT = "2026-12-22";
 
 export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
   pl: {
     seo: {
       title: "Polityka prywatności | PROJSTOG",
       description:
-        "Zasady przetwarzania danych osobowych przekazanych przez formularz kontaktowy na projstog.pl.",
+        "Jakie dane zbiera projstog.pl, po co, komu są powierzane, jakich cookies używa strona i jakie masz prawa.",
     },
     breadcrumbHome: "Strona główna",
     breadcrumbLabel: "Okruszki nawigacyjne",
     h1: "Polityka prywatności",
     updated: "Ostatnia aktualizacja",
 
-    disclaimerTitle: "Dokument w wersji roboczej",
-    disclaimerBody:
-      "Poniższy tekst jest szablonem przygotowanym pod faktyczny zakres działania tej strony i wymaga weryfikacji prawnej przed publikacją. Do czasu takiej weryfikacji nie należy traktować go jako wiążącej informacji o przetwarzaniu danych.",
-
     intro:
-      "Ta polityka opisuje, jakie dane zbieram przez stronę projstog.pl, po co je zbieram, komu je powierzam i jakie masz w związku z tym prawa.",
+      "Ta polityka opisuje, jakie dane zbiera strona projstog.pl, po co je zbieram, komu je powierzam, jakich cookies używa strona i jakie masz w związku z tym prawa.",
 
     sections: [
       {
@@ -75,10 +63,7 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
           },
           {
             text: "Kontakt w sprawach dotyczących danych osobowych:",
-            items: [
-              "e-mail: biuro@projstog.pl",
-              "telefon: +48 730 771 568",
-            ],
+            items: ["e-mail: biuro@projstog.pl", "telefon: +48 730 771 568"],
           },
         ],
       },
@@ -86,39 +71,38 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "2. Jakie dane zbieram",
         blocks: [
           {
-            text: "Strona zbiera wyłącznie dane, które sam wpiszesz w formularzu kontaktowym. Są to:",
+            text: "Z formularza zapytania — wyłącznie to, co sam wpiszesz:",
             items: [
-              "imię i nazwisko,",
-              "numer telefonu,",
-              "adres e-mail,",
-              "Twoje odpowiedzi na pytania o projekt: rodzaj usługi, zakres i termin,",
-              "treść wiadomości — o ile ją wypełnisz.",
+              "imię (albo imię i nazwisko),",
+              "numer telefonu lub adres e-mail,",
+              "odpowiedzi na pytania o projekt: rodzaj usługi, zakres i termin,",
+              "treść wiadomości, o ile ją napiszesz.",
             ],
           },
           {
-            text: "Strona nie wymaga zakładania konta i nie prowadzi profilowania. Nie zbiera danych szczególnych kategorii — jeśli wpiszesz je w treści wiadomości, robisz to z własnej inicjatywy.",
+            text: "Strona nie wymaga zakładania konta. Nie zbiera danych szczególnych kategorii — jeśli wpiszesz je w wiadomości, robisz to z własnej inicjatywy.",
           },
           {
-            text: "Serwer, na którym działa strona, zapisuje techniczne logi żądań (adres IP, czas żądania, adres zasobu, informacje o przeglądarce). Służą one wyłącznie diagnostyce i bezpieczeństwu.",
+            text: "Jeśli zgodzisz się na statystyki, Google Analytics zbiera dane o wizycie: odwiedzone podstrony, skąd trafiłeś na stronę, przybliżoną lokalizację (miasto), rodzaj urządzenia i przeglądarki. Google Analytics 4 nie zapisuje adresów IP.",
+          },
+          {
+            text: "Serwer, na którym działa strona, zapisuje techniczne logi żądań (adres IP, czas, adres podstrony, informacje o przeglądarce). Służą wyłącznie diagnostyce i bezpieczeństwu.",
           },
         ],
       },
       {
-        heading: "3. Cel i podstawa prawna przetwarzania",
+        heading: "3. Cel i podstawa prawna",
         blocks: [
           {
-            text: "Dane z formularza przetwarzam wyłącznie po to, żeby odpowiedzieć na Twoje zapytanie i — jeśli do tego dojdzie — przedstawić ofertę.",
-          },
-          {
-            text: "Podstawy prawne:",
+            text: "Przetwarzam dane w tych celach i na tych podstawach:",
             items: [
-              "art. 6 ust. 1 lit. a RODO — Twoja zgoda wyrażona przy wysyłce formularza,",
-              "art. 6 ust. 1 lit. b RODO — działania podejmowane na Twoje żądanie przed zawarciem umowy,",
-              "art. 6 ust. 1 lit. f RODO — mój uzasadniony interes, czyli utrzymanie bezpieczeństwa strony i obrona przed nadużyciami (logi serwera, zabezpieczenia formularza).",
+              "odpowiedź na zapytanie i przygotowanie oferty — art. 6 ust. 1 lit. a RODO (zgoda zaznaczona w formularzu) oraz art. 6 ust. 1 lit. b RODO (działania na Twoje żądanie przed zawarciem umowy),",
+              "statystyki odwiedzin — art. 6 ust. 1 lit. a RODO, czyli zgoda wyrażona w banerze, wymagana też przez art. 399 ustawy Prawo komunikacji elektronicznej,",
+              "bezpieczeństwo strony, ochrona przed nadużyciami oraz ustalenie, dochodzenie i obrona roszczeń — art. 6 ust. 1 lit. f RODO, czyli mój prawnie uzasadniony interes.",
             ],
           },
           {
-            text: "Podanie danych jest dobrowolne, ale bez imienia, telefonu lub adresu e-mail nie mam jak odpisać.",
+            text: "Podanie danych jest dobrowolne, ale bez telefonu albo adresu e-mail nie mam jak odpisać.",
           },
         ],
       },
@@ -126,13 +110,13 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "4. Jak długo przechowuję dane",
         blocks: [
           {
-            text: "Korespondencję z zapytań przechowuję przez czas potrzebny do obsługi sprawy, a następnie przez okres przedawnienia ewentualnych roszczeń. Jeśli zapytanie nie kończy się współpracą, usuwam je po zakończeniu rozmów.",
-          },
-          {
-            text: "Logi serwera są nadpisywane w cyklu ustalonym przez dostawcę hostingu.",
-          },
-          {
-            text: "⚠ DO USTALENIA z prawnikiem: konkretne okresy retencji podane w latach.",
+            text: "Okresy przechowywania:",
+            items: [
+              "zapytanie, które nie kończy się współpracą — najpóźniej 12 miesięcy od ostatniego kontaktu albo do wycofania zgody, jeśli nastąpi wcześniej,",
+              "korespondencja z klientem — przez czas współpracy, a potem do przedawnienia roszczeń, najdłużej 6 lat od jej zakończenia,",
+              "dane w Google Analytics — najdłużej 14 miesięcy,",
+              "logi serwera — najdłużej 30 dni.",
+            ],
           },
         ],
       },
@@ -140,18 +124,16 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "5. Komu powierzam dane",
         blocks: [
           {
-            text: "Twoich danych nie sprzedaję i nie udostępniam do celów marketingowych osób trzecich. Powierzam je wyłącznie podmiotom, które są technicznie niezbędne do obsługi zapytania:",
+            text: "Twoich danych nie sprzedaję i nie udostępniam nikomu do celów marketingowych. Powierzam je wyłącznie dostawcom, bez których strona nie działa:",
             items: [
-              "Resend (Plus Five Five, Inc.) — dostawca usługi wysyłki poczty transakcyjnej. Wiadomość z formularza trafia do mojej skrzynki właśnie przez tę usługę, więc przechodzą przez nią dane, które wpiszesz w formularzu.",
-              "dostawca hostingu strony — na zasadzie powierzenia, w zakresie logów serwera i utrzymania usługi,",
-              "dostawca mojej poczty e-mail — w zakresie przechowywania korespondencji.",
+              "Vercel Inc. — hosting strony; przez jego serwery przechodzi każde wejście na stronę i każda wiadomość z formularza,",
+              "Resend (Plus Five Five, Inc.) — wysyłka wiadomości z formularza do mojej skrzynki,",
+              "Google Ireland Ltd. — Google Analytics, wyłącznie jeśli zgodzisz się na statystyki,",
+              "dostawca mojej poczty e-mail — przechowywanie korespondencji.",
             ],
           },
           {
-            text: "Resend jest podmiotem z siedzibą w Stanach Zjednoczonych, co oznacza transfer danych poza Europejski Obszar Gospodarczy. Transfer odbywa się na podstawie mechanizmów przewidzianych w rozdziale V RODO.",
-          },
-          {
-            text: "⚠ DO WERYFIKACJI PRAWNEJ: konkretna podstawa transferu (Data Privacy Framework albo standardowe klauzule umowne), aktualna nazwa i adres podmiotu oraz zawarcie umowy powierzenia z każdym z wymienionych dostawców.",
+            text: "Vercel, Resend i Google (przez spółkę Google LLC) mogą przetwarzać dane w Stanach Zjednoczonych. Transfer odbywa się na podstawie decyzji Komisji Europejskiej o odpowiednim stopniu ochrony (EU-US Data Privacy Framework) albo standardowych klauzul umownych przyjętych przez Komisję (art. 45 i 46 RODO). Kopię tych zabezpieczeń dostaniesz na prośbę wysłaną na biuro@projstog.pl.",
           },
         ],
       },
@@ -166,14 +148,17 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
               "usunięcia danych,",
               "ograniczenia przetwarzania,",
               "przeniesienia danych,",
-              "wniesienia sprzeciwu wobec przetwarzania opartego na uzasadnionym interesie.",
+              "wniesienia sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie.",
             ],
           },
           {
-            text: "Zgodę na przetwarzanie danych możesz wycofać w każdej chwili — wystarczy wiadomość na biuro@projstog.pl. Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania, którego dokonano przed jej wycofaniem.",
+            text: "Zgodę z formularza wycofasz wiadomością na biuro@projstog.pl, a zgodę na statystyki — przyciskiem „Ustawienia cookies” w stopce. Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania sprzed jej wycofania.",
           },
           {
-            text: "Przysługuje Ci też skarga do organu nadzorczego: Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa.",
+            text: "Nie podejmuję wobec Ciebie decyzji w sposób zautomatyzowany i nie profiluję Cię.",
+          },
+          {
+            text: "Przysługuje Ci skarga do organu nadzorczego: Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa.",
           },
         ],
       },
@@ -181,13 +166,26 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "7. Pliki cookies",
         blocks: [
           {
-            text: "Strona używa ciasteczek analitycznych Google Analytics 4 (Google Ireland Ltd.), które mierzą, jakie strony są odwiedzane. Uruchamiają się wyłącznie po Twojej zgodzie z banera, a adresy IP są anonimizowane. Nie ma tu pikseli reklamowych, map ciepła ani nagrywania sesji.",
+            text: "Strona zapisuje w Twojej przeglądarce wyłącznie to, co wymieniam poniżej. Nie ma tu pikseli reklamowych, remarketingu, map ciepła ani nagrywania sesji.",
           },
           {
-            text: "Odmowa nie ogranicza korzystania ze strony. Zgodę możesz wycofać w każdej chwili, usuwając dane strony w przeglądarce, po czym baner pojawi się ponownie.",
+            text: "Niezbędne — działają zawsze:",
+            items: [
+              "projstog-cookie-consent (pamięć przeglądarki) — zapamiętuje Twoją decyzję z banera, żeby nie pytać ponownie; zostaje, dopóki nie wyczyścisz danych strony.",
+            ],
           },
           {
-            text: "Ustawieniami ciasteczek zarządzasz w swojej przeglądarce — każda z popularnych przeglądarek pozwala je blokować i usuwać.",
+            text: "Statystyczne — wyłącznie po Twojej zgodzie (Google Analytics 4):",
+            items: [
+              "_ga — odróżnia jednego odwiedzającego od drugiego, wygasa po 2 latach,",
+              "_ga_<identyfikator> — zapamiętuje bieżącą wizytę, wygasa po 2 latach.",
+            ],
+          },
+          {
+            text: "Google Analytics ma wyłączone sygnały reklamowe i Google Signals, więc dane z tej strony nie służą do reklam.",
+          },
+          {
+            text: "Odmowa nie ogranicza korzystania ze strony. Decyzję zmienisz w każdej chwili przyciskiem „Ustawienia cookies” w stopce — po wycofaniu zgody statystyki się wyłączają, a cookies _ga są usuwane. Cookies możesz też blokować i usuwać w ustawieniach przeglądarki.",
           },
         ],
       },
@@ -195,13 +193,13 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "8. Bezpieczeństwo",
         blocks: [
           {
-            text: "Połączenie ze stroną jest szyfrowane certyfikatem SSL, więc dane z formularza nie są przesyłane otwartym tekstem.",
+            text: "Połączenie ze stroną jest szyfrowane (HTTPS), więc dane z formularza nie są przesyłane otwartym tekstem.",
           },
           {
-            text: "Formularz jest zabezpieczony przed automatycznym wypełnianiem przez boty, a dane wpisane w formularzu są sprawdzane po stronie serwera przed wysłaniem wiadomości.",
+            text: "Formularz jest zabezpieczony przed botami, a wpisane dane są sprawdzane na serwerze przed wysłaniem wiadomości.",
           },
           {
-            text: "Oprogramowanie strony i jej zależności są aktualizowane, a dostęp do skrzynki z zapytaniami jest chroniony uwierzytelnianiem dwuskładnikowym.",
+            text: "Oprogramowanie strony jest aktualizowane, a dostęp do skrzynki z zapytaniami chroni uwierzytelnianie dwuskładnikowe.",
           },
         ],
       },
@@ -209,7 +207,7 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "9. Zmiany polityki",
         blocks: [
           {
-            text: "Politykę aktualizuję, gdy zmienia się zakres danych, które zbieram, albo lista podmiotów, którym je powierzam. Datę ostatniej zmiany podaję na górze strony.",
+            text: "Politykę aktualizuję, gdy zmienia się zakres zbieranych danych, cookies albo lista dostawców. Datę ostatniej zmiany podaję na górze strony.",
           },
         ],
       },
@@ -224,19 +222,15 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
     seo: {
       title: "Privacy Policy | PROJSTOG",
       description:
-        "How personal data submitted through the contact form on projstog.pl is processed.",
+        "What data projstog.pl collects, why, who it is entrusted to, which cookies the site uses and what rights you have.",
     },
     breadcrumbHome: "Home",
     breadcrumbLabel: "Breadcrumb",
     h1: "Privacy Policy",
     updated: "Last updated",
 
-    disclaimerTitle: "Draft document",
-    disclaimerBody:
-      "The text below is a template written around what this website actually does. It requires legal review before publication. Until it has been reviewed, do not treat it as a binding statement about data processing.",
-
     intro:
-      "This policy describes what data projstog.pl collects, why it is collected, who it is entrusted to and what rights you have in connection with it.",
+      "This policy describes what data projstog.pl collects, why, who it is entrusted to, which cookies the site uses and what rights you have in connection with it.",
 
     sections: [
       {
@@ -255,20 +249,22 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "2. What data is collected",
         blocks: [
           {
-            text: "The website collects only the data you type into the contact form yourself:",
+            text: "From the enquiry form — only what you type in yourself:",
             items: [
-              "your name,",
-              "phone number,",
-              "email address,",
+              "your first name (or full name),",
+              "phone number or email address,",
               "your answers about the project: type of service, scope and timing,",
               "the message text, if you write one.",
             ],
           },
           {
-            text: "The site requires no account and performs no profiling. It does not collect special categories of data — if you enter them in the message, you do so on your own initiative.",
+            text: "The site requires no account. It does not collect special categories of data — if you enter them in a message, you do so on your own initiative.",
           },
           {
-            text: "The server hosting the site records technical request logs (IP address, request time, requested resource, browser information). They are used only for diagnostics and security.",
+            text: "If you agree to statistics, Google Analytics collects data about the visit: pages viewed, where you came from, approximate location (city), device and browser type. Google Analytics 4 does not store IP addresses.",
+          },
+          {
+            text: "The server hosting the site records technical request logs (IP address, time, page address, browser information). They are used only for diagnostics and security.",
           },
         ],
       },
@@ -276,18 +272,15 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "3. Purpose and legal basis",
         blocks: [
           {
-            text: "Form data is processed solely in order to answer your enquiry and, if it gets that far, to prepare a quote.",
-          },
-          {
-            text: "Legal bases:",
+            text: "Data is processed for these purposes and on these bases:",
             items: [
-              "Art. 6(1)(a) GDPR — the consent you give when submitting the form,",
-              "Art. 6(1)(b) GDPR — steps taken at your request before entering into a contract,",
-              "Art. 6(1)(f) GDPR — legitimate interest in keeping the site secure and defending against abuse (server logs, form protection).",
+              "answering your enquiry and preparing a quote — Art. 6(1)(a) GDPR (consent ticked in the form) and Art. 6(1)(b) GDPR (steps taken at your request before entering into a contract),",
+              "visit statistics — Art. 6(1)(a) GDPR, i.e. the consent given in the banner, also required by Art. 399 of the Polish Electronic Communications Law,",
+              "site security, protection against abuse and establishing, pursuing or defending legal claims — Art. 6(1)(f) GDPR, i.e. legitimate interest.",
             ],
           },
           {
-            text: "Providing data is voluntary, but without a name, phone number or email address there is no way to reply.",
+            text: "Providing data is voluntary, but without a phone number or email address there is no way to reply.",
           },
         ],
       },
@@ -295,13 +288,13 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "4. How long data is kept",
         blocks: [
           {
-            text: "Enquiry correspondence is kept for as long as handling the matter requires, and then for the limitation period of any related claims. If an enquiry does not lead to cooperation, it is deleted once the conversation ends.",
-          },
-          {
-            text: "Server logs are rotated on the schedule set by the hosting provider.",
-          },
-          {
-            text: "⚠ TO BE AGREED with a lawyer: specific retention periods stated in years.",
+            text: "Retention periods:",
+            items: [
+              "an enquiry that does not lead to cooperation — at most 12 months from the last contact, or until you withdraw consent if that happens sooner,",
+              "client correspondence — for the duration of the cooperation and then until claims become time-barred, at most 6 years after it ends,",
+              "Google Analytics data — at most 14 months,",
+              "server logs — at most 30 days.",
+            ],
           },
         ],
       },
@@ -309,18 +302,16 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "5. Who the data is entrusted to",
         blocks: [
           {
-            text: "Your data is never sold and never shared for third-party marketing. It is entrusted only to providers that are technically necessary to handle an enquiry:",
+            text: "Your data is never sold and never shared for marketing. It is entrusted only to providers the site cannot run without:",
             items: [
-              "Resend (Plus Five Five, Inc.) — transactional email provider. The message from the form reaches my inbox through this service, so the data you enter passes through it.",
-              "the website hosting provider — for server logs and service maintenance,",
-              "my email provider — for storing correspondence.",
+              "Vercel Inc. — website hosting; every visit and every form message passes through its servers,",
+              "Resend (Plus Five Five, Inc.) — delivering form messages to my inbox,",
+              "Google Ireland Ltd. — Google Analytics, only if you agree to statistics,",
+              "my email provider — storing correspondence.",
             ],
           },
           {
-            text: "Resend is established in the United States, which means data is transferred outside the European Economic Area. The transfer relies on the mechanisms set out in Chapter V of the GDPR.",
-          },
-          {
-            text: "⚠ REQUIRES LEGAL REVIEW: the exact transfer mechanism (Data Privacy Framework or standard contractual clauses), the current legal name and address of the provider, and a signed data processing agreement with each provider listed.",
+            text: "Vercel, Resend and Google (through Google LLC) may process data in the United States. Transfers rely on the European Commission's adequacy decision (EU-US Data Privacy Framework) or standard contractual clauses adopted by the Commission (Articles 45 and 46 GDPR). You can get a copy of these safeguards by writing to biuro@projstog.pl.",
           },
         ],
       },
@@ -339,10 +330,13 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
             ],
           },
           {
-            text: "You can withdraw your consent at any time — an email to biuro@projstog.pl is enough. Withdrawal does not affect the lawfulness of processing carried out before it.",
+            text: "You withdraw the form consent by writing to biuro@projstog.pl, and the statistics consent with the “Cookie settings” button in the footer. Withdrawal does not affect the lawfulness of processing carried out before it.",
           },
           {
-            text: "You may also lodge a complaint with the supervisory authority: President of the Personal Data Protection Office, ul. Stawki 2, 00-193 Warsaw, Poland.",
+            text: "No automated decisions are made about you and you are not profiled.",
+          },
+          {
+            text: "You may lodge a complaint with the supervisory authority: President of the Personal Data Protection Office (UODO), ul. Stawki 2, 00-193 Warsaw, Poland.",
           },
         ],
       },
@@ -350,13 +344,26 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "7. Cookies",
         blocks: [
           {
-            text: "This site uses Google Analytics 4 analytics cookies (Google Ireland Ltd.) to measure which pages are visited. They run only after you consent in the banner, and IP addresses are anonymised. There is no advertising pixel, no heatmaps and no session recording.",
+            text: "The site stores in your browser only what is listed below. There is no advertising pixel, no remarketing, no heatmaps and no session recording.",
           },
           {
-            text: "Declining does not limit your use of the site. You can withdraw consent at any time by clearing the site data in your browser, after which the banner appears again.",
+            text: "Necessary — always active:",
+            items: [
+              "projstog-cookie-consent (browser storage) — remembers your banner choice so you are not asked again; stays until you clear the site data.",
+            ],
           },
           {
-            text: "Cookie settings are managed in your browser — every popular browser lets you block and delete them.",
+            text: "Statistics — only with your consent (Google Analytics 4):",
+            items: [
+              "_ga — tells one visitor from another, expires after 2 years,",
+              "_ga_<id> — keeps track of the current visit, expires after 2 years.",
+            ],
+          },
+          {
+            text: "Google Analytics runs with advertising signals and Google Signals turned off, so data from this site is not used for ads.",
+          },
+          {
+            text: "Declining does not limit your use of the site. You can change your choice at any time with the “Cookie settings” button in the footer — once consent is withdrawn, statistics stop and the _ga cookies are deleted. You can also block and delete cookies in your browser settings.",
           },
         ],
       },
@@ -364,13 +371,13 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "8. Security",
         blocks: [
           {
-            text: "The connection to this site is encrypted with an SSL certificate, so form data is not transmitted in plain text.",
+            text: "The connection to the site is encrypted (HTTPS), so form data is not sent in plain text.",
           },
           {
-            text: "The form is protected against automated submissions by bots, and everything entered is validated on the server before any message is sent.",
+            text: "The form is protected against bots, and everything entered is validated on the server before any message is sent.",
           },
           {
-            text: "The site software and its dependencies are kept up to date, and access to the enquiry inbox is protected with two-factor authentication.",
+            text: "The site software is kept up to date, and access to the enquiry inbox is protected with two-factor authentication.",
           },
         ],
       },
@@ -378,7 +385,7 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
         heading: "9. Changes to this policy",
         blocks: [
           {
-            text: "This policy is updated whenever the scope of collected data or the list of processors changes. The date of the last change is shown at the top of the page.",
+            text: "This policy is updated whenever the scope of collected data, the cookies or the list of providers changes. The date of the last change is shown at the top of the page.",
           },
         ],
       },

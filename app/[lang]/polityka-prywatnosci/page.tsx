@@ -56,16 +56,7 @@ export default async function PrivacyPage({
       />
 
       <div className="mx-auto max-w-3xl px-5 py-16 lg:py-20">
-        {/* Dokument nie przeszedł weryfikacji prawnej — mówimy o tym wprost
-            i na górze, a nie drobnym drukiem na dole. */}
-        <aside className="rounded-lg border border-signal/40 bg-basalt p-6">
-          <h2 className="text-xl text-voltage">{copy.disclaimerTitle}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-lichen">
-            {copy.disclaimerBody}
-          </p>
-        </aside>
-
-        <p className="mt-10 leading-relaxed text-lichen">{copy.intro}</p>
+        <p className="leading-relaxed text-lichen">{copy.intro}</p>
 
         {copy.sections.map((section) => (
           <section key={section.heading} className="mt-12">

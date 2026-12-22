@@ -64,6 +64,7 @@ const pl = {
     columnCompany: "Firma",
     columnContact: "Kontakt",
     privacy: "Polityka prywatności",
+    cookies: "Ustawienia cookies",
     rights: "Wszelkie prawa zastrzeżone.",
   },
 
@@ -129,6 +130,7 @@ const en: Dictionary = {
     columnCompany: "Company",
     columnContact: "Contact",
     privacy: "Privacy policy",
+    cookies: "Cookie settings",
     rights: "All rights reserved.",
   },
 

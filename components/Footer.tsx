@@ -10,6 +10,7 @@
 
 import Link from "next/link";
 
+import { CookieSettings } from "./CookieConsent";
 import { Logo } from "./Logo";
 import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
@@ -114,12 +115,21 @@ export async function Footer({ locale }: { locale: Locale }) {
           <p>
             © {new Date().getFullYear()} {SITE.legalName}. {t.footer.rights}
           </p>
-          <Link
-            href={publicPath(locale, ["polityka-prywatnosci"])}
-            className="inline-flex min-h-11 items-center transition-colors hover:text-bone lg:min-h-0"
-          >
-            {t.footer.privacy}
-          </Link>
+          <div className="flex flex-wrap gap-x-6">
+            <Link
+              href={publicPath(locale, ["polityka-prywatnosci"])}
+              className="inline-flex min-h-11 items-center transition-colors hover:text-bone lg:min-h-0"
+            >
+              {t.footer.privacy}
+            </Link>
+            {/* Tylko gdy działa GA — bez niego nie ma o czym decydować. */}
+            {process.env.NEXT_PUBLIC_GA_ID && (
+              <CookieSettings
+                label={t.footer.cookies}
+                className="inline-flex min-h-11 cursor-pointer items-center transition-colors hover:text-bone lg:min-h-0"
+              />
+            )}
+          </div>
         </div>
       </div>
     </footer>

@@ -221,6 +221,13 @@ p {
   color: var(--color-bone);
 }
 
+/* Mniejszy — baner cookies. */
+.btn--sm {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
 /* Na jasnym tle. */
 .btn--ink {
   background-color: var(--color-obsydian);
