@@ -1,0 +1,46 @@
+/* Filtr i siatka realizacji (components/WorkGrid). */
+
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.work-filters button {
+  min-height: 3rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-tint);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.work-filters button[aria-pressed="true"] {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.work-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .work-grid[data-filter="all"] > li:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.work-grid[data-sorting] > li:not([hidden]) {
+  view-transition-name: var(--tile);
+  view-transition-class: work-tile;
+}
+
+::view-transition-group(.work-tile) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

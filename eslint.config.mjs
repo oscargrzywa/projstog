@@ -16,8 +16,9 @@ const config = [
     ignores: [
       /* Archiwum starej strony — nie lintujemy go. */
       "old_projstog/**",
-      /* Propozycja nowego wyglądu — osobny projekt z własną konfiguracją. */
+      /* Propozycje nowego wyglądu — osobne projekty z własną konfiguracją. */
       "wersja-2/**",
+      "wersja-3/**",
       ".next/**",
       "node_modules/**",
     ],

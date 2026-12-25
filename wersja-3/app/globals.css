@@ -1,0 +1,382 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   PROJSTOG, wersja 3 — „Klocki"
+
+   Pomysł: stronę składa się z klocków. Znak <P/> powstaje z siatki i staje
+   się bryłą (components/Mark3D), usługi to klocki wrzucane do zapytania
+   (components/Blocks), a każda realizacja dostaje scenę w kolorze klienta
+   (components/Scenes).
+
+   Kolor kładziemy pełnymi płaszczyznami, od krawędzi do krawędzi. Tekst jest
+   zawsze w `ink`. Bez gradientów, poświat i szkła. Kolory WYŁĄCZNIE tutaj,
+   poza barwami klientów (content/scene-colors.ts).
+   ========================================================================== */
+
+/* bez-ai: brak świadomych wyjątków */
+
+@theme {
+  --color-ink: #0b2318;
+  --color-ink-70: rgb(11 35 24 / 0.76);
+  --color-paper: #f5f7fa;
+  --color-tint: #e4eaf2;
+  --color-hairline: rgb(11 35 24 / 0.2);
+
+  --color-sky: #a9c8ff;
+  --color-sun: #ffd23e;
+  --color-pink: #ffb8d7;
+  --color-poppy: #ff6a45;
+  --color-voltage: #34e12e;
+  --color-signal: #1b9d17;
+  --color-alert: #a3160c;
+
+  --font-display: var(--font-tall), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: clamp(2.375rem, 1.9rem + 1.6vw, 3.25rem);
+  --text-5xl: clamp(2.75rem, 2rem + 3vw, 4.75rem);
+  --text-6xl: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+  --text-7xl: clamp(4rem, 1.5rem + 11vw, 13rem);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: linear(
+    0, 0.0135, 0.0496, 0.1584, 0.3904 17%, 0.7614 29%, 0.9256, 1.0166 43%,
+    1.0462 50%, 1.0419 57%, 1.0053 78%, 0.9985 88%, 1
+  );
+}
+
+:root {
+  color-scheme: light;
+  --gutter: clamp(1.25rem, 3vw, 3rem);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 105rem) {
+  html {
+    font-size: clamp(100%, 100vw / 105, 131.25%);
+  }
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 100rem);
+  margin-inline: auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+.tall {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 0.88;
+  text-wrap: balance;
+  font-synthesis: none;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ==========================================================================
+   Przyciski i linki
+   ========================================================================== */
+
+/* Przycisk to klocek: ma grubość i wciska się pod palcem. */
+.btn {
+  --btn-bg: var(--color-ink);
+  --btn-fg: var(--color-paper);
+  --btn-side: var(--color-voltage);
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: 0 0.375rem 0 var(--btn-side);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out-expo),
+    box-shadow 160ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(0.1875rem);
+    box-shadow: 0 0.1875rem 0 var(--btn-side);
+  }
+}
+
+.btn:active {
+  transform: translateY(0.375rem);
+  box-shadow: 0 0 0 var(--btn-side);
+}
+
+.btn--line,
+.btn--ink-line {
+  --btn-bg: var(--color-paper);
+  --btn-fg: var(--color-ink);
+  --btn-side: var(--color-ink);
+}
+
+.btn--sm {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-size: var(--text-sm);
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.18em;
+  transition: text-underline-offset 200ms var(--ease-out-expo);
+}
+
+.link:hover {
+  text-underline-offset: 0.08em;
+}
+
+/* Podkreślenie rysowane od lewej, na elemencie albo po najechaniu na `group`. */
+.line {
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 0.08em no-repeat;
+  transition: background-size 450ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .line:hover,
+  .group:hover .line {
+    background-position: 0 100%;
+    background-size: 100% 0.08em;
+  }
+}
+
+/* ==========================================================================
+   Dymek — litera P z logo
+   ========================================================================== */
+
+.bubble {
+  --bubble-bg: #fff;
+  position: relative;
+  margin-bottom: 2.5rem;
+  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  background-color: var(--bubble-bg);
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 2.75rem;
+  height: 2.5rem;
+  background-color: var(--bubble-bg);
+  clip-path: polygon(0 0, 100% 0, 100% 12%, 0 100%);
+}
+
+/* ==========================================================================
+   Zmiana podstrony
+   ========================================================================== */
+
+::view-transition-group(.page-swap) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(.page-swap) {
+  display: none;
+}
+
+::view-transition-new(.page-swap) {
+  animation: vt-in 160ms linear both;
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Dostępność
+   ========================================================================== */
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.hit {
+  position: relative;
+}
+
+.hit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 2.75rem);
+  height: max(100%, 2.75rem);
+  translate: -50% -50%;
+}
+
+::selection {
+  background-color: var(--color-ink);
+  color: var(--color-voltage);
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -100%;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Stopka i nagłówek strony głównej
+   ========================================================================== */
+
+.footer-phone {
+  display: block;
+  width: fit-content;
+  margin-block: clamp(2rem, 5vw, 5rem) clamp(2.5rem, 6vw, 6rem);
+  color: var(--color-voltage);
+  /* 15 znaków kroju ściśniętego wypełnia kontener od krawędzi do krawędzi. */
+  font-size: min((100vw - 2 * var(--gutter)) * 0.172, 17.4rem);
+  line-height: 0.8;
+  white-space: nowrap;
+  transition: color 200ms linear;
+}
+
+@media (hover: hover) {
+  .footer-phone:hover {
+    color: var(--color-sun);
+  }
+}
+
+.hero {
+  position: relative;
+  overflow: clip;
+  background-color: var(--color-sky);
+  padding: 6.5rem var(--gutter) 0;
+}
+
+.hero__title {
+  font-size: min(21.5vw, 9rem);
+  line-height: 0.82;
+}
+
+.hero__text {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.5rem;
+}
+
+.mark {
+  position: relative;
+  aspect-ratio: 1.4;
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.mark__poster,
+.mark__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mark__poster {
+  object-fit: contain;
+}
+
+.mark:not([data-state="poster"]) .mark__poster {
+  visibility: hidden;
+}
+
+.mark__replay {
+  position: absolute;
+  inset: 18% 14%;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    --title: min(14.4vw, 25svh);
+    height: max(100svh, 42rem);
+    padding-top: 6rem;
+  }
+
+  .hero__title {
+    /* Wiersz idzie przez cały ekran, ale dwa nie zjadają jego wysokości. */
+    font-size: var(--title);
+  }
+
+  .hero__text {
+    position: absolute;
+    bottom: 3rem;
+    left: var(--gutter);
+    max-width: 27rem;
+    margin: 0;
+  }
+
+  .mark {
+    position: absolute;
+    right: 0;
+    bottom: -4svh;
+    /* Tyle, ile zostaje pod nagłówkiem, żeby bryła nie zasłaniała liter. */
+    width: min(60vw, (104svh - 6rem - 1.84 * var(--title)) * 1.79);
+    margin: 0;
+  }
+}
