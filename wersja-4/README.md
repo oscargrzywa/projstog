@@ -21,6 +21,8 @@ Kamera przelatuje przez znak do realizacji, a światło przyjmuje kolor klienta.
 | Pierwsze ujęcie i przelot | `components/Hero.tsx` |
 | Realizacje | `components/Cinema.tsx`, `lib/reel.ts` |
 | Wybór usług i zapytanie | `components/Picker.tsx` |
+| Opinie | `components/Reviews.tsx`, `Voices.tsx` |
+| Tło: ścieżki układu z impulsami | `components/stage/circuit.ts`, `Circuit.tsx` |
 
 Scena czyta wszystko z DOM-u: `[data-mark]` to miejsce na znak, `[data-tint]`
 to kolor światła. Światło nowej realizacji dopisuje się w
@@ -34,5 +36,5 @@ Tekst jest w HTML-u z serwera, three.js ładuje się osobno.
 
 ## Gdzie odchodzi od zasad z `CLAUDE.md`
 
-Tylko w tym folderze: scena 3D, ruch sterowany przewijaniem, kroje Funnel
-Display i Funnel Sans, chłodniejsza czerń. Logo i nawigacja bez zmian.
+Tylko w tym folderze: scena 3D, ruch sterowany przewijaniem, jeden krój Funnel
+Display, chłodniejsza czerń. Logo i nawigacja bez zmian.

@@ -1,11 +1,9 @@
 "use client";
 
 /**
- * Przycisk „Kopiuj" przy NIP / REGON — mała wyspa kliencka.
- *
- * Sama wartość jest w HTML-u z serwera (obok przycisku), tu jest tylko
- * schowek. Potwierdzenie trafia do czytnika ekranu przez osobny region
- * `role="status"` — etykieta przycisku zostaje stała („Kopiuj NIP").
+ * Kopiowanie danych do schowka. Same dane są w HTML-u z serwera obok przycisku.
+ * Potwierdzenie słyszy też czytnik ekranu (`role="status"`), a nazwa przycisku
+ * zostaje stała („Kopiuj NIP").
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -15,12 +13,14 @@ export function CopyValue({
   label,
   copyLabel,
   copiedLabel,
+  className,
 }: {
   value: string;
-  /** Nazwa wartości do etykiety dostępności, np. „NIP". */
-  label: string;
+  /** Co się kopiuje, do nazwy dla czytnika ekranu. Bez tego wystarcza `copyLabel`. */
+  label?: string;
   copyLabel: string;
   copiedLabel: string;
+  className: string;
 }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
@@ -31,7 +31,7 @@ export function CopyValue({
     try {
       await navigator.clipboard.writeText(value);
     } catch {
-      /* Brak uprawnień do schowka — wartość i tak jest na stronie do zaznaczenia. */
+      /* Brak uprawnień do schowka: dane i tak są na stronie do zaznaczenia. */
       return;
     }
     setCopied(true);
@@ -41,17 +41,14 @@ export function CopyValue({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={`${copyLabel} ${label}`}
-        data-copied={copied ? "" : undefined}
-        className="hit text-sm text-lichen underline underline-offset-4 transition-colors hover:text-bone"
-      >
-        <span aria-hidden="true">{copied ? copiedLabel : copyLabel}</span>
+      <button type="button" onClick={copy} aria-label={label ? `${copyLabel} ${label}` : undefined} className={className}>
+        <span className="swap" data-copied={copied || undefined}>
+          <span>{copyLabel}</span>
+          <span aria-hidden="true">{copiedLabel}</span>
+        </span>
       </button>
       <span role="status" className="sr-only">
-        {copied ? `${label}: ${copiedLabel}` : ""}
+        {copied ? [label, copiedLabel].filter(Boolean).join(": ") : ""}
       </span>
     </>
   );

@@ -6,7 +6,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { NotFoundContent } from "@/components/NotFoundContent";
 import { DEFAULT_LOCALE } from "@/lib/routes";
-import { display, text } from "./fonts";
+import { display } from "./fonts";
 
 /**
  * 404 dla adresów, które nie pasują do żadnej trasy.
@@ -27,7 +27,7 @@ export default function GlobalNotFound() {
   return (
     <html
       lang={DEFAULT_LOCALE}
-      className={`${display.variable} ${text.variable}`}
+      className={`${display.variable}`}
     >
       <body className="min-h-dvh flex flex-col text-bone">
         <Nav locale={DEFAULT_LOCALE} />

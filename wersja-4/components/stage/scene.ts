@@ -11,12 +11,15 @@
 
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   BoxGeometry,
   BufferGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
   Group,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
   LineSegments,
   type Material,
   Mesh,
@@ -41,6 +44,7 @@ import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModif
 
 import { clamp, reel, smooth } from "@/lib/reel";
 
+import { circuit, CIRCUIT_GLOW, CIRCUIT_VERTEX } from "./circuit";
 import { at, bubbleShape, extrude, strokeShape } from "./mark";
 
 const FOV = 26;
@@ -80,11 +84,11 @@ function studio() {
 
 export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  let ratio = Math.min(devicePixelRatio, 1.75);
+  let ratio = Math.min(devicePixelRatio, 1.5);
   renderer.setPixelRatio(ratio);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
-  renderer.transmissionResolutionScale = 0.7;
+  renderer.transmissionResolutionScale = 0.5;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 1, 6000);
@@ -97,6 +101,11 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   const wall = {
     uTint: { value: new Color("#0c5b3a") },
     uGlow: { value: 1 },
+    uSize: { value: new Vector2(1, 1) },
+    uCursor: { value: new Vector2(-9999, -9999) },
+    uClock: { value: 0 },
+    uShift: { value: 0 },
+    uPeriod: { value: 1 },
     uLight: { value: new Vector2(0.62, 0.56) },
     uAspect: { value: 1 },
   };
@@ -123,6 +132,42 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   wallMesh.frustumCulled = false;
   wallMesh.renderOrder = -10;
   scene.add(wallMesh);
+
+  /* --- Ścieżki układu z impulsami, w kolorze światła ------------------------ */
+  const board = circuit(Math.max(screen.width, innerWidth), Math.max(screen.height, innerHeight) + 900);
+  wall.uPeriod.value = board.period;
+  const boardBuffer = new InterleavedBuffer(board.data, board.stride);
+  const boardGeometry = new BufferGeometry();
+  boardGeometry.setAttribute("position", new InterleavedBufferAttribute(boardBuffer, 3, 0));
+  boardGeometry.setAttribute("aSpot", new InterleavedBufferAttribute(boardBuffer, 4, 0));
+  boardGeometry.setAttribute("aFlow", new InterleavedBufferAttribute(boardBuffer, 4, 4));
+  const boardMesh = new Mesh(
+    boardGeometry,
+    new ShaderMaterial({
+      uniforms: wall,
+      depthTest: false,
+      depthWrite: false,
+      side: DoubleSide,
+      /* Nieprzezroczysty dla three.js, żeby szkło miało go w załamaniu. */
+      transparent: false,
+      blending: AdditiveBlending,
+      vertexShader: CIRCUIT_VERTEX,
+      fragmentShader: `uniform vec3 uTint; uniform vec2 uLight; uniform float uAspect;
+        uniform vec2 uSize;
+        ${CIRCUIT_GLOW}
+        void main(){
+          vec2 glow = circuit();
+          vec2 d = (vec2(vAt.x, uSize.y - vAt.y) / uSize - uLight) * vec2(uAspect, 1.35);
+          float light = 0.35 + 0.65 * exp(-dot(d, d) * 1.6);
+          vec3 hot = uTint * 2.2 + vec3(0.05, 0.16, 0.08);
+          gl_FragColor = vec4((uTint * 0.55 + vec3(0.002, 0.006, 0.005)) * glow.x * light + hot * glow.y, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    })
+  );
+  boardMesh.frustumCulled = false;
+  boardMesh.renderOrder = -9;
+  scene.add(boardMesh);
 
   /* --- Znak --------------------------------------------------------------- */
   const scan = {
@@ -304,7 +349,6 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
           textures.set(src, texture);
           panels.filter((p) => p.src === src).forEach((p) => (p.uniforms.uMap.value = texture));
           renderer.initTexture(texture);
-          dirty = 2;
         });
       }
       return { screen, mirror, uniforms, src };
@@ -313,6 +357,7 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
 
   /* --- Klatka ------------------------------------------------------------- */
   const pointer = new Vector2();
+  const cursor = new Vector2(-9999, -9999);
   const eased = new Vector2();
   const tint = new Color();
   const next = new Color();
@@ -324,9 +369,12 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   let frame = 0;
   let scanAt = 0;
   let picks = -1;
-  let dirty = 2;
   let ready = false;
-  let slow = 0;
+  const full = ratio;
+  let pace = 16;
+  let before = 0;
+  let watched = 0;
+  let settled = false;
 
   function drawReel(section: HTMLElement | null, arrival: number, dt: number) {
     if (section !== panelsFor) {
@@ -384,19 +432,30 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     return true;
   }
 
+  function quality(pixels: number, glassScale: number) {
+    ratio = pixels;
+    renderer.transmissionResolutionScale = glassScale;
+    renderer.setPixelRatio(ratio);
+    resize();
+  }
+
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000 || 0, 1 / 20);
-    /* Słabsza karta: najpierw mniej pikseli, potem prostsze szkło. */
-    slow = now - last > 26 ? slow + 1 : Math.max(0, slow - 0.5);
+    /* Słabsza karta dostaje mniej pikseli. Gdy to nic nie daje, klatki ogranicza
+       system (np. oszczędzanie baterii w Macu do 30 na sekundę), więc ostrość wraca. */
+    pace += (Math.min(now - last, 100) - pace) * 0.06;
     last = now;
     clock += dt;
-    if (slow > 40 && ratio > 0.8) {
-      slow = 0;
-      ratio = Math.max(0.8, ratio * 0.75);
-      renderer.transmissionResolutionScale = 0.5;
-      renderer.setPixelRatio(ratio);
-      resize();
+    if (!settled && ++watched > 60) {
+      watched = 0;
+      if (before && pace > before * 0.85) {
+        settled = true;
+        quality(full, 0.5);
+      } else if (pace > 20 && ratio > 0.8) {
+        before = pace;
+        quality(Math.max(0.8, ratio * 0.7), 0.35);
+      } else before = 0;
     }
 
     /* Znak: najbliższe środka miejsce, które widać. */
@@ -419,6 +478,10 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     }
 
     eased.lerp(pointer, 1 - Math.exp(-dt * 4));
+
+    wall.uClock.value = clock;
+    wall.uShift.value = scrollY * 0.08;
+    wall.uCursor.value.lerp(cursor, 1 - Math.exp(-dt * 3));
     const cinema = document.querySelector<HTMLElement>("[data-cinema]");
     const showing = drawReel(cinema, smooth(clamp((dive - 0.42) / 0.58)), dt);
 
@@ -476,15 +539,9 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       wall.uTint.value.lerp(next, drift);
       const glow = place || tinted ? 0.85 : 0.4;
       wall.uGlow.value += (glow - wall.uGlow.value) * drift;
-      const { r, g, b } = wall.uTint.value;
-      const left = Math.abs(r - next.r) + Math.abs(g - next.g) + Math.abs(b - next.b) + Math.abs(glow - wall.uGlow.value);
-      if (left > 0.004) dirty = 2;
     }
-    if (showing || mark.visible) dirty = 2;
 
-    /* Nic się nie rusza: karta graficzna odpoczywa. */
-    if (dirty-- > 0) renderer.render(scene, camera);
-    else dirty = 0;
+    renderer.render(scene, camera);
     if (!ready) {
       ready = true;
       onReady();
@@ -498,7 +555,7 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     wall.uAspect.value = width / height;
-    dirty = 2;
+    wall.uSize.value.set(width, height);
   }
   const run = () => {
     cancelAnimationFrame(frame);
@@ -507,6 +564,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     frame = requestAnimationFrame(tick);
   };
   const onPointer = (event: PointerEvent) => {
+    if (cursor.x < -999) wall.uCursor.value.set(event.clientX, event.clientY);
+    cursor.set(event.clientX, event.clientY);
     pointer.set((event.clientX / width) * 2 - 1, (event.clientY / height) * 2 - 1);
   };
   const onPicks = (event: Event) => {
@@ -535,8 +594,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       geometry.dispose();
       material.dispose();
     });
-    [glass, metal, cageMaterial, ...tubeMaterials, wallMesh.material].forEach((m) => m.dispose());
-    [tubeGeometry, screenGeometry, wallMesh.geometry].forEach((g) => g.dispose());
+    [glass, metal, cageMaterial, ...tubeMaterials, wallMesh.material, boardMesh.material].forEach((m) => m.dispose());
+    [tubeGeometry, screenGeometry, wallMesh.geometry, boardGeometry].forEach((g) => g.dispose());
     disposeRoom();
     environment.dispose();
     pmrem.dispose();

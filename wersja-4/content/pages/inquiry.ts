@@ -31,7 +31,7 @@ export const INQUIRY: Record<Locale, InquiryCopy> = {
   pl: {
     pitLabel: "Usługi do wyboru",
     heading: "Potrzebuję",
-    empty: "Kliknij usługi na liście. Możesz też od razu napisać, o co chodzi.",
+    empty: "Zaznacz usługi albo od razu napisz, o co chodzi.",
     fields: {
       name: { label: "Imię", error: "Wpisz imię, co najmniej 2 znaki." },
       phone: { label: "Telefon", error: "Numer ma za mało cyfr." },
@@ -66,7 +66,7 @@ export const INQUIRY: Record<Locale, InquiryCopy> = {
   en: {
     pitLabel: "Services to choose from",
     heading: "I need",
-    empty: "Click the services on the list, or just write what you need.",
+    empty: "Tick the services or just write what you need.",
     fields: {
       name: { label: "Name", error: "Enter your name, at least 2 characters." },
       phone: { label: "Phone", error: "This number is too short." },

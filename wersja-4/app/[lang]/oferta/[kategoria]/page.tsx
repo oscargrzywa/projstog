@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
-import { OfferList } from "@/components/OfferList";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
+import { ServiceDemo } from "@/components/ServiceDemo";
 import { SITE } from "@/content/site";
 import { OFFER_CATEGORY_PAGE } from "@/content/pages/offer";
 import {
@@ -142,32 +143,29 @@ export default async function ServiceCategoryPage({
       />
 
       {/* ------------------------------------------------------- usługi */}
-      {/* Nazwa po lewej, co dostajesz po prawej. Kotwice z /oferta. */}
-      <ul className="wrap pt-10 pb-6">
+      {/* Po lewej co dostajesz, po prawej jak to działa. Kotwice z /oferta. */}
+      <ul className="wrap grid gap-20 pt-10 pb-16 lg:gap-36 lg:pb-24">
         {category.services.map((service) => (
-          <li
-            key={service.slug}
-            id={service.slug}
-            className="grid scroll-mt-24 gap-x-16 gap-y-5 py-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:py-16"
-          >
+          <li key={service.slug} id={service.slug} className="grid scroll-mt-28 items-center gap-x-20 gap-y-10 lg:grid-cols-2">
             <div>
-              <h2 className="text-5xl">{service.title}</h2>
-              <p className="mt-3 max-w-[46ch] text-bone-70">{service.summary}</p>
+              <h2 className="text-6xl">{tidy(service.title)}</h2>
+              <p className="mt-5 max-w-[44ch] text-lg text-bone-70">{tidy(service.summary)}</p>
+              <ul className="mt-8 grid gap-4">
+                {service.bullets.map((bullet) => (
+                  <li key={bullet} className="flex max-w-[54ch] gap-3">
+                    <svg
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      className="mt-1.5 size-4 shrink-0 fill-none stroke-voltage stroke-2"
+                    >
+                      <path d="M2.5 8.5l3.5 3.5L13.5 4" />
+                    </svg>
+                    {tidy(bullet)}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="grid content-start gap-4 text-lg">
-              {service.bullets.map((bullet) => (
-                <li key={bullet} className="flex max-w-[60ch] gap-3">
-                  <svg
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                    className="mt-1.5 size-4 shrink-0 fill-none stroke-voltage stroke-2"
-                  >
-                    <path d="M2.5 8.5l3.5 3.5L13.5 4" />
-                  </svg>
-                  {bullet}
-                </li>
-              ))}
-            </ul>
+            <ServiceDemo locale={lang} service={service.slug} />
           </li>
         ))}
       </ul>
@@ -176,7 +174,21 @@ export default async function ServiceCategoryPage({
         heading={page.other}
         link={{ label: page.backToOffer, href: publicPath(lang, ["oferta"]) }}
       >
-        <OfferList locale={lang} categories={others} />
+        <ul>
+          {others.map((other) => (
+            <li key={other.slug}>
+              <Link
+                href={publicPath(lang, ["oferta", other.slug])}
+                className="group flex flex-wrap items-baseline justify-between gap-x-10 gap-y-1 border-t border-bone-12 py-6"
+              >
+                <span className="text-3xl">
+                  <span className="line">{tidy(other.title)}</span>
+                </span>
+                <span className="text-bone-70">{tidy(other.short)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <CtaBand locale={lang} />

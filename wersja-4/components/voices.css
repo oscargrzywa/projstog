@@ -1,0 +1,133 @@
+/* Opinie (components/Reviews, Voices). Dymek = litera P z logo. */
+
+.voices {
+  --card: min(35rem, 100vw - 2 * var(--gutter));
+  display: flex;
+  gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  overflow-x: auto;
+  padding: 1rem calc(50vw - var(--card) / 2) 1.5rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.voices::-webkit-scrollbar {
+  display: none;
+}
+
+/* Karuzela przejęta przez JS: karty stoją na pętli, nic się nie przewija. */
+.voices[data-live] {
+  overflow: clip;
+  scroll-snap-type: none;
+  touch-action: pan-y;
+}
+
+.voices[data-held] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.voices > li {
+  flex: none;
+  width: var(--card);
+  scroll-snap-align: center;
+  perspective: 1100px;
+}
+
+.voice {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
+.voice__bubble {
+  position: relative;
+  display: flex;
+  min-height: 21rem;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  font-size: clamp(1.1875rem, 1.45vw, 1.4375rem);
+  line-height: 1.45;
+  margin-bottom: 2.75rem;
+  padding: clamp(1.5rem, 2.4vw, 2.5rem);
+  border-radius: 2.25rem 2.25rem 2.25rem 0;
+  background-color: var(--voice-bg);
+}
+
+.voice__bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 3rem;
+  height: 2.75rem;
+  background-color: var(--voice-bg);
+  clip-path: polygon(0 0, 100% 0, 100% 10%, 0 100%);
+}
+
+.voice__name {
+  margin-top: -2.25rem;
+  padding-left: 4rem;
+}
+
+/* Świeci ta, którą się czyta. Pojedyncza opinia przy realizacji świeci zawsze. */
+.voice__bubble {
+  --voice-bg: var(--color-voltage);
+  color: var(--color-obsydian);
+}
+
+.voice__bubble,
+.voice__bubble::after {
+  transition:
+    background-color 320ms ease,
+    color 320ms ease;
+}
+
+.voices[data-live] > li:not([data-on]) .voice__bubble {
+  --voice-bg: #14211f;
+  color: var(--color-bone);
+}
+
+.voices__nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.voices__nav button {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border: 1px solid #6d8285;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color 200ms linear,
+    color 200ms linear;
+}
+
+@media (hover: hover) {
+  .voices__nav button:hover {
+    background-color: var(--color-bone);
+    color: var(--color-obsydian);
+  }
+}
+
+.voices__nav svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stars {
+  display: block;
+  width: auto;
+  height: 1.375rem;
+  fill: var(--color-voltage);
+}

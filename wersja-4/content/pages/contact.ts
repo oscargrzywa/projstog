@@ -82,6 +82,7 @@ type ContactPageCopy = {
   companyLink: string;
   /** Przycisk kopiowania NIP / REGON (wyspa `CopyValue`). */
   copyLabel: string;
+  copyAllLabel: string;
   copiedLabel: string;
 };
 
@@ -101,6 +102,7 @@ export const CONTACT_PAGE: Record<Locale, ContactPageCopy> = {
     companyLabels: { name: "Firma", nip: "NIP", regon: "REGON", address: "Adres" },
     companyLink: "Sprawdź wpis w CEIDG",
     copyLabel: "Kopiuj",
+    copyAllLabel: "Kopiuj wszystkie dane",
     copiedLabel: "Skopiowano",
   },
   en: {
@@ -118,6 +120,7 @@ export const CONTACT_PAGE: Record<Locale, ContactPageCopy> = {
     companyLabels: { name: "Company", nip: "Tax ID (NIP)", regon: "REGON", address: "Address" },
     companyLink: "Check the public register",
     copyLabel: "Copy",
+    copyAllLabel: "Copy all details",
     copiedLabel: "Copied",
   },
 };

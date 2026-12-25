@@ -5,6 +5,7 @@ import { ViewTransition } from "react";
 import "../globals.css";
 
 import { Nav } from "@/components/Nav";
+import { Circuit } from "@/components/Circuit";
 import { Stage } from "@/components/Stage";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
@@ -13,7 +14,7 @@ import { localBusinessSchema } from "@/lib/schema";
 import { SITE } from "@/content/site";
 import { LOCALES, isLocale, type Locale } from "@/lib/routes";
 import { getDictionary } from "@/content/dictionary";
-import { display, text } from "../fonts";
+import { display } from "../fonts";
 
 /* Obie wersje językowe prerenderowane na etapie builda. */
 export function generateStaticParams() {
@@ -51,7 +52,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${display.variable} ${text.variable}`}
+      className={`${display.variable}`}
     >
       <body className="min-h-dvh flex flex-col text-bone">
         {/* Dane strukturalne firmy — obecne na każdej podstronie. */}
@@ -61,6 +62,7 @@ export default async function RootLayout({
           {t.a11y.skipToContent}
         </a>
 
+        <Circuit />
         <Stage />
         <Nav locale={locale} />
 

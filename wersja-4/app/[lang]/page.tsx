@@ -3,15 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Cinema } from "@/components/Cinema";
-import { Credits } from "@/components/Credits";
 import { CtaBand } from "@/components/CtaBand";
 import { Hero } from "@/components/Hero";
 import { JsonLd } from "@/components/JsonLd";
 import { MarkSlot } from "@/components/MarkSlot";
 import { Picker } from "@/components/Picker";
 import { Profit } from "@/components/Profit";
+import { Reviews } from "@/components/Reviews";
 import { Section } from "@/components/Section";
-import { serviceBlocks } from "@/components/service-blocks";
+import { serviceGroups } from "@/components/service-groups";
 import { getDictionary } from "@/content/dictionary";
 import { GOOGLE_RATING } from "@/content/reviews";
 import { sceneColors } from "@/content/scene-colors";
@@ -97,12 +97,12 @@ export default async function HomePage({
           <h2 className="max-w-[10ch] text-7xl">{t.home.services.build}</h2>
           <MarkSlot kind="picks" className="aspect-[1.7]" />
         </div>
-        <Picker locale={lang} blocks={serviceBlocks(categories)} />
+        <Picker locale={lang} groups={serviceGroups(categories)} />
       </section>
 
       <Profit locale={lang} more={t.home.services.all} />
 
-      <Credits locale={lang} />
+      <Reviews locale={lang} />
 
       {/* ------------------------------------------------------------- blog */}
       {posts.length > 0 && (

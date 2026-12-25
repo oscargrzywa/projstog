@@ -14,10 +14,11 @@ import { FIELD_LIMITS, HONEYPOT_FIELD, type ServiceValue } from "@/content/pages
 import { INQUIRY } from "@/content/pages/inquiry";
 import { SITE } from "@/content/site";
 import { publicPath, type Locale } from "@/lib/routes";
+import { tidy } from "@/lib/typography";
 
 import "./picker.css";
 
-export type Block = { id: string; label: string; service: ServiceValue };
+export type ServiceGroup = { service: ServiceValue; title: string; short: string; items: { id: string; label: string }[] };
 type Field = "name" | "phone" | "email" | "consent";
 type Errors = Partial<Record<Field, string>>;
 
@@ -25,11 +26,13 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MESSAGE_MAX = 1500;
 const digitCount = (value: string) => (value.match(/\d/g) ?? []).length;
 
-export function Picker({ locale, blocks }: { locale: Locale; blocks: Block[] }) {
+export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGroup[] }) {
   const t = INQUIRY[locale];
   const uid = useId();
 
   const [picked, setPicked] = useState<string[]>([]);
+  /* Otwarty jest najwyżej jeden obszar. */
+  const [area, setArea] = useState(0);
   const [values, setValues] = useState({ name: "", phone: "", email: "", message: "" });
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -73,7 +76,8 @@ export function Picker({ locale, blocks }: { locale: Locale; blocks: Block[] }) 
     return found;
   }
 
-  const chosen = picked.flatMap((id) => blocks.find((block) => block.id === id) ?? []);
+  const all = groups.flatMap((group) => group.items.map((item) => ({ ...item, service: group.service })));
+  const chosen = picked.flatMap((id) => all.find((item) => item.id === id) ?? []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,18 +135,52 @@ export function Picker({ locale, blocks }: { locale: Locale; blocks: Block[] }) 
 
   return (
     <div className="picker">
-      <div className="picker__list" role="group" aria-label={t.pitLabel}>
-        {blocks.map((block) => (
-          <button
-            key={block.id}
-            type="button"
-            aria-pressed={picked.includes(block.id)}
-            className="picker__item"
-            onClick={() => (picked.includes(block.id) ? remove(block.id) : add(block.id))}
-          >
-            {block.label}
-          </button>
-        ))}
+      <div role="group" aria-label={t.pitLabel}>
+        {groups.map((group, index) => {
+          const mine = group.items.filter((item) => picked.includes(item.id));
+          const isOpen = area === index;
+          return (
+            <div key={group.service} className="area" data-open={isOpen || undefined}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`${uid}-obszar-${index}`}
+                  className="area__head"
+                  onClick={() => setArea(isOpen ? -1 : index)}
+                >
+                  {tidy(group.title)}
+                  <span className="area__sign" aria-hidden="true" />
+                </button>
+              </h3>
+              <div className="fold" data-open={(!isOpen && mine.length > 0) || undefined}>
+                <p className="area__picked">{mine.map((item) => item.label).join(", ")}</p>
+              </div>
+              <div id={`${uid}-obszar-${index}`} className="fold" data-open={isOpen || undefined} inert={!isOpen}>
+                <div className="area__body">
+                  <p>{tidy(group.short)}</p>
+                  <ul className="area__items">
+                    {group.items.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          aria-pressed={picked.includes(item.id)}
+                          className="pick"
+                          onClick={() => (picked.includes(item.id) ? remove(item.id) : add(item.id))}
+                        >
+                          <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M3 8.5l3.2 3.2L13 4.8" />
+                          </svg>
+                          {item.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="panel">

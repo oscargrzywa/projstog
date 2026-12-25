@@ -46,7 +46,8 @@ export const REVIEWS: Review[] = [
     study: "finanse-szelagowski",
   },
   {
-    name: "Szym Wil",
+    /* W Google podpisany „Szym Wil"; pełne nazwisko podał właściciel 2026-12-25. */
+    name: "Szymon Wilk",
     stars: 5,
     messages: [
       "Jestem laikiem w temacie jeśli chodzi o budowanie stron internetowych, o ich wygląd i funkcjonalność, więc całość przedsięwzięcia leżała po stronie Oscara.",
