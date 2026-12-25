@@ -4,14 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { BookingDemo } from "@/components/BookingDemo";
-import { DEMOS, type Demo } from "@/content/demos";
+import { DemoPlayer } from "@/components/DemoPlayer";
+import { DEMOS, REPLAY, type Demo } from "@/content/demos";
 import { getCaseStudy } from "@/lib/cms";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";
 
 import "./service-demo.css";
 
-function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" }> }) {
+function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" | "booking" }> }) {
   switch (demo.kind) {
     case "flow":
       return (
@@ -29,7 +30,14 @@ function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" }> }) {
         <ul className="chat">
           {demo.lines.map((line) => (
             <li key={line.text} data-from={line.from}>
-              {tidy(line.text)}
+              <span className="chat__text">{tidy(line.text)}</span>
+              {line.from === "firm" && (
+                <span className="chat__dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -56,7 +64,7 @@ function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" }> }) {
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M13.5 13.5L18 18M15 8.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" />
             </svg>
-            {demo.query}
+            <span>{demo.query}</span>
           </p>
           <div className="search__hit">
             <strong>{tidy(demo.name)}</strong>
@@ -101,16 +109,24 @@ function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" }> }) {
         <dl className="rewrite">
           <div>
             <dt>{demo.beforeLabel}</dt>
-            <dd>{tidy(demo.before)}</dd>
+            <dd>
+              <s>{tidy(demo.before)}</s>
+            </dd>
           </div>
           <div>
             <dt>{demo.afterLabel}</dt>
-            <dd>{tidy(demo.after)}</dd>
+            <dd>
+              {tidy(demo.after)
+                .split(" ")
+                .map((word, i) => (
+                  <span key={i}>
+                    <span className="rewrite__word">{word}</span>{" "}
+                  </span>
+                ))}
+            </dd>
           </div>
         </dl>
       );
-    case "booking":
-      return <BookingDemo demo={demo} />;
   }
 }
 
@@ -122,8 +138,17 @@ export async function ServiceDemo({ locale, service }: { locale: Locale; service
     const study = await getCaseStudy(locale, demo.study);
     if (!study?.cover) return null;
     return (
-      <figure className="demo demo--work">
-        <Link href={publicPath(locale, ["realizacje", study.slug])} className="group">
+      <DemoPlayer
+        kind="work"
+        className="demo demo--work"
+        replay={REPLAY[locale]}
+        caption={
+          <Link href={publicPath(locale, ["realizacje", study.slug])} className="group">
+            {demo.caption}: <span className="line">{study.name}</span>
+          </Link>
+        }
+      >
+        <div className="demo__shot">
           <Image
             src={study.cover.src}
             alt={study.cover.alt}
@@ -131,17 +156,23 @@ export async function ServiceDemo({ locale, service }: { locale: Locale; service
             height={study.cover.height}
             sizes="(min-width: 64rem) 50vw, 92vw"
           />
-          <figcaption>
-            {demo.caption}: <span className="line">{study.name}</span>
-          </figcaption>
-        </Link>
+          <span className="demo__scan" aria-hidden="true" />
+        </div>
+      </DemoPlayer>
+    );
+  }
+  /* Rezerwację klika się samemu, więc nic się w niej nie odgrywa. */
+  if (demo.kind === "booking") {
+    return (
+      <figure className="demo">
+        <figcaption>{demo.caption}</figcaption>
+        <BookingDemo demo={demo} />
       </figure>
     );
   }
   return (
-    <figure className="demo">
-      <figcaption>{demo.caption}</figcaption>
+    <DemoPlayer kind={demo.kind} className="demo" replay={REPLAY[locale]} caption={demo.caption}>
       <Scene demo={demo} />
-    </figure>
+    </DemoPlayer>
   );
 }

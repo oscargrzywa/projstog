@@ -22,6 +22,7 @@ Kamera przelatuje przez znak do realizacji, a światło przyjmuje kolor klienta.
 | Realizacje | `components/Cinema.tsx`, `lib/reel.ts` |
 | Wybór usług i zapytanie | `components/Picker.tsx` |
 | Opinie | `components/Reviews.tsx`, `Voices.tsx` |
+| Przykłady przy usługach i ich animacje | `content/demos.ts`, `components/ServiceDemo.tsx`, `demo-timelines.ts` |
 | Tło: ścieżki układu z impulsami | `components/stage/circuit.ts`, `Circuit.tsx` |
 
 Scena czyta wszystko z DOM-u: `[data-mark]` to miejsce na znak, `[data-tint]`

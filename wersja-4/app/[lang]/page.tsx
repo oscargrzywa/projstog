@@ -7,12 +7,14 @@ import { CtaBand } from "@/components/CtaBand";
 import { Hero } from "@/components/Hero";
 import { JsonLd } from "@/components/JsonLd";
 import { MarkSlot } from "@/components/MarkSlot";
+import { OfferList } from "@/components/OfferList";
 import { Picker } from "@/components/Picker";
 import { Profit } from "@/components/Profit";
 import { Reviews } from "@/components/Reviews";
 import { Section } from "@/components/Section";
 import { serviceGroups } from "@/components/service-groups";
 import { getDictionary } from "@/content/dictionary";
+import { OFFER_PAGE } from "@/content/pages/offer";
 import { GOOGLE_RATING } from "@/content/reviews";
 import { sceneColors } from "@/content/scene-colors";
 import { SITE } from "@/content/site";
@@ -91,6 +93,13 @@ export default async function HomePage({
           href: publicPath(lang, ["realizacje", slug]),
         }))}
       />
+
+      <Section
+        heading={OFFER_PAGE[lang].categories.heading}
+        link={{ label: t.home.services.all, href: publicPath(lang, ["oferta"]) }}
+      >
+        <OfferList locale={lang} categories={categories} brief />
+      </Section>
 
       <section id="zapytanie" className="wrap scroll-mt-20 pt-20 pb-12 lg:pt-32 lg:pb-24">
         <div className="mb-10 grid items-center gap-x-12 lg:mb-16 lg:grid-cols-[3fr_2fr]">

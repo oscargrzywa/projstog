@@ -3,12 +3,21 @@
 import Link from "next/link";
 
 import { ServiceDemo } from "@/components/ServiceDemo";
-import { AREA_DEMO } from "@/content/demos";
+import { AREA_DEMO, HOME_DEMO } from "@/content/demos";
 import type { ServiceCategory } from "@/lib/cms/types";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";
 
-export function OfferList({ locale, categories }: { locale: Locale; categories: ServiceCategory[] }) {
+export function OfferList({
+  locale,
+  categories,
+  brief = false,
+}: {
+  locale: Locale;
+  categories: ServiceCategory[];
+  /** Strona główna: bez listy pojedynczych usług. */
+  brief?: boolean;
+}) {
   return (
     <ul className="grid gap-20 lg:gap-36">
       {categories.map((category) => {
@@ -22,6 +31,7 @@ export function OfferList({ locale, categories }: { locale: Locale; categories: 
                 </Link>
               </h3>
               <p className="mt-5 max-w-[42ch] text-lg text-bone-70">{tidy(category.short)}</p>
+              {!brief && (
               <ul className="mt-8">
                 {category.services.map((service) => (
                   <li key={service.slug}>
@@ -37,8 +47,9 @@ export function OfferList({ locale, categories }: { locale: Locale; categories: 
                   </li>
                 ))}
               </ul>
+              )}
             </div>
-            <ServiceDemo locale={locale} service={AREA_DEMO[category.slug]} />
+            <ServiceDemo locale={locale} service={(brief ? HOME_DEMO : AREA_DEMO)[category.slug]} />
           </li>
         );
       })}

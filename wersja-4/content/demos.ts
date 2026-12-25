@@ -248,10 +248,19 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
   },
 };
 
+export const REPLAY: Record<Locale, string> = { pl: "Odtwórz przykład ponownie", en: "Replay the example" };
+
 /** Usługa, której przykład reprezentuje cały obszar na liście w /oferta. */
 export const AREA_DEMO: Record<string, string> = {
   "strony-i-sklepy": "strona-firmowa",
   "sztuczna-inteligencja": "automatyzacje-ai",
   "marketing-i-widocznosc": "google-moja-firma",
   "opieka-i-wsparcie": "hosting-i-administracja",
+};
+
+/** Na stronie głównej tuż wyżej są zrzuty realizacji, więc strony pokazuje droga klienta. */
+export const HOME_DEMO: Record<string, string> = {
+  ...AREA_DEMO,
+  "strony-i-sklepy": "strona-one-page",
+  "sztuczna-inteligencja": "chatboty-ai",
 };
