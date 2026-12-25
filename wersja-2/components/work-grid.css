@@ -1,0 +1,55 @@
+/* Filtr i siatka realizacji (components/WorkGrid). */
+
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.work-filters button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid rgb(236 231 221 / 0.25);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.work-filters button[aria-pressed="true"] {
+  border-color: var(--color-bone);
+  background-color: var(--color-bone);
+  color: var(--color-obsydian);
+}
+
+.work-grid {
+  display: grid;
+  gap: 2.5rem 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem 2rem;
+  }
+
+  /* Pełna lista zaczyna się od jednej dużej; po filtrowaniu siatka jest równa. */
+  .work-grid[data-filter="all"] > li:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.work-grid[data-sorting] > li:not([hidden]) {
+  view-transition-name: var(--tile);
+  view-transition-class: work-tile;
+}
+
+::view-transition-group(.work-tile) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(.work-tile),
+::view-transition-new(.work-tile) {
+  animation-duration: 200ms;
+}

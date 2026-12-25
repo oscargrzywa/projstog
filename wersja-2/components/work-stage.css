@@ -1,0 +1,135 @@
+/* Strony klientów na głównej (components/WorkStage). */
+
+.stage__link {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1rem;
+}
+
+.stage__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.15;
+  word-spacing: 0.14em;
+}
+
+.stage__industry {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-lichen);
+}
+
+.stage__industry::first-letter {
+  text-transform: uppercase;
+}
+
+.stage__frame {
+  display: block;
+  overflow: clip;
+  border-radius: 1rem;
+  background-color: var(--color-basalt);
+  aspect-ratio: 1424 / 890;
+}
+
+.stage__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Telefon i tablet: pas do przesuwania, następny kadr wystaje zza krawędzi. */
+@media (max-width: 63.99rem) {
+  .stage {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-inline: var(--gutter);
+    padding-bottom: 0.5rem;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .stage > li {
+    width: min(84vw, 34rem);
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+/* Komputer: kadr od listy do prawej krawędzi ekranu. */
+@media (min-width: 64rem) {
+  .stage {
+    --frame-w: 66vw;
+    position: relative;
+    display: flex;
+    min-height: calc(var(--frame-w) * 0.625);
+    flex-direction: column;
+    justify-content: space-between;
+    padding-left: max(var(--gutter), (100vw - 100rem) / 2);
+  }
+
+  .stage__link {
+    display: block;
+    width: calc(100vw - var(--frame-w) - max(var(--gutter), (100vw - 100rem) / 2) - 1.5rem);
+    padding-block: 0.625rem;
+  }
+
+  .stage__text {
+    display: block;
+    color: var(--color-lichen);
+    transition: color 250ms var(--ease-out-quart);
+  }
+
+  .stage__name {
+    font-size: clamp(1.375rem, 1.95vw, 2.25rem);
+  }
+
+  .stage__industry {
+    font-size: var(--text-sm);
+  }
+
+  [data-state="active"] .stage__text {
+    color: var(--color-bone);
+  }
+
+  [data-state="active"] .stage__industry {
+    color: var(--color-bone-70);
+  }
+
+  .stage__frame {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--frame-w);
+    border-radius: 1.75rem 0 0 1.75rem;
+    visibility: hidden;
+  }
+
+  [data-state="previous"] .stage__frame {
+    visibility: visible;
+  }
+
+  [data-state="active"] .stage__frame {
+    z-index: 1;
+    visibility: visible;
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  /* Nowy kadr wjeżdża od dołu, jak kolor w przyciskach. Pierwszy stoi. */
+  .stage:has([data-state="previous"]) [data-state="active"] .stage__frame {
+    animation: stage-in 620ms var(--ease-out-expo);
+  }
+}
+
+@keyframes stage-in {
+  from {
+    clip-path: inset(100% 0 0 0 round 1.75rem 0 0 1.75rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1.75rem 0 0 1.75rem);
+  }
+}
