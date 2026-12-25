@@ -1,0 +1,523 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   PROJSTOG, wersja 4 — „Kino"
+
+   Pomysł: cała strona to jedno ujęcie. Za treścią stoi scena 3D
+   (components/stage) ze szklanym znakiem <P/>. Kamera przelatuje przez znak
+   do realizacji, a światło przyjmuje kolor strony klienta.
+
+   Tekst jest spokojny i duży, efekt robi światło. Kolory WYŁĄCZNIE tutaj,
+   poza barwami klientów (content/scene-colors.ts).
+   ========================================================================== */
+
+/* bez-ai: C7 ciemne tło wybrał właściciel, scena 3D potrzebuje ciemnej sali */
+/* bez-ai: SD2 zieleń pochodzi z logo, kolor światła zmienia się z realizacją */
+
+@theme {
+  /* --- Kolor ---------------------------------------------------------- */
+  --color-obsydian: #05090b;
+  --color-basalt: #0d1517;
+  --color-slate-moss: #152023;
+
+  /* Zieleń strukturalna: obramowania, wypełnienia, stany. 5.6:1 na obsydianie. */
+  --color-signal: #1b9d17;
+  /* Zieleń „live": akcent używany oszczędnie — tylko momenty aktywne. 11:1. */
+  --color-voltage: #34e12e;
+
+  /* Tekst podstawowy — ciepła kość. 16:1 na obsydianie. */
+  --color-bone: #eef5f4;
+
+  /* Skala alfa zamiast osobnych kolorów tekstu.
+     Wzorzec z Exo Ape i Instrument: jeden kolor w pięciu przezroczystościach
+     daje głębię bez rozrostu palety. `bone-70` to 11:1, `bone-45` to 6.6:1 —
+     oba przechodzą AA na obsydianie. */
+  --color-bone-70: rgb(238 245 244 / 0.74);
+  --color-bone-45: rgb(238 245 244 / 0.5);
+  --color-bone-12: rgb(238 245 244 / 0.12);
+
+  /* Tekst drugorzędny. 6:1 — przechodzi AA, w przeciwieństwie do starego #6b8068. */
+  --color-lichen: #a3b5b6;
+
+  --color-hairline: #1e2b2e;
+
+  /* Wiadomości i nadawcy opinii. */
+  --color-moss: #1c2a2d;
+  /* Błędy formularza na jasnym dymku (7:1 na kości). */
+  --color-alert: #ff9b8a;
+
+  /* --- Typografia ------------------------------------------------------ */
+  --font-display: var(--font-funnel), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-funnel-text), ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: clamp(1.625rem, 1.35rem + 1.2vw, 2.125rem);
+  --text-5xl: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
+  --text-6xl: clamp(2.5rem, 1.6rem + 3.2vw, 4.75rem);
+  --text-7xl: clamp(2.875rem, 1.2rem + 5.8vw, 6.75rem);
+  /* Nagłówek strony głównej i numer telefonu na końcu. */
+  --text-hero: clamp(2.75rem, 6.1vw, 8rem);
+  --text-phone: clamp(2rem, 10.6vw, 11.5rem);
+
+  /* --- Rytm i kształt --------------------------------------------------- */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+
+
+  /* --- Krzywe ruchu ------------------------------------------------------
+     Wartości najczęściej spotykane na stronach studiów: easeOutQuart do
+     mikro-interakcji, easeOutExpo do wejść. Nigdy `transition: all`
+     i nigdy `ease` domyślne. */
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Sprężyna z jednym lekkim odbiciem — dymki. */
+  --ease-spring: linear(
+    0, 0.0135, 0.0496, 0.1584, 0.3904 17%, 0.7614 29%, 0.9256, 1.0166 43%,
+    1.0462 50%, 1.0419 57%, 1.0053 78%, 0.9985 88%, 1
+  );
+}
+
+/* ==========================================================================
+   Podstawy dokumentu
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --gutter: clamp(1.25rem, 3.4vw, 3.5rem);
+}
+
+/* Jeden kontener dla całej strony. */
+.wrap {
+  width: min(100% - 2 * var(--gutter), 100rem);
+  margin-inline: auto;
+}
+
+html {
+  background-color: var(--color-obsydian);
+  /* Bez scroll-behavior: smooth globalnie — na stronie wielostronicowej
+     utrudnia nawigację klawiaturą i skoki do kotwic po przeładowaniu. */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Duże monitory: cała skala (rem) rośnie płynnie od 1680px, z sufitem
+   ~21px przy 2560px. Bez tego kontener 72rem zostawał wąskim pasem
+   na środku ekranu. Media queries w rem liczą się od wartości
+   domyślnej przeglądarki, więc nie ma sprzężenia z breakpointami. */
+@media (min-width: 105rem) {
+  html {
+    font-size: clamp(100%, 100vw / 105, 131.25%);
+  }
+}
+
+body {
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   Typografia
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  /* Clash Display ma wąską spację — bez tego słowa się zlewają. */
+  line-height: 1.05;
+  text-wrap: balance;
+  font-synthesis: none;
+}
+
+h3,
+h4 {
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ==========================================================================
+   Przyciski i linki
+   ========================================================================== */
+
+/* Wspólny hover: kolor wlewa się od dołu zaokrąglonym czołem, tak samo jak
+   w przycisku nawigacji. Animuje się wyłącznie transform — kopuła jest
+   wyższa od elementu i wyjeżdża ponad jego górną krawędź. */
+.fill {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  transition:
+    color 350ms var(--ease-out-quart),
+    border-color 350ms var(--ease-out-quart),
+    scale 400ms var(--ease-out-expo);
+}
+
+.fill::before {
+  content: "";
+  position: absolute;
+  inset: -75% -6% -2px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+  background-color: var(--fill, var(--color-voltage));
+  transform: translateY(101%);
+  transition: transform 650ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .fill:hover {
+    color: var(--fill-ink, var(--color-obsydian));
+  }
+
+  .fill:hover::before {
+    transform: none;
+  }
+}
+
+.fill:focus-visible {
+  color: var(--fill-ink, var(--color-obsydian));
+}
+
+.fill:focus-visible::before {
+  transform: none;
+}
+
+.fill:active {
+  scale: 0.98;
+}
+
+.btn {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background-color: var(--color-bone);
+  color: var(--color-obsydian);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.btn--line {
+  border-color: rgb(236 231 221 / 0.35);
+  background-color: transparent;
+  color: var(--color-bone);
+}
+
+/* Mniejszy — baner cookies. */
+.btn--sm {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* Na jasnym tle. */
+.btn--ink {
+  background-color: var(--color-obsydian);
+  color: var(--color-bone);
+}
+
+.btn--ink-line {
+  border-color: var(--color-obsydian);
+  background-color: transparent;
+  --fill: var(--color-obsydian);
+  --fill-ink: var(--color-bone);
+}
+
+/* Podkreślenie, które rysuje się od lewej i znika w prawo. Działa na samym
+   elemencie i na rodzicu z klasą `group`. */
+.line {
+  background: linear-gradient(var(--color-voltage), var(--color-voltage)) 100% 100% / 0 0.09em
+    no-repeat;
+  padding-bottom: 0.06em;
+  transition: background-size 550ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .line:hover,
+  .group:hover .line {
+    background-position: 0 100%;
+    background-size: 100% 0.09em;
+  }
+}
+
+.link {
+  color: var(--color-bone);
+  text-decoration: underline;
+  text-decoration-color: rgb(236 231 221 / 0.4);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+  transition:
+    color 350ms var(--ease-out-quart),
+    text-decoration-color 350ms var(--ease-out-quart);
+}
+
+.link:hover {
+  color: var(--color-voltage);
+  text-decoration-color: var(--color-voltage);
+}
+
+/* ==========================================================================
+   Dymek — litera P z logo: zaokrąglony prostokąt, którego lewa krawędź
+   schodzi prosto w dół i ucina się skosem.
+   ========================================================================== */
+
+
+
+/* Głos klienta: opinie i potwierdzenie wysłania. */
+
+
+
+
+/* ==========================================================================
+   Zmiana podstrony — krótkie przenikanie, bez przesuwania treści.
+   ========================================================================== */
+
+::view-transition-group(.page-swap) {
+  animation-duration: 0s;
+}
+
+/* Stara treść znika od razu: jej zrzut ma inną wysokość niż nowa strona,
+   więc w trakcie przenikania byłby widoczny rozciągnięty. */
+::view-transition-old(.page-swap) {
+  display: none;
+}
+
+::view-transition-new(.page-swap) {
+  animation: vt-in 160ms linear both;
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Nakładka przejścia przechwytuje kliknięcia — bez tego klik w trakcie
+   animacji przepada. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Dostępność
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-voltage);
+  outline-offset: 3px;
+}
+
+
+/* Powiększony obszar dotyku (min. 44×44 px) dla małych linków tekstowych. */
+.hit {
+  position: relative;
+}
+
+.hit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 2.75rem);
+  height: max(100%, 2.75rem);
+  translate: -50% -50%;
+}
+
+::selection {
+  background-color: var(--color-signal);
+  color: var(--color-bone);
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -100%;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bone);
+  color: var(--color-obsydian);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ==========================================================================
+   Numer telefonu na końcu strony (components/CtaBand)
+   ========================================================================== */
+
+.cta-phone {
+  display: block;
+  width: fit-content;
+  margin-top: clamp(2rem, 5vw, 5rem);
+  font-family: var(--font-display);
+  font-size: var(--text-phone);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: underline transparent 0.05em;
+  text-underline-offset: 0.12em;
+  transition: text-decoration-color 300ms var(--ease-out-quart);
+}
+
+@media (hover: hover) {
+  .cta-phone:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ==========================================================================
+   Scena 3D
+   ========================================================================== */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms linear;
+}
+
+:root[data-stage="live"] .stage {
+  opacity: 1;
+}
+
+.mark-slot {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .mark-slot {
+    display: block;
+  }
+}
+
+.btn--live {
+  background-color: var(--color-voltage);
+  transition: background-color 200ms linear;
+}
+
+.btn--live:hover {
+  background-color: var(--color-bone);
+}
+
+/* --- Pierwsze ujęcie --- */
+
+.hero__poster {
+  width: 100%;
+  height: auto;
+  margin-bottom: -14vw;
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+
+.hero__text {
+  position: relative;
+  padding: 0 var(--gutter) 3.5rem;
+}
+
+@media (min-width: 64rem) {
+  .hero__view {
+    position: relative;
+    height: 100svh;
+    min-height: 38rem;
+    overflow: clip;
+  }
+
+  .hero__poster {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    mask-image: none;
+    object-fit: cover;
+  }
+
+  .hero__slot {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    width: min(66vw, 108svh);
+    aspect-ratio: 2;
+    translate: -50% -50%;
+  }
+
+  .hero__text {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  :root[data-stage="live"] {
+    & .hero {
+      height: 230svh;
+    }
+
+    & .hero__view {
+      position: sticky;
+      top: 0;
+    }
+
+    & .hero__poster {
+      display: none;
+    }
+
+    & .hero__text {
+      opacity: calc(1 - var(--dive, 0) * 3.2);
+      transform: translateY(calc(var(--dive, 0) * -8rem));
+    }
+  }
+}

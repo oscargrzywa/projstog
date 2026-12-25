@@ -1,0 +1,171 @@
+/* Realizacje (components/Cinema). Domyślnie lista, ze sceną 3D kino. */
+
+.cinema__heading {
+  width: min(100% - 2 * var(--gutter), 100rem);
+  margin: 4rem auto 2rem;
+  font-size: var(--text-6xl);
+}
+
+.shot {
+  background-color: color-mix(in oklab, var(--tint) 34%, var(--color-obsydian));
+}
+
+.shot__link {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.25rem var(--gutter) 2.75rem;
+}
+
+.shot__image {
+  width: 100%;
+  height: auto;
+  border-radius: 0.875rem;
+}
+
+.shot__text {
+  display: grid;
+  justify-items: start;
+}
+
+.shot__name {
+  font-size: var(--text-6xl);
+}
+
+.shot__industry {
+  margin-top: 0.5rem;
+  font-size: var(--text-lg);
+}
+
+.shot__industry::first-letter {
+  text-transform: uppercase;
+}
+
+.shot__open {
+  margin-top: 1.25rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.cinema__index {
+  display: none;
+}
+
+.cinema__all {
+  display: flex;
+  margin: 2rem var(--gutter) 0;
+}
+
+/* --- Kino ------------------------------------------------------------------- */
+
+:root[data-stage="live"] {
+  /* Nachodzi na przelot przez znak, stąd ujemny margines. */
+  & .cinema {
+    height: calc(var(--count) * 100svh);
+    margin-top: -100svh;
+  }
+
+  & .cinema__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  & .cinema__heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  & .cinema__all,
+  & .shot__image {
+    display: none;
+  }
+
+  & .shot {
+    position: absolute;
+    inset: 0;
+    background: none;
+    opacity: var(--seen, 0);
+    visibility: hidden;
+  }
+
+  & .shot:not([inert]) {
+    visibility: visible;
+  }
+
+  & .shot__link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+  }
+
+  & .shot__text {
+    position: absolute;
+    bottom: 7.5rem;
+    left: var(--gutter);
+    transform: translateX(calc(var(--shift, 0) * 9rem));
+  }
+
+  & .shot__name {
+    max-width: 11ch;
+    /* Najdłuższe słowo mieści się obok ekranu. */
+    font-size: min(6.6vw, 30vw / (var(--word) * 0.53), 7.5rem);
+    line-height: 0.95;
+  }
+
+  & .shot__industry {
+    margin-top: 1rem;
+    font-size: var(--text-xl);
+  }
+
+  & .cinema__index {
+    position: absolute;
+    right: calc(var(--gutter) - 0.75rem);
+    bottom: 1.75rem;
+    left: calc(var(--gutter) - 0.75rem);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  & .cinema__index :is(button, a) {
+    position: relative;
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 0.75rem;
+    color: var(--color-bone-70);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 240ms linear;
+  }
+
+  & .cinema__index :is(button, a):hover,
+  & .cinema__index [aria-current] {
+    color: var(--color-bone);
+  }
+
+  /* Linia nad bieżącą realizacją. */
+  & .cinema__index :is(button, a)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0.75rem;
+    left: 0.75rem;
+    height: 2px;
+    background-color: var(--color-bone);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 500ms var(--ease-out-expo);
+  }
+
+  & .cinema__index [aria-current]::before {
+    transform: none;
+  }
+}

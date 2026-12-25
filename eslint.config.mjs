@@ -19,6 +19,7 @@ const config = [
       /* Propozycje nowego wyglądu — osobne projekty z własną konfiguracją. */
       "wersja-2/**",
       "wersja-3/**",
+      "wersja-4/**",
       ".next/**",
       "node_modules/**",
     ],

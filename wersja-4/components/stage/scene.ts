@@ -1,0 +1,545 @@
+/**
+ * Kinowa scena za całą stroną: jeden świat 3D, jedna kamera.
+ *
+ * Scena niczego nie pamięta. W każdej klatce czyta z DOM-u:
+ *   [data-mark]    miejsce, w którym stoi szklany znak <P/>
+ *   [data-dive]    przewijanie tej sekcji przeprowadza kamerę przez znak
+ *   [data-cinema]  realizacje jako ekrany; postęp z `lib/reel.ts`
+ *   [data-tint]    kolor światła dla sekcji
+ * Dzięki temu działa cofanie, odświeżenie w połowie i zmiana podstrony.
+ */
+
+import {
+  ACESFilmicToneMapping,
+  BoxGeometry,
+  BufferGeometry,
+  Color,
+  CylinderGeometry,
+  DoubleSide,
+  Group,
+  LineSegments,
+  type Material,
+  Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  SRGBColorSpace,
+  type Texture,
+  TextureLoader,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  WireframeGeometry,
+} from "three";
+import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModifier.js";
+
+import { clamp, reel, smooth } from "@/lib/reel";
+
+import { at, bubbleShape, extrude, strokeShape } from "./mark";
+
+const FOV = 26;
+const SPREAD = 2 * Math.tan((FOV * Math.PI) / 360);
+/** Odległość znaku od kamery i jego szerokość w jednostkach sceny. */
+const MARK_Z = 520;
+const MARK_WIDTH = 226;
+const SCAN_SECONDS = 2.8;
+const SCAN_REACH = 340;
+const TUBES = [140, 176, 132];
+const PANEL = { w: 320, h: 200 };
+
+type Panel = { screen: Mesh; mirror: Mesh; uniforms: Record<string, { value: unknown }>; src: string };
+
+/** Studio: ciemne pudło i kilka lamp. Odbija się w szkle i metalu. */
+function studio() {
+  const room = new Scene();
+  const box = new BoxGeometry(1, 1, 1);
+  const lamp = (color: string, power: number, position: number[], size: number[]) => {
+    const material = new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power) });
+    const mesh = new Mesh(box, material);
+    mesh.position.set(position[0], position[1], position[2]);
+    mesh.scale.set(size[0], size[1], size[2]);
+    room.add(mesh);
+  };
+  room.background = new Color("#04090a");
+  lamp("#ffffff", 9, [0, 9, 2], [9, 0.2, 3]);
+  lamp("#38f02f", 12, [-9, 1, 2], [0.2, 7, 1.6]);
+  lamp("#bfe6ff", 10, [9, 2, 0], [0.2, 9, 1.2]);
+  lamp("#ffffff", 5, [3.5, 1, 9], [0.7, 9, 0.2]);
+  /* Szerokie, miękkie ekrany od frontu: metal ma co odbijać. */
+  lamp("#dff5ee", 0.55, [-5, 3, 9], [7, 5, 0.2]);
+  lamp("#cfe6f2", 0.3, [6, -3, 9], [6, 4, 0.2]);
+  lamp("#38f02f", 3, [0, -8, 3], [10, 0.2, 2]);
+  return { room, dispose: () => room.traverse((o) => o instanceof Mesh && (o.material as Material).dispose()) };
+}
+
+export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  let ratio = Math.min(devicePixelRatio, 1.75);
+  renderer.setPixelRatio(ratio);
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.transmissionResolutionScale = 0.7;
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(FOV, 1, 1, 6000);
+  const pmrem = new PMREMGenerator(renderer);
+  const { room, dispose: disposeRoom } = studio();
+  const environment = pmrem.fromScene(room, 0.015);
+  scene.environment = environment.texture;
+
+  /* --- Ściana ze światłem ------------------------------------------------- */
+  const wall = {
+    uTint: { value: new Color("#0c5b3a") },
+    uGlow: { value: 1 },
+    uLight: { value: new Vector2(0.62, 0.56) },
+    uAspect: { value: 1 },
+  };
+  const wallMesh = new Mesh(
+    new PlaneGeometry(2, 2),
+    new ShaderMaterial({
+      uniforms: wall,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
+      /* Szum rzędu jednego odcienia usuwa pasy w ciemnym przejściu. */
+      fragmentShader: `varying vec2 vUv; uniform vec3 uTint; uniform float uGlow; uniform vec2 uLight; uniform float uAspect;
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        void main(){
+          vec2 d = (vUv - uLight) * vec2(uAspect, 1.35);
+          float light = exp(-dot(d, d) * 2.1) * uGlow;
+          vec3 color = vec3(0.0015, 0.0034, 0.0042) + uTint * light * 0.62;
+          gl_FragColor = vec4(color, 1.0);
+          #include <colorspace_fragment>
+          gl_FragColor.rgb += (hash(gl_FragCoord.xy) - 0.5) / 180.0;
+        }`,
+    })
+  );
+  wallMesh.frustumCulled = false;
+  wallMesh.renderOrder = -10;
+  scene.add(wallMesh);
+
+  /* --- Znak --------------------------------------------------------------- */
+  const scan = {
+    uOrigin: { value: new Vector3(-150, -110, 40) },
+    uRadius: { value: 0 },
+    uWire: { value: 0 },
+    uColor: { value: new Color("#c9ffd0") },
+  };
+  const revealed = <T extends MeshStandardMaterial>(material: T) => {
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, scan);
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vScan;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvScan = position;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vScan;\nuniform vec3 uOrigin;\nuniform float uRadius;")
+        .replace(
+          "#include <clipping_planes_fragment>",
+          `#include <clipping_planes_fragment>
+          float wobble = sin(vScan.y * 0.06 + vScan.x * 0.04) * 6.0;
+          if (distance(vScan, uOrigin) > uRadius - 46.0 + wobble) discard;`
+        );
+    };
+    return material;
+  };
+  const glass = revealed(
+    new MeshPhysicalMaterial({
+      color: "#ffffff",
+      transmission: 1,
+      roughness: 0.02,
+      ior: 1.42,
+      thickness: 34,
+      dispersion: 3,
+      attenuationColor: new Color("#7dffa0"),
+      attenuationDistance: 420,
+      envMapIntensity: 1.1,
+    })
+  );
+  const metal = revealed(new MeshStandardMaterial({ color: "#dfe9e6", metalness: 1, roughness: 0.2, envMapIntensity: 1.7 }));
+
+  const mark = new Group();
+  const tilt = new Group();
+  mark.add(tilt);
+  scene.add(mark);
+
+  const solids: BufferGeometry[] = [];
+  const add = (geometry: BufferGeometry, material: Material) => {
+    const mesh = new Mesh(geometry, material);
+    solids.push(geometry);
+    tilt.add(mesh);
+    return mesh;
+  };
+  add(extrude(bubbleShape(), 26, 8), glass);
+  add(extrude(strokeShape([at(48, 34), at(20, 64), at(48, 94)], 13), 14, 4), metal);
+  add(extrude(strokeShape([at(182, 16), at(160, 112)], 13), 14, 4), metal);
+  add(extrude(strokeShape([at(196, 34), at(224, 64), at(196, 94)], 13), 14, 4), metal);
+
+  const lit = new Color("#17c911");
+  const unlit = new Color("#0d2b16");
+  const dots = [106, 123, 140].map((x) => {
+    const geometry = new SphereGeometry(6.4, 72, 48);
+    geometry.translate(at(x, 51).x, at(x, 51).y, 26);
+    const material = new MeshPhysicalMaterial({
+      color: "#0f2a17",
+      emissive: unlit.clone(),
+      emissiveIntensity: 1.5,
+      roughness: 0.25,
+      clearcoat: 1,
+    });
+    const mesh = new Mesh(geometry, material);
+    tilt.add(mesh);
+    return { mesh, material, geometry };
+  });
+
+  /* Świetlówki równoległe do ukośnika. Szkło ma co załamywać. */
+  const tubes = new Group();
+  const tubeGeometry = new CylinderGeometry(1.3, 1.3, 1, 12);
+  const tubeMaterials = ["#34e12e", "#e9fff0", "#34e12e"].map(
+    (color) => new MeshBasicMaterial({ color, toneMapped: false })
+  );
+  [
+    [-60, 4, TUBES[0]],
+    [-2, 22, TUBES[1]],
+    [56, 8, TUBES[2]],
+  ].forEach(([x, y, length], i) => {
+    const tube = new Mesh(tubeGeometry, tubeMaterials[i]);
+    tube.position.set(x, y, -92);
+    tube.scale.y = length;
+    tube.rotation.z = -Math.atan2(22, 96);
+    tubes.add(tube);
+  });
+  tilt.add(tubes);
+
+  const cageMaterial = new ShaderMaterial({
+    uniforms: scan,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `varying vec3 vScan; void main(){ vScan = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vScan; uniform vec3 uOrigin; uniform vec3 uColor; uniform float uRadius; uniform float uWire;
+      void main(){
+        float d = distance(vScan, uOrigin);
+        float rim = exp(-pow((d - uRadius) / 26.0, 2.0));
+        float trail = smoothstep(uRadius + 4.0, uRadius - 60.0, d) * 0.22;
+        gl_FragColor = vec4(uColor, (rim * 0.8 + trail) * uWire);
+      }`,
+  });
+  let cage: Group | null = new Group();
+  const tessellate = new TessellateModifier(16, 4);
+  for (const geometry of solids) {
+    const dense = tessellate.modify(geometry.clone());
+    cage.add(new LineSegments(new WireframeGeometry(dense), cageMaterial));
+    dense.dispose();
+  }
+  tilt.add(cage);
+  const dropCage = () => {
+    cage?.children.forEach((line) => (line as LineSegments).geometry.dispose());
+    if (cage) tilt.remove(cage);
+    cage = null;
+  };
+
+  /* --- Ekrany realizacji -------------------------------------------------- */
+  const loader = new TextureLoader();
+  const textures = new Map<string, Texture>();
+  const screenGeometry = new PlaneGeometry(PANEL.w, PANEL.h, 40, 1);
+  /* Lekki łuk, jak ekran kinowy. */
+  const spots = screenGeometry.attributes.position;
+  for (let i = 0; i < spots.count; i++) spots.setZ(i, (spots.getX(i) / PANEL.w) ** 2 * 46);
+  const reelGroup = new Group();
+  scene.add(reelGroup);
+  let panels: Panel[] = [];
+  let panelsFor: Element | null = null;
+
+  const panelMaterial = (uniforms: Record<string, { value: unknown }>, mirror: boolean) =>
+    new ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: !mirror,
+      side: DoubleSide,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform float uOpacity; uniform float uDim;
+        void main(){
+          vec2 size = vec2(${PANEL.w.toFixed(1)}, ${PANEL.h.toFixed(1)});
+          vec2 q = abs((vUv - 0.5) * size) - size * 0.5 + 7.0;
+          float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 7.0;
+          float aa = fwidth(edge);
+          float shape = 1.0 - smoothstep(-aa, aa, edge);
+          vec3 color = texture2D(uMap, vUv).rgb * uDim;
+          ${
+            mirror
+              ? "shape *= 0.2 * pow(1.0 - vUv.y, 2.2);"
+              : "color += vec3(0.35) * smoothstep(-1.4, 0.0, edge) * uDim;"
+          }
+          gl_FragColor = vec4(color, shape * uOpacity);
+          #include <colorspace_fragment>
+        }`,
+    });
+
+  const clearPanels = () => {
+    panels.forEach(({ screen, mirror }) => {
+      reelGroup.remove(screen, mirror);
+      (screen.material as Material).dispose();
+      (mirror.material as Material).dispose();
+    });
+    panels = [];
+  };
+  const buildPanels = (section: Element) => {
+    clearPanels();
+    panelsFor = section;
+    panels = [...section.querySelectorAll<HTMLElement>("[data-screen]")].map((node) => {
+      const src = node.dataset.screen ?? "";
+      const uniforms = { uMap: { value: textures.get(src) ?? null }, uOpacity: { value: 0 }, uDim: { value: 1 } };
+      const screen = new Mesh(screenGeometry, panelMaterial(uniforms, false));
+      const mirror = new Mesh(screenGeometry, panelMaterial(uniforms, true));
+      reelGroup.add(screen, mirror);
+      if (!textures.has(src)) {
+        loader.load(src, (texture) => {
+          texture.colorSpace = SRGBColorSpace;
+          texture.anisotropy = 8;
+          textures.set(src, texture);
+          panels.filter((p) => p.src === src).forEach((p) => (p.uniforms.uMap.value = texture));
+          renderer.initTexture(texture);
+          dirty = 2;
+        });
+      }
+      return { screen, mirror, uniforms, src };
+    });
+  };
+
+  /* --- Klatka ------------------------------------------------------------- */
+  const pointer = new Vector2();
+  const eased = new Vector2();
+  const tint = new Color();
+  const next = new Color();
+  const HOME = "#0c5b3a";
+  let width = 1;
+  let height = 1;
+  let clock = 0;
+  let last = 0;
+  let frame = 0;
+  let scanAt = 0;
+  let picks = -1;
+  let dirty = 2;
+  let ready = false;
+  let slow = 0;
+
+  function drawReel(section: HTMLElement | null, arrival: number, dt: number) {
+    if (section !== panelsFor) {
+      if (section) buildPanels(section);
+      else {
+        clearPanels();
+        panelsFor = null;
+      }
+    }
+    reelGroup.visible = false;
+    if (!section) return false;
+    const box = section.getBoundingClientRect();
+    const leaving = Math.max(0, height - box.bottom);
+    if (arrival <= 0 || leaving >= height) return false;
+    reelGroup.visible = true;
+
+    const { position, enters } = reel(section, panels.length);
+    const aspect = width / height;
+    const seen = Math.max(PANEL.h / 0.56, PANEL.w / (0.56 * aspect));
+    const distance = seen / SPREAD;
+    const reach = 1 - arrival;
+    reelGroup.position.set(
+      seen * aspect * 0.17,
+      seen * 0.075 + (leaving / height) * seen,
+      -distance - reach * reach * 2400
+    );
+    panels.forEach(({ screen, mirror, uniforms }, k) => {
+      const d = k - position;
+      const near = Math.min(1.6, Math.abs(d));
+      const shown = near < 1.5 && uniforms.uMap.value !== null;
+      screen.visible = mirror.visible = shown;
+      if (!shown) return;
+      const x = d * seen * aspect * 1.2;
+      const z = -near * 210;
+      const turn = -Math.max(-1.2, Math.min(1.2, d)) * 0.75 - 0.13 + eased.x * 0.09;
+      screen.position.set(x, 0, z);
+      screen.rotation.set(eased.y * 0.05, turn, 0);
+      mirror.position.set(x, -PANEL.h - 5, z);
+      mirror.rotation.set(-eased.y * 0.05, turn, 0);
+      mirror.scale.y = -1;
+      uniforms.uOpacity.value = smooth(clamp(arrival * 1.6 - 0.3)) * clamp((1.5 - near) * 3);
+      uniforms.uDim.value = 1 - near * 0.45;
+    });
+
+    /* Światło w kolorze klienta. */
+    const nodes = section.querySelectorAll<HTMLElement>("[data-screen]");
+    next.set(HOME);
+    nodes.forEach((node, k) => {
+      const weight = k === 0 ? arrival : enters[k];
+      if (weight > 0) next.lerp(tint.set(node.dataset.tint ?? HOME), weight);
+    });
+    next.lerp(tint.set(HOME), smooth(clamp((leaving / height) * 1.4)));
+    wall.uTint.value.lerp(next, 1 - Math.exp(-dt * 9));
+    wall.uGlow.value += (0.5 - wall.uGlow.value) * (1 - Math.exp(-dt * 6));
+    return true;
+  }
+
+  function tick(now: number) {
+    frame = requestAnimationFrame(tick);
+    const dt = Math.min((now - last) / 1000 || 0, 1 / 20);
+    /* Słabsza karta: najpierw mniej pikseli, potem prostsze szkło. */
+    slow = now - last > 26 ? slow + 1 : Math.max(0, slow - 0.5);
+    last = now;
+    clock += dt;
+    if (slow > 40 && ratio > 0.8) {
+      slow = 0;
+      ratio = Math.max(0.8, ratio * 0.75);
+      renderer.transmissionResolutionScale = 0.5;
+      renderer.setPixelRatio(ratio);
+      resize();
+    }
+
+    /* Znak: najbliższe środka miejsce, które widać. */
+    let slot: HTMLElement | null = null;
+    let best = Infinity;
+    document.querySelectorAll<HTMLElement>("[data-mark]").forEach((node) => {
+      const box = node.getBoundingClientRect();
+      if (!box.width || box.bottom < -height * 0.4 || box.top > height * 1.4) return;
+      const off = Math.abs(box.top + box.height / 2 - height / 2);
+      if (off < best) {
+        best = off;
+        slot = node;
+      }
+    });
+    const diveNode = document.querySelector<HTMLElement>("[data-dive]");
+    let dive = 0;
+    if (diveNode) {
+      const box = diveNode.getBoundingClientRect();
+      dive = clamp(-box.top / Math.max(1, box.height - height));
+    }
+
+    eased.lerp(pointer, 1 - Math.exp(-dt * 4));
+    const cinema = document.querySelector<HTMLElement>("[data-cinema]");
+    const showing = drawReel(cinema, smooth(clamp((dive - 0.42) / 0.58)), dt);
+
+    const place = slot as HTMLElement | null;
+    const inDive = Boolean(place && diveNode?.contains(place));
+    mark.visible = Boolean(place) && !(inDive && dive > 0.97);
+    if (place && mark.visible) {
+      const box = place.getBoundingClientRect();
+      const unit = (MARK_Z * SPREAD) / height;
+      const scale = (box.width * unit) / MARK_WIDTH;
+      const rush = inDive ? dive * dive * (1.6 - 0.6 * dive) : 0;
+      mark.scale.setScalar(scale);
+      mark.position.set(
+        (box.left + box.width / 2 - width / 2) * unit * (1 - rush) + 11 * scale * rush,
+        -(box.top + box.height / 2 - height / 2) * unit * (1 - rush) - 15 * scale * rush + Math.sin(clock * 0.8) * 2.4 * (1 - rush),
+        -MARK_Z + rush * (MARK_Z + 60)
+      );
+      const calm = 1 - rush;
+      tilt.rotation.y = (-0.4 + eased.x * 0.5 + Math.sin(clock * 0.45) * 0.07) * calm;
+      tilt.rotation.x = (0.1 + eased.y * 0.28) * calm;
+      tilt.rotation.z = Math.sin(clock * 0.35) * 0.02 * calm;
+      const counts = place.dataset.mark === "picks" && picks >= 0;
+      dots.forEach(({ mesh, material }, i) => {
+        const beat = (((clock * 0.5 - i * 0.1) % 1) + 1) % 1;
+        const wave = beat < 0.3 ? Math.sin((beat / 0.3) * Math.PI) : 0;
+        mesh.position.y = counts ? 0 : wave * 4;
+        const power = counts ? (picks > i ? 1 : 0) : 0.35 + wave * 0.65;
+        material.emissive.lerp(tint.copy(unlit).lerp(lit, power), 1 - Math.exp(-dt * 10));
+      });
+    }
+
+    if (scanAt >= 0) {
+      const p = Math.min(1, (clock - scanAt) / SCAN_SECONDS);
+      scan.uRadius.value = (1 - Math.pow(1 - p, 1.35)) * SCAN_REACH + 20;
+      scan.uWire.value = Math.min(1, p / 0.06) * (1 - smooth(clamp((p - 0.7) / 0.3)));
+      tubes.children.forEach((tube, i) => {
+        const on = smooth(clamp((p - 0.45 - i * 0.12) / 0.25));
+        tube.scale.y = Math.max(0.001, on * TUBES[i]);
+      });
+      dots.forEach(({ mesh }) => (mesh.visible = p > 0.62));
+      if (p === 1) {
+        scanAt = -1;
+        scan.uRadius.value = 99999;
+        dropCage();
+      }
+    }
+
+    if (!showing) {
+      const tinted = [...document.querySelectorAll<HTMLElement>("main [data-tint]:not([data-screen])")].find((node) => {
+        const box = node.getBoundingClientRect();
+        return box.top < height * 0.6 && box.bottom > height * 0.2;
+      });
+      next.set(tinted?.dataset.tint ?? HOME);
+      const drift = 1 - Math.exp(-dt * 4);
+      wall.uTint.value.lerp(next, drift);
+      const glow = place || tinted ? 0.85 : 0.4;
+      wall.uGlow.value += (glow - wall.uGlow.value) * drift;
+      const { r, g, b } = wall.uTint.value;
+      const left = Math.abs(r - next.r) + Math.abs(g - next.g) + Math.abs(b - next.b) + Math.abs(glow - wall.uGlow.value);
+      if (left > 0.004) dirty = 2;
+    }
+    if (showing || mark.visible) dirty = 2;
+
+    /* Nic się nie rusza: karta graficzna odpoczywa. */
+    if (dirty-- > 0) renderer.render(scene, camera);
+    else dirty = 0;
+    if (!ready) {
+      ready = true;
+      onReady();
+    }
+  }
+
+  function resize() {
+    width = canvas.clientWidth || innerWidth;
+    height = canvas.clientHeight || innerHeight;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    wall.uAspect.value = width / height;
+    dirty = 2;
+  }
+  const run = () => {
+    cancelAnimationFrame(frame);
+    if (document.hidden) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  };
+  const onPointer = (event: PointerEvent) => {
+    pointer.set((event.clientX / width) * 2 - 1, (event.clientY / height) * 2 - 1);
+  };
+  const onPicks = (event: Event) => {
+    picks = (event as CustomEvent<number>).detail;
+  };
+
+  const sizes = new ResizeObserver(resize);
+  sizes.observe(canvas);
+  addEventListener("pointermove", onPointer, { passive: true });
+  addEventListener("stage:picks", onPicks);
+  document.addEventListener("visibilitychange", run);
+  resize();
+  run();
+
+  return () => {
+    cancelAnimationFrame(frame);
+    sizes.disconnect();
+    removeEventListener("pointermove", onPointer);
+    removeEventListener("stage:picks", onPicks);
+    document.removeEventListener("visibilitychange", run);
+    dropCage();
+    clearPanels();
+    textures.forEach((texture) => texture.dispose());
+    solids.forEach((geometry) => geometry.dispose());
+    dots.forEach(({ geometry, material }) => {
+      geometry.dispose();
+      material.dispose();
+    });
+    [glass, metal, cageMaterial, ...tubeMaterials, wallMesh.material].forEach((m) => m.dispose());
+    [tubeGeometry, screenGeometry, wallMesh.geometry].forEach((g) => g.dispose());
+    disposeRoom();
+    environment.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+  };
+}
