@@ -33,8 +33,6 @@ const pl = {
 
   home: {
     h1: "Strony internetowe, które zarabiają.",
-    lead:
-      "Strona, sklep albo automatyzacja dla Twojej firmy. Zakres, termin i cenę znasz, zanim zaczniemy.",
     orCall: "Wolisz rozmowę? Zadzwoń",
 
     services: { heading: "Oferta", all: "Cała oferta", build: "Złóż zapytanie", open: "Zobacz realizację" },
@@ -101,8 +99,6 @@ const en: Dictionary = {
 
   home: {
     h1: "Websites that earn their keep.",
-    lead:
-      "A website, a store or an automation for your business. You know the scope, deadline and price before we start.",
     orCall: "Prefer to talk? Call",
 
     services: { heading: "Services", all: "All services", build: "Build your enquiry", open: "See the project" },
