@@ -13,8 +13,6 @@ import { ViewTransition, type ReactNode } from "react";
 
 import type { ImageRef } from "@/lib/cms/types";
 
-import "./work-tile.css";
-
 export type WorkItem = {
   slug: string;
   href: string;

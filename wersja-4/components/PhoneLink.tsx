@@ -7,8 +7,6 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
-import "./phone-link.css";
-
 import { SITE } from "@/content/site";
 
 const DIGIT_MS = 30;

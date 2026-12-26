@@ -8,8 +8,6 @@
 
 import Image from "next/image";
 
-import "./company-card.css";
-
 import { CopyValue } from "./CopyValue";
 import { CEIDG_URL, CONTACT_PAGE } from "@/content/pages/contact";
 import { SITE } from "@/content/site";

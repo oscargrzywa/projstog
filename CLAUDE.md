@@ -29,6 +29,15 @@ Wszystkie nowe pliki powstają w `projstog_2.0/`.
 (`git add` → `git commit` z opisową wiadomością → `git push origin main`).
 Nie czekać z commitem do końca sesji, nie pytać za każdym razem o zgodę.
 
+**Produkcja (od 2026-12-26):** `www.projstog.pl` to projekt `projstog` na Vercelu,
+Root Directory = **`wersja-4`**. Każdy push na `main` sam wdraża się na produkcję.
+Pliki w korzeniu repo (`app/`, `components/`...) to poprzednia wersja strony.
+
+**Lighthouse: 100 w każdej kategorii, telefon i komputer** (życzenie właściciela
+2026-12-26). Żeby nie zepsuć: style tylko przez `wersja-4/app/site.css` (jeden plik),
+grafika startuje przez `components/stage/start.ts`, nic ciężkiego przy starcie
+(np. `Intl.*`, pomiary układu w `useEffect`), nagłówki bez przeskakiwania poziomów.
+
 Repo jest **publiczne** — nigdy nie commitować sekretów. Root `.gitignore`
 blokuje `.env*`, `node_modules/`, buildy i artefakty `.playwright-mcp/`.
 

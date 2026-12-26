@@ -17,8 +17,6 @@ import { haltScroll } from "@/components/SmoothScroll";
 import { reel, unreel } from "@/lib/reel";
 import { tidy } from "@/lib/typography";
 
-import "./cinema.css";
-
 /** Tyle ekran leci w stronę zdjęcia, zanim zmieni się podstrona (stage/scene.ts). */
 const APPROACH_MS = 520;
 

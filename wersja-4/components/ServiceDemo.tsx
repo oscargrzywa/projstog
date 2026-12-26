@@ -11,8 +11,6 @@ import { getCaseStudy } from "@/lib/cms";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";
 
-import "./service-demo.css";
-
 const MONTH = Array.from({ length: 30 }, (_, i) => i + 1);
 
 /** Zdjęcie na stronie w telefonie: dom i brama, która się odsuwa. */

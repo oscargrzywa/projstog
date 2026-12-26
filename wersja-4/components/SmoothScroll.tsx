@@ -7,8 +7,6 @@
  * Tam biblioteka w ogóle się nie wczytuje.
  */
 
-import "lenis/dist/lenis.css";
-
 import type Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";

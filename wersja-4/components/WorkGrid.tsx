@@ -17,8 +17,6 @@ import { flushSync } from "react-dom";
 import { WorkTile, type WorkItem } from "@/components/WorkTile";
 import type { CaseStudyKind } from "@/lib/cms/types";
 
-import "./work-grid.css";
-
 type Filter = "all" | CaseStudyKind;
 
 const ORDER: Filter[] = ["all", "firmowa", "katalog", "rezerwacje"];

@@ -6,8 +6,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import "./profit.css";
-
 import { OFFER_PAGE } from "@/content/pages/offer";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";

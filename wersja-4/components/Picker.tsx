@@ -16,8 +16,6 @@ import { SITE } from "@/content/site";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";
 
-import "./picker.css";
-
 export type ServiceGroup = { service: ServiceValue; title: string; short: string; items: { id: string; label: string }[] };
 type Field = "name" | "phone" | "email" | "consent";
 type Errors = Partial<Record<Field, string>>;

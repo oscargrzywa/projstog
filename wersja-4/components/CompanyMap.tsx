@@ -11,8 +11,6 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import "./company-map.css";
-
 export type CompanyMapCopy = {
   heading: string;
   show: string;

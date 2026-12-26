@@ -10,8 +10,6 @@ import { SITE } from "@/content/site";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";
 
-import "./voices.css";
-
 export function Bubble({ review, seeWork }: { review: Review; seeWork?: { label: string; href: string } }) {
   return (
     <figure className="voice">

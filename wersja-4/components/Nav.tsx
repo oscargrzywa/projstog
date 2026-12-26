@@ -16,8 +16,6 @@
 
 import Link from "next/link";
 
-import "./nav.css";
-
 import { Logo } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";

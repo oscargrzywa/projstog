@@ -1,0 +1,17 @@
+/* Wszystkie style w jednym pliku: telefon pobiera je jednym zapytaniem i szybciej
+   pokazuje stronę. Kolejność ma znaczenie, nowe pliki dopisywać na końcu. */
+
+@import "./globals.css";
+@import "../components/nav.css";
+@import "./glass.css";
+@import "../components/phone-link.css";
+@import "lenis/dist/lenis.css";
+@import "../components/work-tile.css";
+@import "../components/cinema.css";
+@import "../components/service-demo.css";
+@import "../components/picker.css";
+@import "../components/profit.css";
+@import "../components/voices.css";
+@import "../components/work-grid.css";
+@import "../components/company-card.css";
+@import "../components/company-map.css";

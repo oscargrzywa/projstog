@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 
-import "../globals.css";
-import "../glass.css";
+import "../site.css";
 
 import { Nav } from "@/components/Nav";
 import { Circuit } from "@/components/Circuit";
