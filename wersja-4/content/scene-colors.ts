@@ -40,3 +40,33 @@ export function sceneColors(slug: string) {
   const tone = TONES[slug];
   return tone ? { tone, light: lightFor(tone) } : BRAND;
 }
+
+/* --- Światło strony bez sceny 3D, czyli na telefonie ----------------------- */
+
+/** Barwy sekcji (`data-light`). Te same odcienie co na stronach klientów. */
+export const PAGE_LIGHT = {
+  green: "#0b5a37",
+  night: "#22307a",
+  river: "#0b4f63",
+  copper: "#6b3a18",
+};
+
+/** Obszar oferty świeci swoim kolorem, tak samo na głównej i na podstronie. */
+export const AREA_LIGHT: Record<string, string> = {
+  "strony-i-sklepy": PAGE_LIGHT.green,
+  "sztuczna-inteligencja": PAGE_LIGHT.night,
+  "marketing-i-widocznosc": PAGE_LIGHT.river,
+  "opieka-i-wsparcie": PAGE_LIGHT.copper,
+};
+
+/* Na telefonie tekst leży wprost na kolorze, więc jasny kolor przyciemniamy,
+   aż drobny tekst będzie miał kontrast 4,5:1. */
+const BRIGHTEST = 0.08;
+
+/** Kolor strony klienta jako tło pod tekst. */
+export function pageLight(tone: string) {
+  const parts = [1, 3, 5].map((at) => toLinear(parseInt(tone.slice(at, at + 2), 16) / 255));
+  const bright = parts[0] * 0.2126 + parts[1] * 0.7152 + parts[2] * 0.0722;
+  const scale = Math.min(1, BRIGHTEST / bright);
+  return `#${parts.map((value) => Math.round(toScreen(value * scale) * 255).toString(16).padStart(2, "0")).join("")}`;
+}

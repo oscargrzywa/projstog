@@ -18,6 +18,7 @@ export function PageHero({
   lead,
   actions,
   tint,
+  light,
 }: {
   crumbs: Crumb[];
   /** Etykieta dostępności nawigacji okruszków. */
@@ -27,11 +28,15 @@ export function PageHero({
   actions?: ReactNode;
   /** Kolor światła. Realizacja świeci swoim, zamiast pokazywać znak. */
   tint?: string;
+  /** Barwa całej podstrony na telefonie. */
+  light?: string;
 }) {
   return (
     <section
       data-nav-overlay
       data-tint={tint}
+      data-light={light}
+      data-light-page={light && ""}
       className="wrap grid items-center gap-x-12 pt-32 pb-10 lg:grid-cols-[3fr_2fr] lg:pt-44 lg:pb-16"
     >
       <div className={tint ? "lg:col-span-2" : undefined}>

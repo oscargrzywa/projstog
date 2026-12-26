@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ServiceDemo } from "@/components/ServiceDemo";
 import { AREA_DEMO, HOME_DEMO } from "@/content/demos";
+import { AREA_LIGHT } from "@/content/scene-colors";
 import type { ServiceCategory } from "@/lib/cms/types";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";
@@ -23,7 +24,7 @@ export function OfferList({
       {categories.map((category) => {
         const href = publicPath(locale, ["oferta", category.slug]);
         return (
-          <li key={category.slug} className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-2 xl:gap-x-24">
+          <li key={category.slug} data-light={AREA_LIGHT[category.slug]} className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-2 xl:gap-x-24">
             <div>
               <h3 className="max-w-[14ch] text-6xl">
                 <Link href={href} className="line">

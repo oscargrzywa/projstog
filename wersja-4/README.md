@@ -46,8 +46,12 @@ ląduje na `[data-kadr]` podstrony.
 
 Telefon, oszczędzanie danych, ograniczony ruch i brak WebGL dostają te same
 treści z obrazami. Kadr zastępczy: `public/img/kadr-otwarcie.webp`.
-Tło świeci tam z `Circuit.tsx` tymi samymi wzorami co scena, a realizacje
-przesuwa się palcem w bok.
+Realizacje przesuwa się tam palcem w bok.
+
+Tło telefonu ma kolor z `data-light` sekcji. Barwy obszarów oferty są
+w `content/scene-colors.ts` (`AREA_LIGHT`), realizacja świeci kolorem klienta.
+`Circuit.tsx` dokłada ścieżki w WebGL, a sam kolor jest w CSS (`--light`),
+więc działa też bez WebGL.
 Tekst jest w HTML-u z serwera, three.js ładuje się osobno.
 
 ## Gdzie odchodzi od zasad z `CLAUDE.md`

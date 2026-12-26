@@ -42,7 +42,7 @@
   overflow: clip;
   background:
     linear-gradient(165deg, rgb(238 245 244 / 0.17), rgb(238 245 244 / 0.045) 48%),
-    rgb(3 14 11 / 0.36);
+    rgb(3 14 11 / 0.2);
 }
 
 /* Szlif: jasna linia wzdłuż brzegu, światło z góry i słabsze od dołu. */

@@ -8,7 +8,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { Bubble } from "@/components/Reviews";
-import { sceneColors } from "@/content/scene-colors";
+import { pageLight, sceneColors } from "@/content/scene-colors";
 import { RichText } from "@/components/RichText";
 import { Section } from "@/components/Section";
 import { CaseImage, WorkTile } from "@/components/WorkTile";
@@ -115,6 +115,7 @@ export default async function CaseStudyPage({
       <article className="client-tone" style={{ "--tone": colors.tone } as CSSProperties}>
         <PageHero
           tint={colors.light}
+          light={pageLight(colors.tone)}
           crumbsLabel={copy.work.breadcrumbLabel}
           crumbs={[
             { label: copy.work.breadcrumbHome, href: publicPath(locale, []) },

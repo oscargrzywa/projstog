@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 
 import { CaseImage, type WorkItem } from "@/components/WorkTile";
+import { pageLight } from "@/content/scene-colors";
 import { haltScroll } from "@/components/SmoothScroll";
 import { reel, unreel } from "@/lib/reel";
 import { tidy } from "@/lib/typography";
@@ -52,11 +53,10 @@ export function Cinema({
         });
         const step = scenes[1].offsetLeft - scenes[0].offsetLeft;
         const index = Math.min(scenes.length - 1, Math.round(track.scrollLeft / step));
-        node.dataset.tint = scenes[index].dataset.tint;
+        node.dataset.light = scenes[index].dataset.light;
         setCurrent(index);
         return;
       }
-      delete node.dataset.tint;
       const { position } = reel(node, scenes.length);
       /* Pierwsza nazwa pojawia się, gdy kamera przeleci przez znak. */
       const arrived = Math.max(0, 1 - (Math.max(0, node.getBoundingClientRect().top) / innerHeight) * 4);
@@ -146,6 +146,7 @@ export function Cinema({
               className="shot"
               data-screen={item.cover?.src}
               data-tint={item.light}
+              data-light={pageLight(item.tone)}
               style={
                 {
                   "--tone": item.tone,

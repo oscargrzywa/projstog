@@ -3,14 +3,17 @@
 /**
  * Tło tam, gdzie nie ma sceny 3D, czyli głównie na telefonie: to samo światło
  * i te same ścieżki co w `stage/scene.ts`. Sam WebGL, bez three.js.
+ *
+ * Kolor nie zależy od WebGL: `--light` ustawia zwykłe tło tego płótna, więc
+ * widać go od pierwszej klatki i tam, gdzie WebGL nie działa.
  */
 
 import { useEffect, useRef } from "react";
 
-import { circuit, CIRCUIT_GLOW, CIRCUIT_VERTEX } from "./stage/circuit";
-import { tintOnScreen } from "./stage/tint";
+import { PAGE_LIGHT } from "@/content/scene-colors";
 
-const HOME = "#0c5b3a";
+import { circuit, CIRCUIT_GLOW, CIRCUIT_VERTEX } from "./stage/circuit";
+import { lightOnScreen } from "./stage/tint";
 
 /* Te same wzory co w scenie. Tam barwy zamienia three.js, tu `screen()`. */
 const LIGHT = `precision highp float;
@@ -28,7 +31,7 @@ const WALL_FRAGMENT = `${LIGHT}
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
-  vec3 color = vec3(0.0015, 0.0034, 0.0042) + uTint * spread(vUv, 2.1) * 0.3;
+  vec3 color = vec3(0.0015, 0.0034, 0.0042) + uTint * spread(vUv, 1.15);
   gl_FragColor = vec4(screen(color) + (hash(gl_FragCoord.xy) - 0.5) / 180.0, 1.0);
 }`;
 const TRACE_FRAGMENT = `${LIGHT}
@@ -36,9 +39,9 @@ ${CIRCUIT_GLOW}
 void main() {
   vec2 glow = circuit();
   float light = 0.35 + 0.65 * spread(vec2(vAt.x, uSize.y - vAt.y) / uSize, 1.6);
-  vec3 hot = uTint * min(3.7, 1.0 / max(uTint.r, max(uTint.g, uTint.b))) + 0.04;
+  vec3 hot = uTint * min(14.0, 1.0 / max(uTint.r, max(uTint.g, uTint.b))) + 0.04;
   /* Ścieżki dodają się do tła już po zamianie barw, stąd słabsze niż w scenie. */
-  gl_FragColor = vec4(screen(uTint * 0.4 * light) * glow.x * 0.34 + screen(hot) * glow.y * 0.6, 1.0);
+  gl_FragColor = vec4(screen(uTint * 1.4 * light) * glow.x * 0.22 + screen(hot) * glow.y * 0.45, 1.0);
 }`;
 
 /** Barwa z zapisu #rrggbb w skali liniowej, w jakiej liczy się światło. */
@@ -60,51 +63,46 @@ function build(gl: WebGLRenderingContext, vertex: string, fragment: string) {
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-export function Circuit() {
-  const canvas = useRef<HTMLCanvasElement>(null);
+type Paint = (tint: number[], clock: number, shift: number) => void;
 
-  useEffect(() => {
-    const node = canvas.current;
-    if (!node || matchMedia("(min-width: 64rem) and (prefers-reduced-motion: no-preference)").matches) return;
-    const gl = node.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-    if (!gl) return;
-    const wall = build(gl, WALL_VERTEX, WALL_FRAGMENT);
-    const traces = build(gl, CIRCUIT_VERTEX, TRACE_FRAGMENT);
-    if (!wall || !traces) return;
+/** Przygotowuje płótno. Bez WebGL oddaje null i zostaje samo tło z CSS. */
+function painter(node: HTMLCanvasElement): { paint: Paint; resize: () => void } | null {
+  const gl = node.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+  if (!gl) return null;
+  const wall = build(gl, WALL_VERTEX, WALL_FRAGMENT);
+  const traces = build(gl, CIRCUIT_VERTEX, TRACE_FRAGMENT);
+  if (!wall || !traces) return null;
 
-    const ratio = Math.min(devicePixelRatio, 2);
-    const { data, stride, period } = circuit(Math.max(screen.width, innerWidth), Math.max(screen.height, innerHeight) + 900);
-    const fill = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, fill);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const board = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, board);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  const { data, stride, period } = circuit(Math.max(screen.width, innerWidth), Math.max(screen.height, innerHeight) + 900);
+  const fill = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, fill);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const board = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, board);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
 
-    const wallAt = gl.getAttribLocation(wall, "aAt");
-    const traceAt = ["aSpot", "aFlow"].map((name) => gl.getAttribLocation(traces, name));
-    [wallAt, ...traceAt].forEach((at) => gl.enableVertexAttribArray(at));
-    const spot = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
-    const wallTint = spot(wall, "uTint");
-    const wallSize = spot(wall, "uSize");
-    const [tintSpot, size, shift, cycle, cursor, clock] = ["uTint", "uSize", "uShift", "uPeriod", "uCursor", "uClock"].map(
-      (name) => spot(traces, name)
-    );
-    gl.useProgram(traces);
-    gl.uniform1f(cycle, period);
-    gl.uniform2f(cursor, -9999, -9999);
-    gl.blendFunc(gl.ONE, gl.ONE);
+  const wallAt = gl.getAttribLocation(wall, "aAt");
+  const traceAt = ["aSpot", "aFlow"].map((name) => gl.getAttribLocation(traces, name));
+  [wallAt, ...traceAt].forEach((at) => gl.enableVertexAttribArray(at));
+  const spot = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
+  const wallTint = spot(wall, "uTint");
+  const wallSize = spot(wall, "uSize");
+  const [tintSpot, size, shiftSpot, cycle, cursor, clockSpot] = ["uTint", "uSize", "uShift", "uPeriod", "uCursor", "uClock"].map(
+    (name) => spot(traces, name)
+  );
+  gl.useProgram(traces);
+  gl.uniform1f(cycle, period);
+  gl.uniform2f(cursor, -9999, -9999);
+  gl.blendFunc(gl.ONE, gl.ONE);
 
-    const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    let tint = linear(HOME);
-    let goal = tint;
-    let count = 0;
-    let frame = 0;
-
-    const draw = (now: number) => {
-      if (count++ % 10 === 0 || calm.matches) goal = linear(tintOnScreen(innerHeight) ?? HOME);
-      tint = calm.matches ? goal : tint.map((value, i) => value + (goal[i] - value) * 0.06);
-
+  return {
+    resize() {
+      const ratio = Math.min(devicePixelRatio, 2);
+      node.width = node.clientWidth * ratio;
+      node.height = node.clientHeight * ratio;
+      gl.viewport(0, 0, node.width, node.height);
+    },
+    paint(tint, clock, shift) {
       gl.disable(gl.BLEND);
       gl.useProgram(wall);
       gl.bindBuffer(gl.ARRAY_BUFFER, fill);
@@ -119,43 +117,83 @@ export function Circuit() {
       traceAt.forEach((at, i) => gl.vertexAttribPointer(at, 4, gl.FLOAT, false, stride * 4, i * 16));
       gl.uniform3f(tintSpot, tint[0], tint[1], tint[2]);
       gl.uniform2f(size, node.clientWidth, node.clientHeight);
-      gl.uniform1f(clock, calm.matches ? 4 : now / 1000);
-      gl.uniform1f(shift, calm.matches ? 0 : scrollY * 0.08);
+      gl.uniform1f(clockSpot, clock);
+      gl.uniform1f(shiftSpot, shift);
       gl.drawArrays(gl.TRIANGLES, 0, data.length / stride);
+    },
+  };
+}
+
+export function Circuit() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const node = canvas.current;
+    if (!node) return;
+    const scene = matchMedia("(min-width: 64rem) and (prefers-reduced-motion: no-preference)");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    /* Płótno powstaje dopiero, gdy jest potrzebne: także po zwężeniu okna. */
+    let board: ReturnType<typeof painter> | undefined;
+    let name: string = PAGE_LIGHT.green;
+    let tint = linear(name);
+    let goal = tint;
+    let frame = 0;
+    let timer = 0;
+
+    const still = () => {
+      tint = goal;
+      board?.paint(tint, 4, 0);
+    };
+    const look = () => {
+      const seen = lightOnScreen(innerHeight) ?? PAGE_LIGHT.green;
+      if (seen === name) return;
+      name = seen;
+      goal = linear(seen);
+      node.style.setProperty("--light", seen);
+      if (calm.matches) still();
     };
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      draw(now);
+      tint = tint.map((value, i) => value + (goal[i] - value) * 0.06);
+      board?.paint(tint, now / 1000, scrollY * 0.08);
     };
     const run = () => {
       cancelAnimationFrame(frame);
-      if (document.hidden) return;
-      if (calm.matches) draw(0);
+      clearInterval(timer);
+      if (document.hidden || scene.matches) return;
+      if (board === undefined) board = painter(node);
+      board?.resize();
+      look();
+      timer = window.setInterval(look, 150);
+      if (!board) return;
+      if (calm.matches) still();
       else frame = requestAnimationFrame(loop);
     };
-    /* Bez ruchu tło stoi, ale kolor nadal zależy od sekcji. */
-    const onScroll = () => {
-      if (calm.matches) draw(0);
-    };
     const resize = () => {
-      node.width = node.clientWidth * ratio;
-      node.height = node.clientHeight * ratio;
-      gl.viewport(0, 0, node.width, node.height);
-      draw(performance.now());
+      if (!board || scene.matches) return;
+      board.resize();
+      board.paint(tint, calm.matches ? 4 : performance.now() / 1000, calm.matches ? 0 : scrollY * 0.08);
+    };
+    /* System zabrał płótno: dalej świeci tło z CSS. */
+    const lost = () => {
+      board = null;
+      cancelAnimationFrame(frame);
     };
 
     const sizes = new ResizeObserver(resize);
     sizes.observe(node);
     document.addEventListener("visibilitychange", run);
-    addEventListener("scroll", onScroll, { passive: true });
+    node.addEventListener("webglcontextlost", lost);
+    scene.addEventListener("change", run);
     calm.addEventListener("change", run);
-    resize();
     run();
     return () => {
       cancelAnimationFrame(frame);
+      clearInterval(timer);
       sizes.disconnect();
       document.removeEventListener("visibilitychange", run);
-      removeEventListener("scroll", onScroll);
+      node.removeEventListener("webglcontextlost", lost);
+      scene.removeEventListener("change", run);
       calm.removeEventListener("change", run);
     };
   }, []);

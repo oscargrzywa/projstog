@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
+import { AREA_LIGHT } from "@/content/scene-colors";
 import { ServiceDemo } from "@/components/ServiceDemo";
 import { SITE } from "@/content/site";
 import { OFFER_CATEGORY_PAGE } from "@/content/pages/offer";
@@ -140,6 +141,7 @@ export default async function ServiceCategoryPage({
         ]}
         title={tidy(category.title)}
         lead={<p>{category.lead}</p>}
+        light={AREA_LIGHT[category.slug]}
       />
 
       {/* ------------------------------------------------------- usługi */}

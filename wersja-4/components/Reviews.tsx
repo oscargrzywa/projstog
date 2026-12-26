@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { Voices } from "@/components/Voices";
+import { PAGE_LIGHT } from "@/content/scene-colors";
 import { getDictionary } from "@/content/dictionary";
 import { GOOGLE_RATING, REVIEWS, type Review } from "@/content/reviews";
 import { SITE } from "@/content/site";
@@ -34,7 +35,7 @@ export function Reviews({ locale }: { locale: Locale }) {
   const score = GOOGLE_RATING.score.toLocaleString(locale === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 1 });
 
   return (
-    <section className="overflow-clip py-20 lg:py-32">
+    <section data-light={PAGE_LIGHT.river} className="overflow-clip py-20 lg:py-32">
       <div className="wrap mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 lg:mb-16">
         <h2 className="text-7xl">{t.heading}</h2>
         <a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-5">

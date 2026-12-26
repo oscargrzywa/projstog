@@ -454,8 +454,31 @@ p {
   opacity: 1;
 }
 
+/* Światło telefonu, zanim ruszy WebGL i gdy go nie ma (components/Circuit). */
+@property --light {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0b5a37;
+}
+
+.circuit {
+  background: radial-gradient(150% 95% at 62% 44%, var(--light) 12%, #04090a) var(--color-obsydian);
+  transition: --light 700ms linear;
+}
+
+/* Znika dopiero wtedy, gdy scena zdąży się pokazać. */
 :root[data-stage="live"] .circuit {
-  display: none;
+  visibility: hidden;
+  transition: visibility 0s 900ms;
+}
+
+/* Na barwnym tle szary tekst musi być jaśniejszy. */
+@media (max-width: 63.99rem) {
+  :root {
+    --color-lichen: #cbd9d6;
+    --color-bone-70: rgb(238 245 244 / 0.88);
+    --color-bone-45: rgb(238 245 244 / 0.72);
+  }
 }
 
 /* „Kopiuj" podmienia się na „Skopiowano" bez zmiany szerokości przycisku. */
