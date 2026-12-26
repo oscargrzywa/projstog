@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Szkło — jeden materiał dla całej strony, ten sam co w znaku <P/>
+
+   .glass        ciemna tafla: panele przykładów, formularz, karta z danymi
+   .glass--milk  ta sama tafla z mlecznego szkła (Profit Site)
+   .glass-pane   szyba wokół kadru strony klienta
+   .glass-chip   mała soczewka: opcje, filtry, wiadomości
+
+   Przez szkło widać ścieżki sceny. Bez `backdrop-filter`: rozmycie dużej
+   powierzchni nad ruszającą się sceną psuje płynność. Grubość robi szlif
+   (jaśniejszy pas wzdłuż krawędzi) i nierówny blask na brzegu.
+   Kolory biorą się z tokenów, więc na podstronie realizacji szkło świeci
+   barwą klienta (`.client-tone`).
+   ========================================================================== */
+
+.glass,
+.glass-pane,
+.company-card {
+  --rim: linear-gradient(
+    128deg,
+    var(--color-voltage) 0%,
+    #d3ffd1 7%,
+    var(--color-signal) 20%,
+    color-mix(in oklab, var(--color-signal) 30%, transparent) 40%,
+    rgb(238 245 244 / 0.16) 62%,
+    #dff3ee 88%,
+    #48605c 100%
+  );
+}
+
+.glass,
+.glass-pane {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    linear-gradient(165deg, rgb(238 245 244 / 0.09), transparent 42%),
+    rgb(5 9 11 / 0.68);
+}
+
+.glass {
+  --bevel: 0.5rem;
+
+  box-shadow:
+    inset 0 0 0 var(--bevel) rgb(238 245 244 / 0.03),
+    inset 0 0 0 calc(var(--bevel) + 1px) rgb(238 245 244 / 0.07),
+    inset 0 1.5rem 1.75rem -1.5rem rgb(238 245 244 / 0.32),
+    inset 0 -3rem 3.5rem -3rem color-mix(in oklab, var(--color-voltage) 45%, transparent),
+    0 2.5rem 4rem -2rem rgb(0 0 0 / 0.7);
+}
+
+/* Krawędź: zieleń z lewej u góry, biel z prawej u dołu. */
+.glass::before,
+.glass-pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--rim);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Świetlówki ze sceny odbite w szkle. Przesuwają się razem z przewijaniem,
+   jak prawdziwe odbicie. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0 -30% 0 0;
+  z-index: -1;
+  background: linear-gradient(
+    102deg,
+    transparent 60%,
+    var(--color-voltage) 60.1% 60.7%,
+    transparent 60.8% 70%,
+    #e9fff4 70.1% 70.5%,
+    transparent 70.6%
+  );
+  /* Gaśnie, zanim dojdzie do tekstu. */
+  mask-image: linear-gradient(to bottom, #000, transparent 5.5rem);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Na telefonie tekst sięga prawego rogu, więc smugi by na niego wchodziły. */
+@media (max-width: 39.99rem) {
+  .glass::after {
+    display: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .glass::after {
+      animation: glass-pass linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes glass-pass {
+  from {
+    transform: translateX(16%);
+  }
+  to {
+    transform: translateX(-26%);
+  }
+}
+
+/* --- Mleczne szkło -------------------------------------------------------- */
+
+.glass--milk {
+  --bevel: 0.625rem;
+
+  background: linear-gradient(155deg, #fff, var(--color-bone) 46%, #cfe2d9);
+  box-shadow:
+    inset 0 0 0 var(--bevel) rgb(255 255 255 / 0.5),
+    inset 0 0 0 calc(var(--bevel) + 1px) rgb(5 9 11 / 0.07),
+    inset 0 -4rem 5rem -4rem color-mix(in oklab, var(--color-voltage) 55%, transparent),
+    0 2.5rem 4rem -2rem rgb(0 0 0 / 0.7);
+}
+
+.glass--milk::after {
+  background: linear-gradient(
+    102deg,
+    transparent 60%,
+    var(--color-voltage) 60.1% 60.7%,
+    transparent 60.8% 70%,
+    #fff 70.1% 71.4%,
+    transparent 71.5%
+  );
+}
+
+/* --- Szyba wokół kadru ---------------------------------------------------- */
+
+.glass-pane {
+  --pane: clamp(0.375rem, 0.8vw, 0.75rem);
+
+  display: block;
+  padding: var(--pane);
+  border-radius: 1.375rem;
+  background:
+    linear-gradient(128deg, rgb(238 245 244 / 0.3), rgb(238 245 244 / 0.1) 30% 70%, rgb(238 245 244 / 0.3)),
+    rgb(5 9 11 / 0.3);
+  box-shadow: 0 2.5rem 4rem -2rem rgb(0 0 0 / 0.7);
+}
+
+.glass-pane > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(1.375rem - var(--pane));
+}
+
+/* Skośne światło przechodzi po szybie, to samo co w przyciskach. */
+.glass-pane::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(
+    to right,
+    rgb(255 255 255 / 0.5) 0.375rem,
+    transparent 0.375rem 1rem,
+    rgb(255 255 255 / 0.22) 1rem
+  );
+  transform: translateX(-130%) skewX(-14deg);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover .glass-pane::after {
+    transform: translateX(250%) skewX(-14deg);
+    transition: transform 900ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+}
+
+/* --- Mała soczewka -------------------------------------------------------- */
+
+.glass-chip {
+  position: relative;
+  background-color: rgb(238 245 244 / 0.09);
+}
+
+/* Blask na osobnej warstwie: cień samego przycisku należy do hovera `.fill`. */
+.glass-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1.5px 1px -0.5px rgb(255 255 255 / 0.5),
+    inset 0 0.75rem 0.75rem -0.75rem rgb(255 255 255 / 0.3),
+    inset 0 -0.625rem 0.75rem -0.625rem rgb(255 255 255 / 0.16);
+  pointer-events: none;
+}
+
+/* Pełne przyciski: blask z góry, cień od spodu, jak kropki w znaku. */
+.btn,
+.nav-cta {
+  position: relative;
+}
+
+.btn::after,
+.nav-cta::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1.5px 1px -0.5px rgb(255 255 255 / 0.7),
+    inset 0 0.75rem 0.75rem -0.75rem rgb(255 255 255 / 0.55),
+    inset 0 -0.875rem 0.875rem -0.75rem rgb(3 60 34 / 0.45);
+  pointer-events: none;
+}
+
+/* Pole wycięte w szkle. */
+.glass-well {
+  background-color: rgb(5 9 11 / 0.55);
+  box-shadow:
+    inset 0 0.25rem 0.625rem rgb(0 0 0 / 0.55),
+    0 1px 0 rgb(238 245 244 / 0.12);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass:not(.glass--milk),
+  .glass-pane {
+    background: var(--color-basalt);
+  }
+
+  .glass::after {
+    display: none;
+  }
+}

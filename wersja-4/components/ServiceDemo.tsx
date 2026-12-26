@@ -29,7 +29,7 @@ function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" | "booking" }> }) 
       return (
         <ul className="chat">
           {demo.lines.map((line) => (
-            <li key={line.text} data-from={line.from}>
+            <li key={line.text} data-from={line.from} className="glass-chip">
               <span className="chat__text">{tidy(line.text)}</span>
               {line.from === "firm" && (
                 <span className="chat__dots" aria-hidden="true">
@@ -50,7 +50,7 @@ function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" | "booking" }> }) 
               <strong>{column.title}</strong>
               <ul>
                 {column.cards.map((card) => (
-                  <li key={card}>{tidy(card)}</li>
+                  <li key={card} className="glass-chip">{tidy(card)}</li>
                 ))}
               </ul>
             </div>
@@ -60,7 +60,7 @@ function Scene({ demo }: { demo: Exclude<Demo, { kind: "work" | "booking" }> }) 
     case "search":
       return (
         <div className="search">
-          <p className="search__query">
+          <p className="search__query glass-well">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M13.5 13.5L18 18M15 8.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" />
             </svg>
@@ -148,7 +148,7 @@ export async function ServiceDemo({ locale, service }: { locale: Locale; service
           </Link>
         }
       >
-        <div className="demo__shot">
+        <div className="demo__shot glass-pane">
           <Image
             src={study.cover.src}
             alt={study.cover.alt}
@@ -164,14 +164,14 @@ export async function ServiceDemo({ locale, service }: { locale: Locale; service
   /* Rezerwację klika się samemu, więc nic się w niej nie odgrywa. */
   if (demo.kind === "booking") {
     return (
-      <figure className="demo">
+      <figure className="demo glass">
         <figcaption>{demo.caption}</figcaption>
         <BookingDemo demo={demo} />
       </figure>
     );
   }
   return (
-    <DemoPlayer kind={demo.kind} className="demo" replay={REPLAY[locale]} caption={demo.caption}>
+    <DemoPlayer kind={demo.kind} className="demo glass" replay={REPLAY[locale]} caption={demo.caption}>
       <Scene demo={demo} />
     </DemoPlayer>
   );

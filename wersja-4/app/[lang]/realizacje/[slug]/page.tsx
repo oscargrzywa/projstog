@@ -139,15 +139,16 @@ export default async function CaseStudyPage({
           <div className="wrap pt-8">
             {/* Jedyny obraz z `preload` na stronie — kandydat LCP. */}
             <CaseImage slug={study.slug}>
-            <Image
-              src={study.cover.src}
-              alt={study.cover.alt}
-              width={study.cover.width}
-              height={study.cover.height}
-              preload
-              sizes="(min-width: 100rem) 96rem, 94vw"
-              className="h-auto w-full rounded-2xl"
-            />
+              <span className="glass-pane">
+                <Image
+                  src={study.cover.src}
+                  alt={study.cover.alt}
+                  width={study.cover.width}
+                  height={study.cover.height}
+                  preload
+                  sizes="(min-width: 100rem) 96rem, 94vw"
+                />
+              </span>
             </CaseImage>
           </div>
         )}

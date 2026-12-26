@@ -11,7 +11,7 @@ export function Profit({ locale, full = false, more }: { locale: Locale; full?: 
 
   return (
     <section id="profit-site" className="wrap scroll-mt-24 py-12 lg:py-24">
-      <div className="rounded-[1.75rem] bg-bone px-6 py-10 text-obsydian sm:p-12 lg:p-16 [&_:focus-visible]:outline-obsydian">
+      <div className="glass glass--milk rounded-[1.75rem] px-6 py-10 text-obsydian sm:p-12 lg:p-16 [&_:focus-visible]:outline-obsydian">
         <div className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[3fr_2fr]">
           <h2 className="text-[clamp(3.5rem,9.4vw,11rem)] leading-[0.9] sm:whitespace-nowrap tracking-[-0.045em]">{profit.name}</h2>
           <p className="max-w-[20ch] text-3xl leading-tight font-medium lg:pb-3">{tidy(profit.tagline)}</p>

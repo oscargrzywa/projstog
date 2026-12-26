@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 
 import "../globals.css";
+import "../glass.css";
 
 import { Nav } from "@/components/Nav";
 import { Circuit } from "@/components/Circuit";

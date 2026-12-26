@@ -22,6 +22,7 @@ import { Logo } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
+import { NavLens } from "./NavLens";
 import { NavScroll } from "./NavScroll";
 import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
@@ -47,6 +48,7 @@ export async function Nav({ locale }: { locale: Locale }) {
     <>
       <header className="site-nav" data-scrolled="false" data-hidden="false" data-menu-open="false">
         <NavScroll />
+        <NavLens />
 
         <div className="site-nav__bar">
           <div className="site-nav__brand">

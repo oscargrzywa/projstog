@@ -46,7 +46,7 @@ export function WorkTile({
     <Link href={item.href} className="work-tile group">
       {item.cover && (
         <CaseImage slug={item.slug}>
-          <span className="work-tile__frame">
+          <span className="glass-pane">
             <Image
               src={item.cover.src}
               alt={item.cover.alt}

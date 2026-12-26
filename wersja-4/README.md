@@ -25,6 +25,8 @@ Kamera przelatuje przez znak do realizacji, a światło przyjmuje kolor klienta.
 | Przykłady przy usługach i ich animacje | `content/demos.ts`, `components/ServiceDemo.tsx`, `demo-timelines.ts` |
 | Hover przycisków: `.fill` w `app/globals.css`, pozycja kursora | `components/ButtonLight.tsx` |
 | Dane do faktury | `components/CompanyCard.tsx` |
+| Szkło: panele, ramy kadrów, opcje, blask przycisków | `app/glass.css` |
+| Załamanie obrazu na brzegu menu | `components/NavLens.tsx` |
 | Tło: ścieżki układu z impulsami | `components/stage/circuit.ts`, `Circuit.tsx` |
 
 Scena czyta wszystko z DOM-u: `[data-mark]` to miejsce na znak, `[data-tint]`

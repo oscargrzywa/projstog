@@ -165,7 +165,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
                         <button
                           type="button"
                           aria-pressed={picked.includes(item.id)}
-                          className="pick"
+                          className="pick glass-chip"
                           onClick={() => (picked.includes(item.id) ? remove(item.id) : add(item.id))}
                         >
                           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -183,7 +183,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
         })}
       </div>
 
-      <div className="panel">
+      <div className="panel glass">
         {status === "sent" ? (
           <div role="status">
             <h3 ref={sentHeading} tabIndex={-1} className="text-5xl outline-none">
@@ -231,6 +231,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
               <div className="field field--wide">
                 <label htmlFor={`${uid}-name`}>{t.fields.name.label}</label>
                 <input
+                  className="glass-well"
                   {...describe("name")}
                   type="text"
                   required
@@ -244,6 +245,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
               <div className="field">
                 <label htmlFor={`${uid}-phone`}>{t.fields.phone.label}</label>
                 <input
+                  className="glass-well"
                   {...describe("phone")}
                   type="tel"
                   autoComplete="tel"
@@ -256,6 +258,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
               <div className="field">
                 <label htmlFor={`${uid}-email`}>{t.fields.email.label}</label>
                 <input
+                  className="glass-well"
                   {...describe("email")}
                   type="email"
                   autoComplete="email"
@@ -269,6 +272,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
               <div className="field field--wide">
                 <label htmlFor={`${uid}-message`}>{t.fields.message.label}</label>
                 <textarea
+                  className="glass-well"
                   id={`${uid}-message`}
                   rows={2}
                   maxLength={MESSAGE_MAX}

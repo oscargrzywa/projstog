@@ -29,12 +29,12 @@ export function BookingDemo({ demo }: { demo: Extract<Demo, { kind: "booking" }>
                 checked={row.value === option}
                 onChange={() => row.set(option)}
               />
-              <span>{option}</span>
+              <span className="glass-chip">{option}</span>
             </label>
           ))}
         </fieldset>
       ))}
-      <p role="status" data-done={(day && hour) || undefined}>
+      <p role="status" className="glass-chip" data-done={(day && hour) || undefined}>
         {day && hour ? `${demo.done} ${day.toLowerCase()}, ${hour}` : demo.empty}
       </p>
     </div>

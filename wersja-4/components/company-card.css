@@ -19,17 +19,6 @@
 }
 
 .company-card {
-  --edge: linear-gradient(
-    128deg,
-    var(--color-voltage) 0%,
-    #b9ffb5 9%,
-    var(--color-signal) 24%,
-    #12281f 46%,
-    #1c2d2c 62%,
-    #dff3ee 82%,
-    #48605c 100%
-  );
-
   position: relative;
   border-radius: 1.75rem;
 }
@@ -40,9 +29,11 @@
   padding: clamp(1.5rem, 2.6vw, 2.75rem);
   border: 2px solid transparent;
   border-radius: inherit;
+  /* Tu szkło jest pełne, bo z tyłu ma drugą warstwę, a nie scenę. */
   background:
     linear-gradient(140deg, #0a1a14, var(--color-obsydian) 58%) padding-box,
-    var(--edge) border-box;
+    var(--rim) border-box,
+    #1c2d2c border-box;
 }
 
 /* Świetlówki ze sceny, widziane przez szkło. Trzymają się prawego górnego
@@ -119,7 +110,6 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 999px;
-  background-color: var(--color-bone-12);
   color: var(--color-bone);
   cursor: pointer;
 }
