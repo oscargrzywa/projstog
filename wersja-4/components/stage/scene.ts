@@ -159,7 +159,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
           vec2 glow = circuit();
           vec2 d = (vec2(vAt.x, uSize.y - vAt.y) / uSize - uLight) * vec2(uAspect, 1.35);
           float light = 0.35 + 0.65 * exp(-dot(d, d) * 1.6);
-          vec3 hot = uTint * 2.2 + vec3(0.05, 0.16, 0.08);
+          /* Impuls to jaśniejszy odcień światła, bez prześwietlenia. */
+          vec3 hot = uTint * min(3.7, 1.0 / max(uTint.r, max(uTint.g, uTint.b))) + 0.04;
           gl_FragColor = vec4((uTint * 0.55 + vec3(0.002, 0.006, 0.005)) * glow.x * light + hot * glow.y, 1.0);
           #include <colorspace_fragment>
         }`,
@@ -537,7 +538,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       next.set(tinted?.dataset.tint ?? HOME);
       const drift = 1 - Math.exp(-dt * 4);
       wall.uTint.value.lerp(next, drift);
-      const glow = place || tinted ? 0.85 : 0.4;
+      /* Podstrona realizacji świeci tak samo jak jej kadr na głównej. */
+      const glow = tinted ? 0.5 : place ? 0.85 : 0.4;
       wall.uGlow.value += (glow - wall.uGlow.value) * drift;
     }
 

@@ -87,7 +87,7 @@ export default async function HomePage({
           name,
           industry,
           cover,
-          tint: sceneColors(slug).light,
+          ...sceneColors(slug),
           href: publicPath(lang, ["realizacje", slug]),
         }))}
       />

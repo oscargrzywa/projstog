@@ -510,6 +510,20 @@ p {
   --edge: #8fa5a2;
 }
 
+/* Podstrona realizacji: zieleń marki zamienia się w kolor klienta (`--tone`
+   z content/scene-colors.ts), od przycisku po linki i obrys fokusu. */
+@supports (color: oklch(from red l c h)) {
+  .client-tone {
+    --color-voltage: oklch(from var(--tone) 0.74 max(c, 0.15) h);
+    --color-signal: oklch(from var(--tone) 0.5 max(c, 0.12) h);
+  }
+
+  .client-tone .btn {
+    background-color: var(--color-voltage);
+    --fill: var(--color-bone);
+  }
+}
+
 /* --- Pierwsze ujęcie --- */
 
 .hero__poster {

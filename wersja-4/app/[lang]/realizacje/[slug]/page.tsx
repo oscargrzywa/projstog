@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -99,6 +100,7 @@ export default async function CaseStudyPage({
         ("text" in block && block.text.includes(TODO_MARKER)) ||
         ("items" in block && block.items.some((i) => i.includes(TODO_MARKER)))
     );
+  const colors = sceneColors(study.slug);
 
   return (
     <>
@@ -110,9 +112,9 @@ export default async function CaseStudyPage({
         ])}
       />
 
-      <article>
+      <article className="client-tone" style={{ "--tone": colors.tone } as CSSProperties}>
         <PageHero
-          tint={sceneColors(study.slug).light}
+          tint={colors.light}
           crumbsLabel={copy.work.breadcrumbLabel}
           crumbs={[
             { label: copy.work.breadcrumbHome, href: publicPath(locale, []) },

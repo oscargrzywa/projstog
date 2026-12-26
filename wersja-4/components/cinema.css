@@ -7,7 +7,7 @@
 }
 
 .shot {
-  background-color: color-mix(in oklab, var(--tint) 34%, var(--color-obsydian));
+  background-color: var(--tone);
 }
 
 .shot__link {

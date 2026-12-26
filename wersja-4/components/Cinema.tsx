@@ -22,7 +22,7 @@ export function Cinema({
   open,
   all,
 }: {
-  items: (WorkItem & { tint: string })[];
+  items: (WorkItem & { tone: string; light: string })[];
   heading: string;
   open: string;
   all: { label: string; href: string };
@@ -86,8 +86,8 @@ export function Cinema({
             key={item.slug}
             className="shot"
             data-screen={item.cover?.src}
-            data-tint={item.tint}
-            style={{ "--tint": item.tint, "--word": Math.max(...item.name.split(" ").map((word) => word.length)) } as CSSProperties}
+            data-tint={item.light}
+            style={{ "--tone": item.tone, "--word": Math.max(...item.name.split(" ").map((word) => word.length)) } as CSSProperties}
           >
             <Link href={item.href} className="shot__link">
               {item.cover && (
