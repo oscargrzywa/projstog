@@ -23,6 +23,8 @@ Kamera przelatuje przez znak do realizacji, a światło przyjmuje kolor klienta.
 | Wybór usług i zapytanie | `components/Picker.tsx` |
 | Opinie | `components/Reviews.tsx`, `Voices.tsx` |
 | Przykłady przy usługach i ich animacje | `content/demos.ts`, `components/ServiceDemo.tsx`, `demo-timelines.ts` |
+| Hover przycisków: `.fill` w `app/globals.css`, pozycja kursora | `components/ButtonLight.tsx` |
+| Dane do faktury | `components/CompanyCard.tsx` |
 | Tło: ścieżki układu z impulsami | `components/stage/circuit.ts`, `Circuit.tsx` |
 
 Scena czyta wszystko z DOM-u: `[data-mark]` to miejsce na znak, `[data-tint]`

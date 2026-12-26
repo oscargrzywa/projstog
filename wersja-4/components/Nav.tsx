@@ -83,7 +83,7 @@ export async function Nav({ locale }: { locale: Locale }) {
           <div className="site-nav__actions">
             <LanguageSwitcher locale={locale} label={t.a11y.switchLanguage} />
 
-            <Link href={contactHref} className="nav-cta">
+            <Link href={contactHref} className="nav-cta fill">
               <span className="nav-cta__label">{t.nav.cta}</span>
               <svg
                 viewBox="0 0 16 16"
@@ -128,7 +128,7 @@ export async function Nav({ locale }: { locale: Locale }) {
                   <a href={`mailto:${SITE.email}`} className="menu__contact">
                     {SITE.email}
                   </a>
-                  <Link href={contactHref} className="nav-cta nav-cta--block">
+                  <Link href={contactHref} className="nav-cta nav-cta--block fill">
                     <span className="nav-cta__label">{t.nav.cta}</span>
                     <svg
                       viewBox="0 0 16 16"

@@ -104,16 +104,6 @@
   border: 1px solid #6d8285;
   border-radius: 50%;
   cursor: pointer;
-  transition:
-    background-color 200ms linear,
-    color 200ms linear;
-}
-
-@media (hover: hover) {
-  .voices__nav button:hover {
-    background-color: var(--color-bone);
-    color: var(--color-obsydian);
-  }
 }
 
 .voices__nav svg {

@@ -122,9 +122,6 @@
   background-color: var(--color-bone-12);
   color: var(--color-bone);
   cursor: pointer;
-  transition:
-    background-color 300ms var(--ease-out-quart),
-    color 300ms var(--ease-out-quart);
 }
 
 .company-card__copy:has([data-copied]) {
@@ -135,13 +132,6 @@
 .company-card__copy svg {
   width: 1.125rem;
   height: 1.125rem;
-}
-
-@media (hover: hover) {
-  .company-card__copy:hover {
-    background-color: var(--color-voltage);
-    color: var(--color-obsydian);
-  }
 }
 
 @media (min-width: 40rem) {

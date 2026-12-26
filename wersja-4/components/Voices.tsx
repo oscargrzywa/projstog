@@ -204,12 +204,12 @@ export function Voices({ labels, children }: { labels: Labels; children: ReactNo
         {children}
       </ul>
       <div className="voices__nav">
-        <button type="button" aria-label={labels.previous} onClick={() => move.current(-1)}>
+        <button type="button" className="fill" aria-label={labels.previous} onClick={() => move.current(-1)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M14.5 5.5L8 12l6.5 6.5" />
           </svg>
         </button>
-        <button type="button" aria-label={labels.next} onClick={() => move.current(1)}>
+        <button type="button" className="fill" aria-label={labels.next} onClick={() => move.current(1)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9.5 5.5L16 12l-6.5 6.5" />
           </svg>

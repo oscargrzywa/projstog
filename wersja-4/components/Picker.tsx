@@ -300,7 +300,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
                 </div>
                 {error("consent")}
               </div>
-              <button type="submit" disabled={status === "sending"} className="btn btn--live field--wide">
+              <button type="submit" disabled={status === "sending"} className="btn btn--live fill field--wide">
                 {status === "sending" ? t.submitting : t.submit}
               </button>
               <p role="status" aria-live="polite" className="field--wide font-semibold empty:hidden">

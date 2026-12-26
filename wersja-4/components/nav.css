@@ -394,13 +394,10 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
 }
 
 /* --- CTA ------------------------------------------------------------------
-   Kapsuła signal, na hover voltage wlewa się od dołu z zaokrąglonym
-   czołem fali, które prostuje się w miarę napełniania. */
+   Kapsuła signal. Hover jest wspólny dla wszystkich przycisków (`.fill`
+   w app/globals.css), tu dochodzi tylko obrót strzałki. */
 
 .nav-cta {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
   display: none;
   align-items: center;
   gap: 0.5rem;
@@ -413,8 +410,14 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
   letter-spacing: 0.012em;
   white-space: nowrap;
   color: var(--color-bone);
+}
+
+.site-nav .nav-cta {
   transition:
-    color 350ms var(--ease-out-quart),
+    color 200ms var(--ease-out-quart),
+    transform 260ms var(--ease-out-quart),
+    box-shadow 260ms var(--ease-out-quart),
+    scale 150ms var(--ease-out-quart),
     height var(--nav-dur) var(--ease-out-expo);
 }
 
@@ -426,30 +429,6 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
 
 .site-nav[data-scrolled="true"]:not([data-menu-open="true"]) .site-nav__actions > .nav-cta {
   height: 2.625rem;
-}
-
-.nav-cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--color-voltage);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  transform: translateY(101%);
-  transition:
-    transform 650ms var(--ease-out-expo),
-    border-radius 650ms var(--ease-out-expo);
-}
-
-.nav-cta:hover,
-.nav-cta:focus-visible {
-  color: var(--color-obsydian);
-}
-
-.nav-cta:hover::before,
-.nav-cta:focus-visible::before {
-  transform: none;
-  border-radius: 0;
 }
 
 .nav-cta__arrow {
@@ -464,20 +443,7 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
   rotate: 45deg;
 }
 
-/* Przy ograniczonym ruchu: sama zmiana koloru, bez fali i obrotu. */
 @media (prefers-reduced-motion: reduce) {
-  .nav-cta::before {
-    transform: none;
-    border-radius: 0;
-    opacity: 0;
-    transition: opacity 200ms linear;
-  }
-
-  .nav-cta:hover::before,
-  .nav-cta:focus-visible::before {
-    opacity: 1;
-  }
-
   .nav-cta:hover .nav-cta__arrow,
   .nav-cta:focus-visible .nav-cta__arrow {
     rotate: none;

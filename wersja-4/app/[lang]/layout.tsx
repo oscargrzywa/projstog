@@ -7,6 +7,7 @@ import "../globals.css";
 import { Nav } from "@/components/Nav";
 import { Circuit } from "@/components/Circuit";
 import { Stage } from "@/components/Stage";
+import { ButtonLight } from "@/components/ButtonLight";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -64,6 +65,7 @@ export default async function RootLayout({
 
         <Circuit />
         <Stage />
+        <ButtonLight />
         <Nav locale={locale} />
 
         {/* Nawigacja w App Routerze jest transition, więc ViewTransition

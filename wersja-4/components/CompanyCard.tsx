@@ -87,7 +87,7 @@ export function CompanyCard({ locale }: { locale: Locale }) {
                       label={item.label}
                       copyLabel={copy.copyLabel}
                       copiedLabel={copy.copiedLabel}
-                      className="company-card__copy"
+                      className="company-card__copy fill"
                     />
                   </dd>
                 </div>
