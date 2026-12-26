@@ -433,15 +433,6 @@ p {
   letter-spacing: -0.02em;
   line-height: 1;
   white-space: nowrap;
-  text-decoration: underline transparent 0.05em;
-  text-underline-offset: 0.12em;
-  transition: text-decoration-color 300ms var(--ease-out-quart);
-}
-
-@media (hover: hover) {
-  .cta-phone:hover {
-    text-decoration-color: currentColor;
-  }
 }
 
 /* ==========================================================================
@@ -492,12 +483,28 @@ p {
   transform: none;
 }
 
-.mark-slot {
+.mark-slot:not(:has(img)) {
+  display: none;
+}
+
+/* Tło obrazu przechodzi w tło strony. */
+.mark-slot img,
+.hero__poster {
+  mask-image: radial-gradient(58% 50% at 52% 46%, #000 52%, transparent);
+}
+
+.mark-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:root[data-stage="live"] .mark-slot img {
   display: none;
 }
 
 @media (min-width: 64rem) {
-  .mark-slot {
+  .mark-slot:not(:has(img)) {
     display: block;
   }
 }
@@ -527,13 +534,13 @@ p {
 .hero__poster {
   width: 100%;
   height: auto;
-  margin-bottom: -14vw;
-  mask-image: linear-gradient(#000 62%, transparent);
+  margin-block: 1.25rem -15vw;
 }
 
 .hero__text {
   position: relative;
-  padding: 0 var(--gutter) 3.5rem;
+  /* Te same krawędzie co menu i `.wrap`, także na szerokim ekranie. */
+  padding: 0 max(var(--gutter), (100% - 100rem) / 2) 3.5rem;
 }
 
 @media (min-width: 64rem) {

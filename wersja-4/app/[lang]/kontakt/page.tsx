@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CompanyCard } from "@/components/CompanyCard";
+import { CompanyMap } from "@/components/CompanyMap";
 import { JsonLd } from "@/components/JsonLd";
+import { PhoneLink } from "@/components/PhoneLink";
 import { Picker } from "@/components/Picker";
 import { serviceGroups } from "@/components/service-groups";
 import { listServiceCategories } from "@/lib/cms";
@@ -62,14 +64,9 @@ export default async function ContactPage({
 
       {/* Telefon i mail od razu, pod nimi wiadomość do ułożenia. */}
       <section className="wrap pt-6 pb-10">
-        <address className="mb-12 flex flex-wrap items-start justify-between gap-x-16 gap-y-7 not-italic lg:mb-16">
+        <address className="mb-14 grid justify-items-start gap-5 not-italic lg:mb-20">
           <div>
-            <a
-              href={`tel:${SITE.phoneRaw}`}
-              className="link hit font-display text-5xl whitespace-nowrap"
-            >
-              {SITE.phone}
-            </a>
+            <PhoneLink className="hit font-display text-5xl" />
             <p className="mt-2 text-lichen">{copy.hours}</p>
           </div>
           <a
@@ -84,6 +81,11 @@ export default async function ContactPage({
       </section>
 
       <CompanyCard locale={lang} />
+      <CompanyMap
+        copy={copy.map}
+        embedUrl={`https://maps.google.com/maps?cid=${SITE.mapsCid}&hl=${lang}&z=15&output=embed`}
+        mapsUrl={SITE.mapsUrl}
+      />
     </>
   );
 }

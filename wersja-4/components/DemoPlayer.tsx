@@ -81,6 +81,7 @@ export function DemoPlayer({
 
   return (
     <figure ref={figure} className={className}>
+      {children}
       <figcaption>
         <span>{caption}</span>
         {ready && (
@@ -91,7 +92,6 @@ export function DemoPlayer({
           </button>
         )}
       </figcaption>
-      {children}
     </figure>
   );
 }

@@ -345,21 +345,14 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
   }
 }
 
-/* Ikona słuchawki przy numerze. Zielona, lekko przygaszona — na hover
-   numeru rozjaśnia się razem z tekstem. */
+/* Ikona słuchawki przy numerze. Dzwoni, gdy numer się wybierze (phone-link.css). */
 .phone-icon {
   flex: none;
   width: 0.95rem;
   height: 0.95rem;
   color: var(--color-voltage);
-  transition: rotate 400ms var(--ease-out-expo);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a:hover > .phone-icon {
-    rotate: -12deg;
-  }
-}
 /* Przełącznik języka — małe kółko z linią włosową. */
 .lang-switch {
   position: relative;

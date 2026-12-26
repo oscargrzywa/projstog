@@ -78,6 +78,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
 
   const all = groups.flatMap((group) => group.items.map((item) => ({ ...item, service: group.service })));
   const chosen = picked.flatMap((id) => all.find((item) => item.id === id) ?? []);
+  const needs = new Intl.ListFormat(locale).format(chosen.map((item) => t.needs[item.id] ?? item.label));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -209,10 +210,13 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
           </div>
         ) : (
           <form onSubmit={submit} noValidate>
-            <h3 className="text-4xl">{t.heading}</h3>
-            <p className="panel__picked" aria-live="polite">
-              {chosen.length === 0 ? t.empty : chosen.map((block) => block.label).join(", ")}
-            </p>
+            <div aria-live="polite" className="need" data-long={chosen.length > 3 || undefined}>
+              <h3>
+                {t.heading}
+                {needs ? <span> {tidy(needs)}.</span> : "…"}
+              </h3>
+              {!needs && <p>{t.empty}</p>}
+            </div>
 
             <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
               <label htmlFor={`${uid}-hp`}>Nazwa firmy (nie wypełniaj)</label>
@@ -227,62 +231,60 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
               />
             </div>
 
-            <div className="fields">
-              <div className="field field--wide">
-                <label htmlFor={`${uid}-name`}>{t.fields.name.label}</label>
-                <input
-                  className="glass-well"
-                  {...describe("name")}
-                  type="text"
-                  required
-                  autoComplete="name"
-                  maxLength={FIELD_LIMITS.name.max}
-                  value={values.name}
-                  onChange={(e) => edit("name", e.target.value)}
-                />
-                {error("name")}
-              </div>
-              <div className="field">
-                <label htmlFor={`${uid}-phone`}>{t.fields.phone.label}</label>
-                <input
-                  className="glass-well"
-                  {...describe("phone")}
-                  type="tel"
-                  autoComplete="tel"
-                  maxLength={FIELD_LIMITS.phone.max}
-                  value={values.phone}
-                  onChange={(e) => edit("phone", e.target.value)}
-                />
-                {error("phone")}
-              </div>
-              <div className="field">
-                <label htmlFor={`${uid}-email`}>{t.fields.email.label}</label>
-                <input
-                  className="glass-well"
-                  {...describe("email")}
-                  type="email"
-                  autoComplete="email"
-                  maxLength={FIELD_LIMITS.email.max}
-                  value={values.email}
-                  onChange={(e) => edit("email", e.target.value)}
-                />
-                {error("email")}
-              </div>
-              <p className="field--wide -mt-2 text-sm">{t.eitherHint}</p>
-              <div className="field field--wide">
-                <label htmlFor={`${uid}-message`}>{t.fields.message.label}</label>
-                <textarea
-                  className="glass-well"
-                  id={`${uid}-message`}
-                  rows={2}
-                  maxLength={MESSAGE_MAX}
-                  value={values.message}
-                  placeholder={t.fields.message.placeholder}
-                  onChange={(e) => edit("message", e.target.value)}
-                />
-              </div>
-              <div className="field--wide">
-                <div className="flex gap-3">
+            <div className="field">
+              <label htmlFor={`${uid}-name`}>{t.fields.name.label}</label>
+              <input
+                {...describe("name")}
+                type="text"
+                required
+                autoComplete="name"
+                maxLength={FIELD_LIMITS.name.max}
+                value={values.name}
+                onChange={(e) => edit("name", e.target.value)}
+              />
+              {error("name")}
+            </div>
+            <div className="field">
+              <label htmlFor={`${uid}-phone`}>{t.fields.phone.label}</label>
+              <input
+                {...describe("phone")}
+                type="tel"
+                autoComplete="tel"
+                maxLength={FIELD_LIMITS.phone.max}
+                value={values.phone}
+                onChange={(e) => edit("phone", e.target.value)}
+              />
+              {error("phone")}
+            </div>
+            <div className="field">
+              <label htmlFor={`${uid}-email`}>{t.fields.email.label}</label>
+              <input
+                {...describe("email")}
+                type="email"
+                autoComplete="email"
+                maxLength={FIELD_LIMITS.email.max}
+                value={values.email}
+                onChange={(e) => edit("email", e.target.value)}
+              />
+              {error("email")}
+            </div>
+            <div className="field">
+              <label htmlFor={`${uid}-message`}>
+                {t.fields.message.label} <small>{t.fields.message.optional}</small>
+              </label>
+              <textarea
+                id={`${uid}-message`}
+                rows={2}
+                maxLength={MESSAGE_MAX}
+                value={values.message}
+                placeholder={t.fields.message.placeholder}
+                onChange={(e) => edit("message", e.target.value)}
+              />
+            </div>
+
+            <div className="send">
+              <div>
+                <div className="consent">
                   <input
                     {...describe("consent")}
                     type="checkbox"
@@ -292,9 +294,8 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
                       setConsent(e.target.checked);
                       setErrors((prev) => ({ ...prev, consent: undefined }));
                     }}
-                    className="mt-0.5 size-6 shrink-0 accent-voltage"
                   />
-                  <label htmlFor={`${uid}-consent`} className="text-xs leading-normal">
+                  <label htmlFor={`${uid}-consent`}>
                     {t.consent.before}
                     <Link href={publicPath(locale, ["polityka-prywatnosci"])} className="underline">
                       {t.consent.linkText}
@@ -304,13 +305,13 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
                 </div>
                 {error("consent")}
               </div>
-              <button type="submit" disabled={status === "sending"} className="btn btn--live fill field--wide">
+              <button type="submit" disabled={status === "sending"} className="btn btn--live fill">
                 {status === "sending" ? t.submitting : t.submit}
               </button>
-              <p role="status" aria-live="polite" className="field--wide font-semibold empty:hidden">
-                {failure}
-              </p>
             </div>
+            <p role="status" aria-live="polite" className="mt-5 font-semibold empty:hidden">
+              {failure}
+            </p>
           </form>
         )}
       </div>

@@ -24,6 +24,7 @@ import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
 import { NavLens } from "./NavLens";
 import { NavScroll } from "./NavScroll";
+import { PhoneLink } from "./PhoneLink";
 import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
 import { listPosts } from "@/lib/cms";
@@ -62,10 +63,9 @@ export async function Nav({ locale }: { locale: Locale }) {
 
             {/* Status przy znaku, nie przy CTA — prawa kolumna musi być
                 wąska, żeby linki mogły stać na środku paska. */}
-            <a href={`tel:${SITE.phoneRaw}`} className="site-nav__phone">
+            <PhoneLink className="site-nav__phone">
               <PhoneIcon />
-              {SITE.phone}
-            </a>
+            </PhoneLink>
           </div>
 
           <nav aria-label={t.a11y.mainNav} className="site-nav__links">

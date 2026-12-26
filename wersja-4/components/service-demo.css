@@ -1,13 +1,5 @@
-/* Przykłady przy usługach (components/ServiceDemo). Ciemny ekran, kość = klient
-   albo stan, zieleń = to, co robi za Ciebie system. */
-
-.demo {
-  display: flex;
-  min-height: 24rem;
-  flex-direction: column;
-  padding: clamp(1.25rem, 2.6vw, 2.5rem);
-  border-radius: 1.75rem;
-}
+/* Scenki przy usługach (components/ServiceDemo). Kość = klient albo stan,
+   zieleń = to, co robi za Ciebie system. Podpis stoi pod scenką. */
 
 .demo > figcaption {
   display: flex;
@@ -15,12 +7,16 @@
   justify-content: space-between;
   gap: 1rem;
   min-height: 1.75rem;
-  margin-bottom: 2rem;
+  margin-top: 1rem;
   color: var(--color-lichen);
 }
 
-.demo > :not(figcaption) {
-  margin-block: auto;
+.demo__scene {
+  display: grid;
+  align-items: center;
+  min-height: 24rem;
+  padding: clamp(1.375rem, 3vw, 3rem);
+  border-radius: 1.75rem;
 }
 
 .demo__replay {
@@ -46,99 +42,315 @@
   font-weight: 600;
 }
 
-.demo--work {
-  min-height: 0;
-  padding: 0;
-  background: none;
+/* Projekt strony: siatka, na której składają się części zrzutu. */
+.demo__stage {
+  --pane: clamp(0.375rem, 1.1vw, 1.125rem);
+
+  position: relative;
 }
 
-.demo--work > figcaption {
-  order: 1;
-  margin: 1rem 0 0;
-}
-
-/* Pod zrzutem siatka projektu, na której strona się „buduje". */
 .demo__shot {
-  background:
-    linear-gradient(var(--color-bone-12) 1px, transparent 1px) 0 0 / 100% 12.5%,
-    linear-gradient(90deg, var(--color-bone-12) 1px, transparent 1px) 0 0 / 8.333% 100%,
-    var(--color-basalt);
+  background-color: #04110d;
 }
 
-.demo__scan {
+.demo__pieces {
+  position: absolute;
+  inset: var(--pane);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.demo__pieces::before {
+  content: "";
   position: absolute;
   inset: 0;
-  border-bottom: 2px solid var(--color-voltage);
+  border: 1px solid rgb(238 245 244 / 0.4);
+  border-radius: 0.375rem;
+  background:
+    linear-gradient(rgb(238 245 244 / 0.16) 1px, transparent 1px) 0 0 / 100% 12.5%,
+    linear-gradient(90deg, rgb(238 245 244 / 0.16) 1px, transparent 1px) 0 0 / 8.333% 100%,
+    rgb(8 40 29 / 0.92);
+}
+
+.demo__pieces img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Zrzut strony klienta: podgląd, a nie pełny ekran. */
+.demo--work {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+}
+
+/* --- Strona w telefonie --------------------------------------------------- */
+
+.site {
+  display: grid;
+  gap: 2rem;
+}
+
+.site__steps {
+  display: grid;
+  gap: 1rem;
+}
+
+.site__steps strong {
+  display: block;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.site__steps span {
+  color: var(--color-bone-70);
+}
+
+.phone {
+  zoom: 0.68;
+  transform: perspective(1100px) rotateX(4deg) rotateY(-16deg);
+  transform-style: preserve-3d;
+  width: 17rem;
+  height: 30rem;
+  margin-inline: auto;
+  padding: 0.5rem;
+  border-radius: 2.5rem;
+  background: linear-gradient(120deg, #40524c, #0b1210 18% 80%, #33433e);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.55),
+    0 2.5rem 3rem -1rem rgb(0 0 0 / 0.6);
+}
+
+.phone__screen {
+  position: relative;
+  overflow: clip;
+  height: 100%;
+  border-radius: 2rem;
+  background-color: #f6fbf9;
+  color: var(--color-obsydian);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.page {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1.375rem 1rem 4.5rem;
+}
+
+.page__brand {
+  font-weight: 700;
+}
+
+.page__title {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.page ul {
+  margin-block: 0.5rem;
+}
+
+.page li {
+  padding-block: 0.625rem;
+  border-top: 1px solid rgb(5 9 11 / 0.14);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.page__quote {
+  height: 4.25rem;
+  border-radius: 0.875rem 0.875rem 0.875rem 0;
+  background:
+    linear-gradient(#b7cdc4, #b7cdc4) 0.875rem 1rem / 78% 0.4375rem no-repeat,
+    linear-gradient(#b7cdc4, #b7cdc4) 0.875rem 1.875rem / 64% 0.4375rem no-repeat,
+    linear-gradient(#b7cdc4, #b7cdc4) 0.875rem 2.75rem / 40% 0.4375rem no-repeat,
+    #e3eee9;
+}
+
+.gate {
+  display: block;
+  width: 100%;
+  border-radius: 0.875rem;
+}
+
+.gate__wing {
+  transform: translateX(-76px);
+}
+
+.phone__call {
+  position: absolute;
+  right: 1rem;
+  bottom: 1.125rem;
+  left: 1rem;
+  padding: 0.75rem;
+  border-radius: 999px;
+  background-color: var(--color-voltage);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.phone__dial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background-color: var(--color-voltage);
+}
+
+.phone__dial svg {
+  width: 4rem;
+  margin-bottom: 1.25rem;
+  fill: var(--color-obsydian);
+}
+
+/* Fale dzwonka, widać je tylko w ruchu. */
+.phone__dial i {
+  position: absolute;
+  top: calc(50% - 7.5rem);
+  left: calc(50% - 4rem);
+  width: 8rem;
+  height: 8rem;
+  border: 2px solid var(--color-obsydian);
+  border-radius: 50%;
   opacity: 0;
 }
 
-/* Kroki połączone ścieżką, jak na płytce w tle. */
-.flow li {
+.phone__dial strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.phone__dial span {
+  font-size: 1rem;
+}
+
+/* --- Automatyzacja -------------------------------------------------------- */
+
+.flow {
+  position: relative;
+}
+
+.flow__wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.flow__wire path {
+  fill: none;
+  stroke: var(--color-voltage);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.flow ol {
   position: relative;
   display: grid;
-  gap: 0.125rem;
-  padding: 0 0 2rem 2.75rem;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.25rem, 3vw, 2.75rem);
 }
 
-.flow li:last-child {
-  padding-bottom: 0;
+.flow li {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: clamp(1rem, 1.7vw, 1.5rem);
+  border-radius: 1.25rem;
+  background-color: color-mix(in oklab, #f3f9f6 calc(var(--lit, 1) * 100%), #17322a);
+  color: color-mix(in oklab, var(--color-obsydian) calc(var(--lit, 1) * 100%), #9db3aa);
+  box-shadow: 0 1.25rem 2rem -1.25rem rgb(0 0 0 / 0.6);
 }
 
-.flow li::before {
-  content: "";
-  position: absolute;
-  top: 0.35rem;
-  left: 0;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 3px solid var(--color-voltage);
-  border-radius: 50%;
-  opacity: var(--dot, 1);
-}
-
-.flow li:last-child::before {
-  background-color: var(--color-voltage);
-}
-
-.flow li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 1.475rem;
-  bottom: -0.35rem;
-  left: calc(0.5625rem - 1px);
-  width: 2px;
-  background-color: var(--color-voltage);
-  transform: scaleY(var(--wire, 1));
-  transform-origin: top;
+.flow[data-steps="3"] li:last-child {
+  grid-column: 1 / -1;
+  width: 62%;
+  margin-inline: auto;
 }
 
 .flow strong {
-  font-size: 1.375rem;
-  line-height: 1.3;
+  margin-top: clamp(0.75rem, 1.6vw, 1.5rem);
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
-.flow span {
+.flow li > span {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.sign {
+  width: clamp(3.25rem, 5vw, 4.5rem);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sign [data-new] {
+  fill: var(--color-voltage);
+  stroke: var(--color-obsydian);
+}
+
+/* --- Rozmowa po godzinach ------------------------------------------------- */
+
+.clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  align-self: start;
+  margin-bottom: 2rem;
+}
+
+.clock strong {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 9vw, 9rem);
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+}
+
+.clock p {
+  max-width: 19ch;
   color: var(--color-bone-70);
+  line-height: 1.35;
 }
 
 .chat {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
 .chat li {
   position: relative;
-  max-width: 85%;
-  padding: 0.875rem 1.25rem;
+  max-width: 82%;
+  padding: 0.8125rem 1.1875rem;
   border-radius: 1.375rem 1.375rem 1.375rem 0;
-  line-height: 1.45;
+  background-color: #f3f9f6;
+  color: var(--color-obsydian);
+  justify-self: start;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .chat li[data-from="firm"] {
   justify-self: end;
   border-radius: 1.375rem 1.375rem 0 1.375rem;
   background-color: var(--color-voltage);
-  color: var(--color-obsydian);
 }
 
 .chat__dots {
@@ -156,6 +368,86 @@
   height: 0.4375rem;
   border-radius: 50%;
   background-color: currentColor;
+}
+
+/* --- Miesiąc opieki ------------------------------------------------------- */
+
+.care {
+  display: grid;
+  gap: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+.care li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+}
+
+.care strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 1.7vw, 1.625rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.care__state {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-bone-70);
+}
+
+.care__state svg {
+  width: 1.0625rem;
+  fill: none;
+  stroke: var(--color-voltage);
+  stroke-width: 2.5;
+}
+
+.care__days {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(30, 1fr);
+  gap: clamp(2px, 0.25vw, 4px);
+}
+
+.care__days i {
+  --on: 0;
+
+  position: relative;
+  height: clamp(1.5rem, 2.4vw, 2.25rem);
+  border-radius: 0.25rem;
+  background-color: rgb(238 245 244 / 0.1);
+}
+
+.care__days i[data-on] {
+  --on: 1;
+}
+
+.care__days i[data-on]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--color-voltage);
+  opacity: var(--on);
+}
+
+@media (min-width: 40rem) {
+  .site {
+    grid-template-columns: 1fr auto;
+    gap: 2.5rem;
+  }
+
+  .site__steps {
+    align-content: center;
+    gap: 1.75rem;
+  }
+
+  .site__steps strong {
+    font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  }
 }
 
 .board {
@@ -189,9 +481,12 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
-  padding: 0.875rem 1.375rem;
-  border: 1px solid #6d8285;
+  padding: 0.9375rem 1.375rem;
   border-radius: 999px;
+  background-color: #f3f9f6;
+  color: var(--color-obsydian);
+  font-size: var(--text-lg);
+  font-weight: 500;
 }
 
 .search__query svg {
@@ -208,12 +503,14 @@
   gap: 0.25rem;
   padding: 1.5rem;
   border-radius: 1.25rem;
-  background-color: var(--color-bone);
+  background-color: #f3f9f6;
   color: var(--color-obsydian);
 }
 
 .search__hit strong {
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 
@@ -221,14 +518,96 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 1.25rem;
+  margin-top: 1.125rem;
 }
 
 .search__hit li {
-  padding: 0.375rem 0.875rem;
+  padding: 0.5rem 1.0625rem;
+  border: 1.5px solid var(--color-obsydian);
   border-radius: 999px;
+  font-weight: 600;
+}
+
+.search__hit li:first-child {
+  border-color: var(--color-voltage);
   background-color: var(--color-voltage);
-  font-weight: 500;
+}
+
+/* Wynik na mapie: cała scenka to mapa w szklanej ramie. */
+.demo__scene.glass-pane {
+  min-height: clamp(27rem, 34vw, 32rem);
+  padding: var(--pane);
+}
+
+.search[data-map] {
+  position: relative;
+  align-content: space-between;
+  overflow: clip;
+  height: 100%;
+  padding: clamp(0.875rem, 1.8vw, 1.75rem);
+  border-radius: calc(1.75rem - var(--pane));
+}
+
+.search__map {
+  position: absolute;
+  inset: 0;
+}
+
+.search__map img {
+  object-fit: cover;
+}
+
+.search__map i {
+  position: absolute;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 3px solid #07140f;
+  border-radius: 50%;
+  background-color: #8fa5a2;
+}
+
+.search__map i:nth-of-type(1) {
+  top: 31%;
+  left: 21%;
+}
+
+.search__map i:nth-of-type(2) {
+  top: 26%;
+  left: 74%;
+}
+
+.search__map i:nth-of-type(3) {
+  top: 52%;
+  left: 84%;
+}
+
+/* Pinezka z kształtu P z logo. */
+.search__map b {
+  position: absolute;
+  top: 31%;
+  left: 47%;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1.125rem 1.125rem 1.125rem 0;
+  background:
+    radial-gradient(circle at 26% 50%, var(--color-obsydian) 0.25rem, transparent 0.3rem),
+    radial-gradient(circle at 50% 50%, var(--color-obsydian) 0.25rem, transparent 0.3rem),
+    radial-gradient(circle at 74% 50%, var(--color-obsydian) 0.25rem, transparent 0.3rem),
+    var(--color-voltage);
+  box-shadow: 0 1rem 1.5rem -0.5rem rgb(0 0 0 / 0.7);
+}
+
+.search[data-map] > :is(.search__query, .search__hit) {
+  position: relative;
+  box-shadow: 0 1.25rem 2rem -1rem rgb(0 0 0 / 0.7);
+}
+
+.search__credit {
+  position: absolute;
+  top: clamp(5.25rem, 6vw, 6.5rem);
+  right: clamp(0.875rem, 1.8vw, 1.75rem);
+  color: var(--color-bone-70);
+  font-size: var(--text-xs);
 }
 
 .rows > div {
@@ -253,17 +632,6 @@
   align-items: center;
   gap: 0.625rem;
   color: var(--color-bone-70);
-}
-
-.rows--done dd {
-  color: var(--color-voltage);
-}
-
-.rows svg {
-  width: 1.125rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.25;
 }
 
 .rewrite {
@@ -360,5 +728,33 @@
 @media (min-width: 48rem) {
   .board {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .flow li > span {
+    display: none;
+  }
+
+  .care li {
+    grid-template-columns: 1fr;
+    gap: 0.375rem;
+  }
+
+  .care__days {
+    margin-top: 0.25rem;
+  }
+
+  .search__map b {
+    top: 27%;
+  }
+
+  .search__hit {
+    padding: 1.125rem;
+  }
+
+  .search__hit li {
+    padding: 0.375rem 0.6875rem;
+    font-size: var(--text-sm);
   }
 }

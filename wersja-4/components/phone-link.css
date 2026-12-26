@@ -1,0 +1,64 @@
+/* Numer telefonu, który się wybiera (components/PhoneLink). */
+
+.dial {
+  display: inline-block;
+  white-space: nowrap;
+  /* Tnie tylko z góry i z dołu, bez zmiany linii bazowej tekstu. */
+  clip-path: inset(0 -0.1em);
+}
+
+.dial > span {
+  position: relative;
+  display: inline-block;
+  transition: transform 380ms var(--ease-out-expo);
+}
+
+.dial > span::after {
+  content: attr(data-digit);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: var(--color-voltage);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .phone-link:hover .dial > span,
+  .phone-link:focus-visible .dial > span {
+    transform: translateY(-100%);
+    transition-duration: 520ms;
+    transition-delay: var(--at);
+  }
+
+  /* Ostatnia cyfra wskakuje po ok. 0,55 s i dopiero wtedy dzwoni. */
+  .phone-link:hover .phone-icon,
+  .phone-link:focus-visible .phone-icon {
+    animation: phone-ring 620ms 600ms ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-link:hover .dial {
+    color: var(--color-voltage);
+  }
+}
+
+.phone-link:active .dial {
+  opacity: 0.8;
+}
+
+@keyframes phone-ring {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  45%,
+  75% {
+    rotate: -16deg;
+  }
+  30%,
+  60%,
+  90% {
+    rotate: 14deg;
+  }
+}

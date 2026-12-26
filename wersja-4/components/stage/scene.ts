@@ -6,6 +6,8 @@
  *   [data-dive]    przewijanie tej sekcji przeprowadza kamerę przez znak
  *   [data-cinema]  realizacje jako ekrany; postęp z `lib/reel.ts`
  *   [data-tint]    kolor światła dla sekcji
+ *   .glass         panele, które mają być ze szkła (./lens)
+ *   [data-kadr]    zdjęcie na podstronie realizacji, cel klikniętego ekranu
  * Dzięki temu działa cofanie, odświeżenie w połowie i zmiana podstrony.
  */
 
@@ -23,12 +25,14 @@ import {
   LineSegments,
   type Material,
   Mesh,
+  type Object3D,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  Quaternion,
   Scene,
   ShaderMaterial,
   SphereGeometry,
@@ -45,7 +49,9 @@ import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModif
 import { clamp, reel, smooth } from "@/lib/reel";
 
 import { circuit, CIRCUIT_GLOW, CIRCUIT_VERTEX } from "./circuit";
+import { mountLenses } from "./lens";
 import { at, bubbleShape, extrude, strokeShape } from "./mark";
+import { tintOnScreen } from "./tint";
 
 const FOV = 26;
 const SPREAD = 2 * Math.tan((FOV * Math.PI) / 360);
@@ -58,6 +64,13 @@ const TUBES = [140, 176, 132];
 const PANEL = { w: 320, h: 200 };
 
 type Panel = { screen: Mesh; mirror: Mesh; uniforms: Record<string, { value: unknown }>; src: string };
+
+/** Kliknięty ekran leci w miejsce zdjęcia na podstronie: najpierw w okolicę, potem dokładnie. */
+type Pose = { position: Vector3; turn: Quaternion; scale: Vector3; round: number; edge: number };
+type Flight = { mesh: Mesh; uniforms: Panel["uniforms"]; slug: string; from: Pose; since: number; landing: boolean; done: boolean };
+const FLIGHT_Z = 900;
+const APPROACH_MS = 520;
+const LANDING_MS = 420;
 
 /** Studio: ciemne pudło i kilka lamp. Odbija się w szkle i metalu. */
 function studio() {
@@ -101,6 +114,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   const wall = {
     uTint: { value: new Color("#0c5b3a") },
     uGlow: { value: 1 },
+    /** Szum w ścianie. Zero w obrazie oglądanym przez szkło, bo szkło by go powiększyło. */
+    uGrain: { value: 1 },
     uSize: { value: new Vector2(1, 1) },
     uCursor: { value: new Vector2(-9999, -9999) },
     uClock: { value: 0 },
@@ -117,7 +132,7 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       depthWrite: false,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
       /* Szum rzędu jednego odcienia usuwa pasy w ciemnym przejściu. */
-      fragmentShader: `varying vec2 vUv; uniform vec3 uTint; uniform float uGlow; uniform vec2 uLight; uniform float uAspect;
+      fragmentShader: `varying vec2 vUv; uniform vec3 uTint; uniform float uGlow; uniform float uGrain; uniform vec2 uLight; uniform float uAspect;
         float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main(){
           vec2 d = (vUv - uLight) * vec2(uAspect, 1.35);
@@ -125,7 +140,7 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
           vec3 color = vec3(0.0015, 0.0034, 0.0042) + uTint * light * 0.62;
           gl_FragColor = vec4(color, 1.0);
           #include <colorspace_fragment>
-          gl_FragColor.rgb += (hash(gl_FragCoord.xy) - 0.5) / 180.0;
+          gl_FragColor.rgb += (hash(gl_FragCoord.xy) - 0.5) / 180.0 * uGrain;
         }`,
     })
   );
@@ -308,18 +323,18 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       depthWrite: !mirror,
       side: DoubleSide,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform float uOpacity; uniform float uDim;
+      fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform float uOpacity; uniform float uDim; uniform float uRound; uniform float uEdge;
         void main(){
           vec2 size = vec2(${PANEL.w.toFixed(1)}, ${PANEL.h.toFixed(1)});
-          vec2 q = abs((vUv - 0.5) * size) - size * 0.5 + 7.0;
-          float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 7.0;
+          vec2 q = abs((vUv - 0.5) * size) - size * 0.5 + uRound;
+          float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRound;
           float aa = fwidth(edge);
           float shape = 1.0 - smoothstep(-aa, aa, edge);
           vec3 color = texture2D(uMap, vUv).rgb * uDim;
           ${
             mirror
               ? "shape *= 0.2 * pow(1.0 - vUv.y, 2.2);"
-              : "color += vec3(0.35) * smoothstep(-1.4, 0.0, edge) * uDim;"
+              : "color += vec3(uEdge) * smoothstep(-1.4, 0.0, edge) * uDim;"
           }
           gl_FragColor = vec4(color, shape * uOpacity);
           #include <colorspace_fragment>
@@ -339,7 +354,13 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     panelsFor = section;
     panels = [...section.querySelectorAll<HTMLElement>("[data-screen]")].map((node) => {
       const src = node.dataset.screen ?? "";
-      const uniforms = { uMap: { value: textures.get(src) ?? null }, uOpacity: { value: 0 }, uDim: { value: 1 } };
+      const uniforms = {
+        uMap: { value: textures.get(src) ?? null },
+        uOpacity: { value: 0 },
+        uDim: { value: 1 },
+        uRound: { value: 7 },
+        uEdge: { value: 0.35 },
+      };
       const screen = new Mesh(screenGeometry, panelMaterial(uniforms, false));
       const mirror = new Mesh(screenGeometry, panelMaterial(uniforms, true));
       reelGroup.add(screen, mirror);
@@ -355,6 +376,106 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       return { screen, mirror, uniforms, src };
     });
   };
+
+  /* Wzory ekranu i odbicia trzymają shadery, gdy strona nie ma realizacji. */
+  const spares = [false, true].map((mirrored) => {
+    const uniforms = { uMap: { value: null }, uOpacity: { value: 0 }, uDim: { value: 1 }, uRound: { value: 7 }, uEdge: { value: 0.35 } };
+    return new Mesh(screenGeometry, panelMaterial(uniforms, mirrored));
+  });
+
+  /**
+   * Zanim scena się pokaże, rysuje raz wszystko, co ma. Sterownik kompiluje
+   * wtedy shadery, a nie dopiero w trakcie przewijania.
+   */
+  const warm = () => {
+    const changed: { object: Object3D; visible: boolean; culled: boolean }[] = [];
+    scene.add(...spares);
+    scene.traverse((object) => {
+      changed.push({ object, visible: object.visible, culled: object.frustumCulled });
+      object.visible = true;
+      object.frustumCulled = false;
+    });
+    lenses.warm();
+    renderer.render(scene, camera);
+    changed.forEach(({ object, visible, culled }) => {
+      object.visible = visible;
+      object.frustumCulled = culled;
+    });
+    scene.remove(...spares);
+  };
+
+  /* --- Lot klikniętego ekranu na podstronę --------------------------------- */
+  let flight: Flight | null = null;
+
+  const endFlight = () => {
+    if (!flight) return;
+    scene.remove(flight.mesh);
+    (flight.mesh.material as Material).dispose();
+    flight = null;
+    delete document.documentElement.dataset.opening;
+  };
+
+  /** Znacznik `data-opening` mówi stronie, że scena przejęła kliknięcie (Cinema.tsx). */
+  const onOpen = (event: Event) => {
+    const { index, slug } = (event as CustomEvent<{ index: number; slug: string }>).detail;
+    const panel = panels[index];
+    if (flight || document.hidden || !panel?.screen.visible) return;
+    const uniforms = Object.fromEntries(Object.entries(panel.uniforms).map(([name, { value }]) => [name, { value }]));
+    uniforms.uOpacity.value = 1;
+    const mesh = new Mesh(screenGeometry, panelMaterial(uniforms, false));
+    panel.screen.updateWorldMatrix(true, false);
+    panel.screen.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    mesh.renderOrder = 5;
+    scene.add(mesh);
+    flight = { mesh, uniforms, slug, from: pose(mesh, uniforms), since: performance.now(), landing: false, done: false };
+    document.documentElement.dataset.opening = slug;
+  };
+
+  const pose = (mesh: Mesh, uniforms: Panel["uniforms"]): Pose => ({
+    position: mesh.position.clone(),
+    turn: mesh.quaternion.clone(),
+    scale: mesh.scale.clone(),
+    round: uniforms.uRound.value as number,
+    edge: uniforms.uEdge.value as number,
+  });
+
+  function drawFlight(now: number) {
+    if (!flight) return;
+    const { mesh, uniforms, slug } = flight;
+    const image = document.querySelector<HTMLImageElement>(`[data-kadr="${slug}"] img`);
+    const box = image?.getBoundingClientRect();
+    if (box?.width && !flight.landing) Object.assign(flight, { landing: true, from: pose(mesh, uniforms), since: now });
+    if ((flight.landing && !box?.width) || now - flight.since > 5000) return endFlight();
+
+    /* Zanim podstrona się pojawi, cel jest przybliżony: szerokość treści,
+       wysokość taka, jaką zwykle ma nagłówek realizacji. */
+    const side = Math.max(width * 0.045, (width - 1600) / 2) + 16;
+    const goal = box?.width
+      ? { left: box.left, top: box.top, w: box.width, h: box.height }
+      : { left: side, top: 430 + width * 0.17, w: width - side * 2, h: (width - side * 2) / 1.6 };
+    const unit = (FLIGHT_Z * SPREAD) / height;
+    const p = clamp((now - flight.since) / (flight.landing ? LANDING_MS : APPROACH_MS));
+    const k = p * p * p * (p * (p * 6 - 15) + 10);
+    const { from } = flight;
+    mesh.position
+      .set((goal.left + goal.w / 2 - width / 2) * unit, -(goal.top + goal.h / 2 - height / 2) * unit, -FLIGHT_Z)
+      .lerpVectors(from.position, mesh.position, k);
+    mesh.quaternion.identity().slerpQuaternions(from.turn, mesh.quaternion, k);
+    /* Łuk ekranu prostuje się po drodze. */
+    mesh.scale.set((goal.w * unit) / PANEL.w, (goal.h * unit) / PANEL.h, 0.001).lerpVectors(from.scale, mesh.scale, k);
+    const round = ((image ? parseFloat(getComputedStyle(image).borderTopLeftRadius) || 0 : 8) * PANEL.w) / goal.w;
+    uniforms.uRound.value = from.round + (round - from.round) * k;
+    uniforms.uEdge.value = from.edge * (1 - k);
+
+    /* Prawdziwe zdjęcie pojawia się na wierzchu dopiero, gdy jest wczytane. */
+    if (p === 1 && image?.complete && !flight.done) {
+      flight.done = true;
+      delete document.documentElement.dataset.opening;
+      setTimeout(endFlight, 320);
+    }
+  }
+
+  const lenses = mountLenses(renderer, scene, camera);
 
   /* --- Klatka ------------------------------------------------------------- */
   const pointer = new Vector2();
@@ -416,7 +537,9 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       mirror.position.set(x, -PANEL.h - 5, z);
       mirror.rotation.set(-eased.y * 0.05, turn, 0);
       mirror.scale.y = -1;
-      uniforms.uOpacity.value = smooth(clamp(arrival * 1.6 - 0.3)) * clamp((1.5 - near) * 3);
+      const left = flight ? 1 - clamp((performance.now() - flight.since) / 260) : 1;
+      uniforms.uOpacity.value = smooth(clamp(arrival * 1.6 - 0.3)) * clamp((1.5 - near) * 3) * left;
+      if (flight && near < 0.5) screen.visible = false;
       uniforms.uDim.value = 1 - near * 0.45;
     });
 
@@ -486,6 +609,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     const cinema = document.querySelector<HTMLElement>("[data-cinema]");
     const showing = drawReel(cinema, smooth(clamp((dive - 0.42) / 0.58)), dt);
 
+    drawFlight(now);
+
     const place = slot as HTMLElement | null;
     const inDive = Boolean(place && diveNode?.contains(place));
     mark.visible = Boolean(place) && !(inDive && dive > 0.97);
@@ -531,11 +656,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     }
 
     if (!showing) {
-      const tinted = [...document.querySelectorAll<HTMLElement>("main [data-tint]:not([data-screen])")].find((node) => {
-        const box = node.getBoundingClientRect();
-        return box.top < height * 0.6 && box.bottom > height * 0.2;
-      });
-      next.set(tinted?.dataset.tint ?? HOME);
+      const tinted = tintOnScreen(height);
+      next.set(tinted ?? HOME);
       const drift = 1 - Math.exp(-dt * 4);
       wall.uTint.value.lerp(next, drift);
       /* Podstrona realizacji świeci tak samo jak jej kadr na głównej. */
@@ -543,6 +665,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       wall.uGlow.value += (glow - wall.uGlow.value) * drift;
     }
 
+    if (!ready) warm();
+    lenses.draw(width, height, ratio, wall.uCursor.value, wall.uGrain, flight ? [mark, reelGroup, flight.mesh] : [mark, reelGroup]);
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
@@ -578,6 +702,7 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   sizes.observe(canvas);
   addEventListener("pointermove", onPointer, { passive: true });
   addEventListener("stage:picks", onPicks);
+  addEventListener("stage:open", onOpen);
   document.addEventListener("visibilitychange", run);
   resize();
   run();
@@ -587,9 +712,13 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     sizes.disconnect();
     removeEventListener("pointermove", onPointer);
     removeEventListener("stage:picks", onPicks);
+    removeEventListener("stage:open", onOpen);
     document.removeEventListener("visibilitychange", run);
     dropCage();
+    endFlight();
     clearPanels();
+    lenses.dispose();
+    spares.forEach(({ material }) => material.dispose());
     textures.forEach((texture) => texture.dispose());
     solids.forEach((geometry) => geometry.dispose());
     dots.forEach(({ geometry, material }) => {

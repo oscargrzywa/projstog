@@ -84,6 +84,8 @@ type ContactPageCopy = {
   copyLabel: string;
   copyAllLabel: string;
   copiedLabel: string;
+  /** Mapa z wizytówką Google (wyspa `CompanyMap`). */
+  map: { heading: string; show: string; note: string; open: string; frameTitle: string };
 };
 
 export const CONTACT_PAGE: Record<Locale, ContactPageCopy> = {
@@ -104,6 +106,13 @@ export const CONTACT_PAGE: Record<Locale, ContactPageCopy> = {
     copyLabel: "Kopiuj",
     copyAllLabel: "Kopiuj wszystkie dane",
     copiedLabel: "Skopiowano",
+    map: {
+      heading: "Firma w Mapach Google",
+      show: "Pokaż mapę Google",
+      note: "Po kliknięciu Google może zapisać w przeglądarce swoje cookies.",
+      open: "Otwórz w Mapach",
+      frameTitle: "Mapa Google z wizytówką firmy PROJSTOG",
+    },
   },
   en: {
     seo: {
@@ -122,6 +131,13 @@ export const CONTACT_PAGE: Record<Locale, ContactPageCopy> = {
     copyLabel: "Copy",
     copyAllLabel: "Copy all details",
     copiedLabel: "Copied",
+    map: {
+      heading: "On Google Maps",
+      show: "Show the Google map",
+      note: "Once you click, Google may store its cookies in your browser.",
+      open: "Open in Maps",
+      frameTitle: "Google map with the PROJSTOG business profile",
+    },
   },
 };
 

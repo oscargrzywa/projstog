@@ -26,6 +26,11 @@ Kamera przelatuje przez znak do realizacji, a światło przyjmuje kolor klienta.
 | Hover przycisków: `.fill` w `app/globals.css`, pozycja kursora | `components/ButtonLight.tsx` |
 | Dane do faktury | `components/CompanyCard.tsx` |
 | Szkło: panele, ramy kadrów, opcje, blask przycisków | `app/glass.css` |
+| Prawdziwe załamanie światła w panelach (ze sceną 3D) | `components/stage/lens.ts` |
+| Numer telefonu, który „wybiera się" po najechaniu | `components/PhoneLink.tsx` |
+| Mapa: rysunek ulic, a po kliknięciu wizytówka Google | `components/CompanyMap.tsx`, `public/img/mapa.svg` |
+| Płynne przewijanie kółkiem (Lenis) | `components/SmoothScroll.tsx` |
+| Profit Site z kalendarzem 14 dni, tylko strona główna | `components/Profit.tsx` |
 | Załamanie obrazu na brzegu menu | `components/NavLens.tsx` |
 | Tło: ścieżki układu z impulsami | `components/stage/circuit.ts`, `Circuit.tsx` |
 
@@ -33,13 +38,19 @@ Scena czyta wszystko z DOM-u: `[data-mark]` to miejsce na znak, `[data-tint]`
 to kolor światła. Światło nowej realizacji dopisuje się w
 `content/scene-colors.ts`, inaczej świeci kolorem marki.
 
+Szkło w panelach ma w WebGL kształt i położenie z DOM-u: wystarczy klasa `.glass`
+albo `.glass-pane`. Klik w realizację wysyła `stage:open`, a ekran ze sceny
+ląduje na `[data-kadr]` podstrony.
+
 ## Bez 3D też działa
 
 Telefon, oszczędzanie danych, ograniczony ruch i brak WebGL dostają te same
 treści z obrazami. Kadr zastępczy: `public/img/kadr-otwarcie.webp`.
+Tło świeci tam z `Circuit.tsx` tymi samymi wzorami co scena, a realizacje
+przesuwa się palcem w bok.
 Tekst jest w HTML-u z serwera, three.js ładuje się osobno.
 
 ## Gdzie odchodzi od zasad z `CLAUDE.md`
 
-Tylko w tym folderze: scena 3D, ruch sterowany przewijaniem, jeden krój Funnel
-Display, chłodniejsza czerń. Logo i nawigacja bez zmian.
+Tylko w tym folderze: scena 3D, ruch sterowany przewijaniem, płynne
+przewijanie, jeden krój Funnel Display, chłodniejsza czerń. Logo i nawigacja bez zmian.

@@ -7,6 +7,7 @@ import "../glass.css";
 
 import { Nav } from "@/components/Nav";
 import { Circuit } from "@/components/Circuit";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { Stage } from "@/components/Stage";
 import { ButtonLight } from "@/components/ButtonLight";
 import { Footer } from "@/components/Footer";
@@ -67,6 +68,7 @@ export default async function RootLayout({
         <Circuit />
         <Stage />
         <ButtonLight />
+        <SmoothScroll />
         <Nav locale={locale} />
 
         {/* Nawigacja w App Routerze jest transition, więc ViewTransition

@@ -23,7 +23,7 @@ export function OfferList({
       {categories.map((category) => {
         const href = publicPath(locale, ["oferta", category.slug]);
         return (
-          <li key={category.slug} className="grid items-center gap-x-20 gap-y-10 lg:grid-cols-2">
+          <li key={category.slug} className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-2 xl:gap-x-24">
             <div>
               <h3 className="max-w-[14ch] text-6xl">
                 <Link href={href} className="line">

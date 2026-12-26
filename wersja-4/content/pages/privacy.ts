@@ -37,7 +37,7 @@ type PrivacyPageCopy = {
 };
 
 /** ⚠ Aktualizować przy każdej zmianie treści polityki. */
-export const PRIVACY_UPDATED_AT = "2026-12-22";
+export const PRIVACY_UPDATED_AT = "2026-12-26";
 
 export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
   pl: {
@@ -128,7 +128,7 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
             items: [
               "Vercel Inc. — hosting strony; przez jego serwery przechodzi każde wejście na stronę i każda wiadomość z formularza,",
               "Resend (Plus Five Five, Inc.) — wysyłka wiadomości z formularza do mojej skrzynki,",
-              "Google Ireland Ltd. — Google Analytics, wyłącznie jeśli zgodzisz się na statystyki,",
+              "Google Ireland Ltd. — Google Analytics, wyłącznie jeśli zgodzisz się na statystyki, oraz Mapy Google, wyłącznie po włączeniu mapy na stronie kontaktu,",
               "dostawca mojej poczty e-mail — przechowywanie korespondencji.",
             ],
           },
@@ -180,6 +180,9 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
               "_ga — odróżnia jednego odwiedzającego od drugiego, wygasa po 2 latach,",
               "_ga_<identyfikator> — zapamiętuje bieżącą wizytę, wygasa po 2 latach.",
             ],
+          },
+          {
+            text: "Mapa Google na stronie kontaktu — ładuje się dopiero po kliknięciu „Pokaż mapę Google”. Google dostaje wtedy Twój adres IP i dane o przeglądarce, i może zapisać własne cookies (na przykład NID). Bez kliknięcia widzisz rysunek mapy z tej strony, a do Google nic nie trafia.",
           },
           {
             text: "Google Analytics ma wyłączone sygnały reklamowe i Google Signals, więc dane z tej strony nie służą do reklam.",
@@ -306,7 +309,7 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
             items: [
               "Vercel Inc. — website hosting; every visit and every form message passes through its servers,",
               "Resend (Plus Five Five, Inc.) — delivering form messages to my inbox,",
-              "Google Ireland Ltd. — Google Analytics, only if you agree to statistics,",
+              "Google Ireland Ltd. — Google Analytics, only if you agree to statistics, and Google Maps, only once you turn on the map on the contact page,",
               "my email provider — storing correspondence.",
             ],
           },
@@ -358,6 +361,9 @@ export const PRIVACY_PAGE: Record<Locale, PrivacyPageCopy> = {
               "_ga — tells one visitor from another, expires after 2 years,",
               "_ga_<id> — keeps track of the current visit, expires after 2 years.",
             ],
+          },
+          {
+            text: "The Google map on the contact page loads only after you click “Show the Google map”. Google then receives your IP address and browser details, and may store its own cookies (for example NID). Until you click, you see a drawn map served by this site and nothing is sent to Google.",
           },
           {
             text: "Google Analytics runs with advertising signals and Google Signals turned off, so data from this site is not used for ads.",

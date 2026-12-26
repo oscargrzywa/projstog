@@ -83,7 +83,7 @@ lokalne SEO, social media, copywriting, hosting i wsparcie.
 
 ```
 /                                   strona główna
-/oferta                             Profit Site na czele
+/oferta                             4 kategorie (wersja-4: bez Profit Site)
 /oferta/strony-i-sklepy
 /oferta/sztuczna-inteligencja
 /oferta/marketing-i-widocznosc
@@ -202,7 +202,8 @@ albo z dymka, animuje wyłącznie transform/opacity i ma wersję bez ruchu:
 Nie dodawać: pojawiania się sekcji od dołu, poświat, ziarna, własnego kursora,
 smooth-scrolla, paralaksy, chipów technologii, nadtytułów wersalikami,
 `backdrop-filter` (wyjątek: przezroczysta kapsuła nawigacji, na życzenie
-właściciela).
+właściciela). W `wersja-4` smooth-scroll (Lenis) jest na życzenie właściciela
+z 2026-12-26.
 
 **Nawigacja** podoba się właścicielowi — nie przebudowywać.
 

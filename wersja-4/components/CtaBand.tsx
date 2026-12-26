@@ -3,8 +3,8 @@
 import Link from "next/link";
 
 import { MarkSlot } from "@/components/MarkSlot";
+import { PhoneLink } from "@/components/PhoneLink";
 import { getDictionary } from "@/content/dictionary";
-import { SITE } from "@/content/site";
 import { publicPath, type Locale } from "@/lib/routes";
 import { tidy } from "@/lib/typography";
 
@@ -21,11 +21,9 @@ export function CtaBand({ locale }: { locale: Locale }) {
             {t.button}
           </Link>
         </div>
-        <MarkSlot className="aspect-[1.7]" />
+        <MarkSlot still className="aspect-[1.7]" />
       </div>
-      <a href={`tel:${SITE.phoneRaw}`} className="cta-phone tabular">
-        {SITE.phone}
-      </a>
+      <PhoneLink className="cta-phone" />
     </section>
   );
 }

@@ -9,23 +9,45 @@
 
 import type { Locale } from "@/lib/routes";
 
+/** Rysunek kroku w automatyzacji (components/ServiceDemo). */
+export type Sign = "form" | "sheet" | "calendar" | "message" | "pay" | "mail" | "box";
+
+const DAILY = Array.from({ length: 30 }, (_, i) => i + 1);
+
 export type Demo = { caption: string } & (
   | { kind: "work"; study: string }
-  | { kind: "flow"; steps: { title: string; text: string }[] }
-  | { kind: "chat"; lines: { from: "client" | "firm"; text: string }[] }
+  | {
+      kind: "site";
+      steps: { title: string; text: string }[];
+      /** Strona w telefonie. `dial` to ekran połączenia po kliknięciu. */
+      page: { brand: string; title: string; text: string; scope: string[]; reviews: string; call: string; dial: string };
+    }
+  | { kind: "flow"; steps: { sign: Sign; title: string; text: string }[] }
+  | { kind: "chat"; clock?: { day: string; time: string; note: string }; lines: { from: "client" | "firm"; text: string }[] }
   | { kind: "board"; columns: { title: string; cards: string[] }[] }
-  | { kind: "search"; query: string; name: string; text: string; actions: string[] }
+  /** `map`: wynik na mapie zamiast na liście. */
+  | { kind: "search"; map?: boolean; query: string; name: string; text: string; actions: string[] }
   | { kind: "plan"; days: { day: string; text: string }[] }
   | { kind: "rewrite"; beforeLabel: string; before: string; afterLabel: string; after: string }
-  | { kind: "checks"; rows: { label: string; state: string }[] }
+  /** `days`: w które dni miesiąca coś się dzieje. */
+  | { kind: "checks"; rows: { label: string; state: string; days: number[] }[] }
   | { kind: "booking"; dayLabel: string; days: string[]; hourLabel: string; hours: string[]; empty: string; done: string }
 );
 
 export const DEMOS: Record<Locale, Record<string, Demo>> = {
   pl: {
     "strona-one-page": {
-      kind: "flow",
+      kind: "site",
       caption: "Przykład: droga klienta na jednej stronie",
+      page: {
+        brand: "Bramy i płoty",
+        title: "Brama, która otwiera się sama",
+        text: "Pomiar i montaż u Ciebie na miejscu.",
+        scope: ["Bramy przesuwne", "Bramy skrzydłowe", "Ogrodzenia"],
+        reviews: "Opinie",
+        call: "Zadzwoń",
+        dial: "Łączę…",
+      },
       steps: [
         { title: "Wchodzi z telefonu", text: "Od razu widzi, czym się zajmujesz." },
         { title: "Przewija w dół", text: "Zakres, zdjęcia i opinie po kolei." },
@@ -37,9 +59,9 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
       kind: "flow",
       caption: "Przykład: jedno zamówienie",
       steps: [
-        { title: "Klient płaci BLIKIEM", text: "Zamówienie wpada do panelu." },
-        { title: "Faktura idzie mailem", text: "Wystawia się sama po zapłacie." },
-        { title: "Kurier dostaje paczkę", text: "Ty tylko ją pakujesz." },
+        { sign: "pay", title: "Klient płaci BLIKIEM", text: "Zamówienie wpada do panelu." },
+        { sign: "mail", title: "Faktura idzie mailem", text: "Wystawia się sama po zapłacie." },
+        { sign: "box", title: "Kurier dostaje paczkę", text: "Ty tylko ją pakujesz." },
       ],
     },
     "blog-i-platforma-tresci": {
@@ -54,15 +76,16 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
       kind: "flow",
       caption: "Przykład: zapytanie ze strony",
       steps: [
-        { title: "Klient wysyła formularz", text: "Pyta o wolny termin." },
-        { title: "Dane wpadają do arkusza", text: "Bez przepisywania." },
-        { title: "Termin trafia do kalendarza", text: "Klient dostaje potwierdzenie." },
-        { title: "Ty dostajesz wiadomość", text: "Wszystko jest już gotowe." },
+        { sign: "form", title: "Klient wysyła formularz", text: "Pyta o wolny termin." },
+        { sign: "sheet", title: "Dane wpadają do arkusza", text: "Bez przepisywania." },
+        { sign: "calendar", title: "Termin trafia do kalendarza", text: "Klient dostaje potwierdzenie." },
+        { sign: "message", title: "Ty dostajesz wiadomość", text: "Wszystko jest już gotowe." },
       ],
     },
     "chatboty-ai": {
       kind: "chat",
-      caption: "Przykład: sobota, 22:40",
+      caption: "Przykład: klient pyta po godzinach",
+      clock: { day: "Sobota", time: "22:40", note: "Firma zamknięta, strona odpowiada" },
       lines: [
         { from: "client", text: "Dzień dobry, czy montujecie też bramy?" },
         { from: "firm", text: "Tak, bramy przesuwne i skrzydłowe. Jaką szerokość ma wjazd?" },
@@ -92,6 +115,7 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
     "google-moja-firma": {
       kind: "search",
       caption: "Przykład: ktoś szuka Twojej usługi",
+      map: true,
       query: "hydraulik w pobliżu",
       name: "Twoja firma",
       text: "Otwarte teraz, na miejscu lub z dojazdem",
@@ -118,10 +142,10 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
       kind: "checks",
       caption: "Przykład: czego pilnuję za Ciebie",
       rows: [
-        { label: "Kopia zapasowa", state: "Zrobiona dziś w nocy" },
-        { label: "Certyfikat SSL", state: "Odnowiony" },
-        { label: "Domena", state: "Opłacona na kolejny rok" },
-        { label: "Aktualizacje", state: "Sprawdzone na kopii" },
+        { label: "Kopia zapasowa", state: "Zrobiona dziś w nocy", days: DAILY },
+        { label: "Certyfikat SSL", state: "Odnowiony", days: [11] },
+        { label: "Domena", state: "Opłacona na kolejny rok", days: [19] },
+        { label: "Aktualizacje", state: "Sprawdzone na kopii", days: [6, 14, 23, 30] },
       ],
     },
     "wsparcie-techniczne": {
@@ -136,8 +160,17 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
   },
   en: {
     "strona-one-page": {
-      kind: "flow",
+      kind: "site",
       caption: "Example: one visitor, one page",
+      page: {
+        brand: "Gates & fences",
+        title: "A gate that opens by itself",
+        text: "Measured and fitted at your place.",
+        scope: ["Sliding gates", "Swing gates", "Fences"],
+        reviews: "Reviews",
+        call: "Call",
+        dial: "Calling…",
+      },
       steps: [
         { title: "Opens it on a phone", text: "Sees straight away what you do." },
         { title: "Scrolls down", text: "Services, photos and reviews in order." },
@@ -149,9 +182,9 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
       kind: "flow",
       caption: "Example: a single order",
       steps: [
-        { title: "The customer pays online", text: "The order lands in your panel." },
-        { title: "The invoice is emailed", text: "Issued as soon as they pay." },
-        { title: "The courier collects it", text: "All you do is pack." },
+        { sign: "pay", title: "The customer pays online", text: "The order lands in your panel." },
+        { sign: "mail", title: "The invoice is emailed", text: "Issued as soon as they pay." },
+        { sign: "box", title: "The courier collects it", text: "All you do is pack." },
       ],
     },
     "blog-i-platforma-tresci": {
@@ -166,15 +199,16 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
       kind: "flow",
       caption: "Example: an enquiry from the website",
       steps: [
-        { title: "A customer sends the form", text: "They ask for a free slot." },
-        { title: "The data goes to a sheet", text: "Nobody retypes it." },
-        { title: "The slot goes to the calendar", text: "The customer gets a confirmation." },
-        { title: "You get a message", text: "Everything is already done." },
+        { sign: "form", title: "A customer sends the form", text: "They ask for a free slot." },
+        { sign: "sheet", title: "The data goes to a sheet", text: "Nobody retypes it." },
+        { sign: "calendar", title: "The slot goes to the calendar", text: "The customer gets a confirmation." },
+        { sign: "message", title: "You get a message", text: "Everything is already done." },
       ],
     },
     "chatboty-ai": {
       kind: "chat",
-      caption: "Example: Saturday, 10:40 pm",
+      caption: "Example: a question after hours",
+      clock: { day: "Saturday", time: "22:40", note: "Office closed, the site replies" },
       lines: [
         { from: "client", text: "Hi, do you install gates as well?" },
         { from: "firm", text: "Yes, sliding and swing gates. How wide is the driveway?" },
@@ -204,6 +238,7 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
     "google-moja-firma": {
       kind: "search",
       caption: "Example: someone needs your service",
+      map: true,
       query: "plumber near me",
       name: "Your business",
       text: "Open now, on site or at your door",
@@ -230,10 +265,10 @@ export const DEMOS: Record<Locale, Record<string, Demo>> = {
       kind: "checks",
       caption: "Example: what I look after for you",
       rows: [
-        { label: "Backup", state: "Made last night" },
-        { label: "SSL certificate", state: "Renewed" },
-        { label: "Domain", state: "Paid for another year" },
-        { label: "Updates", state: "Tested on a copy" },
+        { label: "Backup", state: "Made last night", days: DAILY },
+        { label: "SSL certificate", state: "Renewed", days: [11] },
+        { label: "Domain", state: "Paid for another year", days: [19] },
+        { label: "Updates", state: "Tested on a copy", days: [6, 14, 23, 30] },
       ],
     },
     "wsparcie-techniczne": {

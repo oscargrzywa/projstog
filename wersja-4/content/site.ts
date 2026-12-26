@@ -54,6 +54,8 @@ export const SITE = {
 
   /** Wizytówka w Mapach Google (stały link po CID profilu). */
   mapsUrl: "https://www.google.com/maps?cid=4443834914241095971",
+  /** Ten sam CID, do mapy osadzonej na stronie kontaktu. */
+  mapsCid: "4443834914241095971",
 
   /**
    * Obszar obsługi — cała Polska (decyzja właściciela, 2026-10-09).

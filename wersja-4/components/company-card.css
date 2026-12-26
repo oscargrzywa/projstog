@@ -36,23 +36,6 @@
     #1c2d2c border-box;
 }
 
-/* Świetlówki ze sceny, widziane przez szkło. Trzymają się prawego górnego
-   rogu, z dala od tekstu. */
-.company-card__face::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    102deg,
-    transparent 71%,
-    var(--color-voltage) 71.1% 71.9%,
-    transparent 72% 85%,
-    #e9fff4 85.1% 85.7%,
-    transparent 85.8%
-  );
-  mask-image: linear-gradient(to bottom, #000 1rem, transparent 6rem);
-}
-
 .company-card__mark {
   position: relative;
   width: auto;
@@ -132,10 +115,6 @@
 
   .company-card__who {
     grid-column: 1 / -1;
-  }
-
-  .company-card__face::before {
-    mask-image: linear-gradient(to bottom, #000 8%, transparent 52%);
   }
 }
 

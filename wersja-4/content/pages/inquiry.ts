@@ -11,14 +11,18 @@ export type InquiryCopy = {
   /** Etykieta dostępności listy usług. */
   pitLabel: string;
   heading: string;
+  /**
+   * Usługi w dopełniaczu, bo zaznaczone dopisują się do nagłówka:
+   * „Potrzebuję strony firmowej i tekstów". Klucz to slug usługi.
+   */
+  needs: Record<string, string>;
   empty: string;
   fields: {
     name: { label: string; error: string };
     phone: { label: string; error: string };
     email: { label: string; error: string };
-    message: { label: string; placeholder: string };
+    message: { label: string; optional: string; placeholder: string };
   };
-  eitherHint: string;
   eitherError: string;
   consent: { before: string; linkText: string; after: string; error: string };
   submit: string;
@@ -31,17 +35,32 @@ export const INQUIRY: Record<Locale, InquiryCopy> = {
   pl: {
     pitLabel: "Usługi do wyboru",
     heading: "Potrzebuję",
+    needs: {
+      "strona-one-page": "strony one page",
+      "strona-firmowa": "strony firmowej",
+      "sklep-internetowy": "sklepu internetowego",
+      "blog-i-platforma-tresci": "bloga",
+      "automatyzacje-ai": "automatyzacji w firmie",
+      "chatboty-ai": "chatbota AI",
+      "systemy-crm": "systemu CRM",
+      "aplikacje-na-zamowienie": "aplikacji na zamówienie",
+      "google-moja-firma": "widoczności w Google",
+      "social-media": "prowadzenia social mediów",
+      copywriting: "tekstów",
+      "hosting-i-administracja": "hostingu",
+      "wsparcie-techniczne": "wsparcia technicznego",
+    },
     empty: "Zaznacz usługi albo od razu napisz, o co chodzi.",
     fields: {
       name: { label: "Imię", error: "Wpisz imię, co najmniej 2 znaki." },
       phone: { label: "Telefon", error: "Numer ma za mało cyfr." },
       email: { label: "E-mail", error: "Sprawdź adres: brakuje znaku @ albo domeny." },
       message: {
-        label: "Chcesz coś dodać? (opcjonalnie)",
-        placeholder: "Czym zajmuje się Twoja firma, adres obecnej strony…",
+        label: "Wiadomość",
+        optional: "opcjonalnie",
+        placeholder: "Branża, adres obecnej strony…",
       },
     },
-    eitherHint: "Wystarczy telefon albo e-mail.",
     eitherError: "Podaj telefon albo e-mail, żeby można było odpowiedzieć.",
     consent: {
       before: "Zgadzam się na przetwarzanie moich danych przez PROJSTOG Oscar Grzywa w celu odpowiedzi na to zapytanie (",
@@ -66,17 +85,32 @@ export const INQUIRY: Record<Locale, InquiryCopy> = {
   en: {
     pitLabel: "Services to choose from",
     heading: "I need",
+    needs: {
+      "strona-one-page": "a one-page website",
+      "strona-firmowa": "a company website",
+      "sklep-internetowy": "an online store",
+      "blog-i-platforma-tresci": "a blog",
+      "automatyzacje-ai": "business automation",
+      "chatboty-ai": "an AI chatbot",
+      "systemy-crm": "a CRM system",
+      "aplikacje-na-zamowienie": "a custom application",
+      "google-moja-firma": "visibility on Google",
+      "social-media": "social media management",
+      copywriting: "copywriting",
+      "hosting-i-administracja": "hosting",
+      "wsparcie-techniczne": "technical support",
+    },
     empty: "Tick the services or just write what you need.",
     fields: {
       name: { label: "Name", error: "Enter your name, at least 2 characters." },
       phone: { label: "Phone", error: "This number is too short." },
       email: { label: "Email", error: "Check the address: the @ or the domain is missing." },
       message: {
-        label: "Anything to add? (optional)",
-        placeholder: "What your company does, your current website…",
+        label: "Message",
+        optional: "optional",
+        placeholder: "Your industry, current website…",
       },
     },
-    eitherHint: "A phone number or an email is enough.",
     eitherError: "Enter a phone number or an email so you can get a reply.",
     consent: {
       before: "I agree to PROJSTOG Oscar Grzywa processing my data to answer this enquiry (",

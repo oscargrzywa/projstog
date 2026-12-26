@@ -12,6 +12,7 @@ import Link from "next/link";
 
 import { CookieSettings } from "./CookieConsent";
 import { Logo } from "./Logo";
+import { PhoneLink } from "./PhoneLink";
 import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
 import { listPosts, listServiceCategories } from "@/lib/cms";
@@ -34,8 +35,8 @@ export async function Footer({ locale }: { locale: Locale }) {
   return (
     <footer>
       <div className="wrap py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-10">
+          <div className="col-span-2 lg:col-span-1">
             <Logo className="h-7 w-auto" />
             <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-lichen">
               {tidy(t.footer.tagline)}
@@ -78,18 +79,13 @@ export async function Footer({ locale }: { locale: Locale }) {
             </ul>
           </nav>
 
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h2 className="text-sm font-medium text-bone">
               {t.footer.columnContact}
             </h2>
             <ul className="mt-3 text-sm text-lichen lg:mt-4 lg:space-y-2.5">
               <li>
-                <a
-                  href={`tel:${SITE.phoneRaw}`}
-                  className="inline-flex min-h-11 items-center transition-colors hover:text-bone lg:min-h-0"
-                >
-                  {SITE.phone}
-                </a>
+                <PhoneLink className="inline-flex min-h-11 items-center lg:min-h-0" />
               </li>
               <li>
                 <a

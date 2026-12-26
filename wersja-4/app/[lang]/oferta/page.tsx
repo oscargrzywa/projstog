@@ -5,8 +5,6 @@ import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { OfferList } from "@/components/OfferList";
 import { PageHero } from "@/components/PageHero";
-import { Profit } from "@/components/Profit";
-import { Section } from "@/components/Section";
 import { SITE } from "@/content/site";
 import { OFFER_PAGE } from "@/content/pages/offer";
 import { listServiceCategories, type ServiceCategory } from "@/lib/cms";
@@ -107,27 +105,10 @@ export default async function OfferPage({
         lead={<p>{page.lead}</p>}
       />
 
-      <Profit locale={lang} full />
-
-      <Section heading={page.categories.heading}>
+      <section className="wrap pt-10 pb-16 lg:pt-16 lg:pb-24">
+        <h2 className="sr-only">{page.categories.heading}</h2>
         <OfferList locale={lang} categories={categories} />
-      </Section>
-
-      {/* ------------------------------------------------------- przebieg */}
-      <Section heading={page.process.heading}>
-        <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
-          {page.process.steps.map((step, index) => (
-            <li key={step.name}>
-              <h3 className="text-xl">
-                {index + 1}. {step.name}
-              </h3>
-              <p className="mt-2 max-w-[34ch] text-sm leading-relaxed text-bone-70">
-                {step.description}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      </section>
 
       <CtaBand locale={lang} />
     </>
