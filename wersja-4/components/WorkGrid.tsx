@@ -81,7 +81,7 @@ export function WorkGrid({
             hidden={active !== "all" && item.kind !== active}
             style={{ "--tile": `work-${item.slug}` } as CSSProperties}
           >
-            <WorkTile item={item} sizes="(min-width: 40rem) 50vw, 92vw" priority={index === 0} />
+            <WorkTile item={item} sizes="(min-width: 40rem) 50vw, 92vw" priority={index === 0} heading="h2" />
           </li>
         ))}
       </ul>

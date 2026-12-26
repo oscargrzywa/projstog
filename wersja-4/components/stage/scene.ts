@@ -430,6 +430,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
 
   /** Start w krótkich krokach, każdy mieści się między klatkami. */
   const prepare = async () => {
+    await pause();
+    if (gone) return;
     await compiled(() => pmrem.fromScene(room, 0.015).dispose());
     if (gone) return;
     environment = pmrem.fromScene(room, 0.015);

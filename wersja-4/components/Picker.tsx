@@ -26,7 +26,16 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MESSAGE_MAX = 1500;
 const digitCount = (value: string) => (value.match(/\d/g) ?? []).length;
 
-export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGroup[] }) {
+export function Picker({
+  locale,
+  groups,
+  heading: Heading = "h3",
+}: {
+  locale: Locale;
+  groups: ServiceGroup[];
+  /** Na podstronie bez własnego nagłówka sekcji: "h2". */
+  heading?: "h2" | "h3";
+}) {
   const t = INQUIRY[locale];
   const uid = useId();
 
@@ -78,7 +87,9 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
 
   const all = groups.flatMap((group) => group.items.map((item) => ({ ...item, service: group.service })));
   const chosen = picked.flatMap((id) => all.find((item) => item.id === id) ?? []);
-  const needs = new Intl.ListFormat(locale).format(chosen.map((item) => t.needs[item.id] ?? item.label));
+  /* `Intl.ListFormat` wczytuje dane języka, na telefonie to ponad 50 ms. */
+  const needs =
+    chosen.length > 0 && new Intl.ListFormat(locale).format(chosen.map((item) => t.needs[item.id] ?? item.label));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -142,7 +153,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
           const isOpen = area === index;
           return (
             <div key={group.service} className="area" data-open={isOpen || undefined}>
-              <h3>
+              <Heading>
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -153,7 +164,7 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
                   {tidy(group.title)}
                   <span className="area__sign" aria-hidden="true" />
                 </button>
-              </h3>
+              </Heading>
               <div className="fold" data-open={(!isOpen && mine.length > 0) || undefined}>
                 <p className="area__picked">{mine.map((item) => item.label).join(", ")}</p>
               </div>
@@ -187,9 +198,9 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
       <div className="panel glass">
         {status === "sent" ? (
           <div role="status">
-            <h3 ref={sentHeading} tabIndex={-1} className="text-5xl outline-none">
+            <Heading ref={sentHeading} tabIndex={-1} className="text-5xl outline-none">
               {t.sent.heading}
-            </h3>
+            </Heading>
             <p className="mt-4 text-lg">
               {t.sent.body}
               <a href={`tel:${SITE.phoneRaw}`} className="link font-semibold whitespace-nowrap">
@@ -211,10 +222,10 @@ export function Picker({ locale, groups }: { locale: Locale; groups: ServiceGrou
         ) : (
           <form onSubmit={submit} noValidate>
             <div aria-live="polite" className="need" data-long={chosen.length > 3 || undefined}>
-              <h3>
+              <Heading>
                 {t.heading}
                 {needs ? <span> {tidy(needs)}.</span> : "…"}
-              </h3>
+              </Heading>
               {!needs && <p>{t.empty}</p>}
             </div>
 

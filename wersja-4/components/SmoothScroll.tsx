@@ -4,11 +4,12 @@
  * Płynne przewijanie kółkiem myszy (Lenis). Tempo nadal wyznacza użytkownik,
  * strona tylko wygładza skoki kółka. Telefon i touchpad w trybie dotyku mają
  * własny rozpęd, a przy ograniczonym ruchu przewija zwykła przeglądarka.
+ * Tam biblioteka w ogóle się nie wczytuje.
  */
 
 import "lenis/dist/lenis.css";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
@@ -24,9 +25,15 @@ export function SmoothScroll() {
 
   useEffect(() => {
     const wanted = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let gone = false;
     const sync = () => {
       if (wanted.matches) {
-        lenis ??= new Lenis({ autoRaf: true, autoToggle: true, allowNestedScroll: true, anchors: true, lerp: 0.12 });
+        import("lenis")
+          .then(({ default: Smooth }) => {
+            if (gone || !wanted.matches) return;
+            lenis ??= new Smooth({ autoRaf: true, autoToggle: true, allowNestedScroll: true, anchors: true, lerp: 0.12 });
+          })
+          .catch(() => {});
       } else {
         lenis?.destroy();
         lenis = null;
@@ -35,6 +42,7 @@ export function SmoothScroll() {
     sync();
     wanted.addEventListener("change", sync);
     return () => {
+      gone = true;
       wanted.removeEventListener("change", sync);
       lenis?.destroy();
       lenis = null;

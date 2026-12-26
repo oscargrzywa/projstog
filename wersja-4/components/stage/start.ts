@@ -2,25 +2,40 @@
  * Kiedy i gdzie wolno ruszyć grafice. Wspólne dla sceny 3D i tła na telefonie.
  */
 
-/** Bez karty graficznej WebGL liczy procesor i zacina całą stronę. */
-export const REAL_GPU: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
-
-/** Część przeglądarek nie zgłasza braku karty, ale podaje nazwę zastępcy. */
-export function isSoftware(gl: WebGLRenderingContext | WebGL2RenderingContext) {
+/**
+ * Bez karty graficznej WebGL liczy procesor i zacina całą stronę. Część
+ * przeglądarek tego nie zgłasza, ale podaje nazwę zastępcy.
+ */
+const CHECK = `(canvas) => {
+  const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return false;
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-  return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name);
-}
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|basic render|software/i.test(name);
+}`;
 
-let gpu: boolean | undefined;
+let answer: Promise<boolean> | undefined;
 
+/**
+ * Czy jest karta graficzna. Pyta w osobnym wątku, bo pierwszy WebGL w przeglądarce
+ * potrafi zatrzymać stronę na 0,3 s. Potem płótno na stronie powstaje od ręki.
+ */
 export function hasGpu() {
-  if (gpu === undefined) {
-    const gl = document.createElement("canvas").getContext("webgl2", REAL_GPU);
-    gpu = !!gl && !isSoftware(gl);
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  }
-  return gpu;
+  answer ??= new Promise<boolean>((resolve) => {
+    if (typeof OffscreenCanvas === "undefined") return resolve(true);
+    const code = `postMessage((${CHECK})(new OffscreenCanvas(1, 1)))`;
+    const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    const worker = new Worker(url);
+    const end = (gpu: boolean) => {
+      worker.terminate();
+      URL.revokeObjectURL(url);
+      resolve(gpu);
+    };
+    worker.onmessage = ({ data }) => end(data);
+    worker.onerror = () => end(false);
+  });
+  return answer;
 }
 
 export const pause = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));

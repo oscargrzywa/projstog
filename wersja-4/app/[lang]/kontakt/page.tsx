@@ -77,7 +77,7 @@ export default async function ContactPage({
           </a>
         </address>
 
-        <Picker locale={lang} groups={serviceGroups(categories)} />
+        <Picker locale={lang} groups={serviceGroups(categories)} heading="h2" />
       </section>
 
       <CompanyCard locale={lang} />

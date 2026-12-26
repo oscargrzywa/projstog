@@ -14,7 +14,7 @@ import { useEffect, useRef } from "react";
 import { PAGE_LIGHT } from "@/content/scene-colors";
 
 import { circuit, CIRCUIT_GLOW, CIRCUIT_VERTEX } from "./stage/circuit";
-import { isSoftware, pause, REAL_GPU, whenQuiet } from "./stage/start";
+import { hasGpu, pause, whenQuiet } from "./stage/start";
 import { lightOnScreen } from "./stage/tint";
 
 /* Te same wzory co w scenie. Tam barwy zamienia three.js, tu `screen()`. */
@@ -71,8 +71,9 @@ type Board = { paint: Paint; resize: () => void };
 
 /** Przygotowuje płótno. Bez WebGL oddaje null i zostaje samo tło z CSS. */
 async function painter(node: HTMLCanvasElement): Promise<Board | null> {
-  const gl = node.getContext("webgl", { ...REAL_GPU, alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl || isSoftware(gl)) return null;
+  if (!(await hasGpu())) return null;
+  const gl = node.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+  if (!gl) return null;
   const wall = build(gl, WALL_VERTEX, WALL_FRAGMENT);
   const traces = build(gl, CIRCUIT_VERTEX, TRACE_FRAGMENT);
   /* Karta buduje shadery obok strony, pytanie o wynik przed czasem by ją zatrzymało. */

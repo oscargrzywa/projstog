@@ -36,11 +36,13 @@ export function WorkTile({
   item,
   sizes = "(min-width: 40rem) 50vw, 92vw",
   priority = false,
+  heading: Heading = "h3",
 }: {
   item: WorkItem;
   sizes?: string;
   /** Duży kafel na górze listy — kandydat LCP. */
   priority?: boolean;
+  heading?: "h2" | "h3";
 }) {
   return (
     <Link href={item.href} className="work-tile group">
@@ -58,9 +60,9 @@ export function WorkTile({
           </span>
         </CaseImage>
       )}
-      <h3 className="mt-4 text-2xl">
+      <Heading className="mt-4 text-2xl leading-[1.1] tracking-[-0.025em]">
         <span className="line">{item.name}</span>
-      </h3>
+      </Heading>
       <p className="mt-1 text-lichen first-letter:uppercase">{item.industry}</p>
     </Link>
   );

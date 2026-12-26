@@ -91,6 +91,7 @@ export function Voices({ labels, children }: { labels: Labels; children: ReactNo
     };
 
     const measure = () => {
+      list.scrollLeft = 0;
       step = cards[1].offsetLeft - cards[0].offsetLeft;
       place();
     };
@@ -165,11 +166,10 @@ export function Voices({ labels, children }: { labels: Labels; children: ReactNo
 
     const sizes = new ResizeObserver(measure);
     const view = new IntersectionObserver(([entry]) => (seen = entry.isIntersecting), { threshold: 0.4 });
-    list.scrollLeft = 0;
     list.dataset.live = "";
+    /* Pierwszy pomiar robi obserwator, zanim karty się pokażą. */
     sizes.observe(list);
     view.observe(list);
-    measure();
     list.addEventListener("pointerdown", down);
     list.addEventListener("pointermove", drag);
     list.addEventListener("pointerup", drop);

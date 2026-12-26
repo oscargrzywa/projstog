@@ -49,11 +49,12 @@ export function NavScroll() {
     };
 
     // Odświeżenie w połowie strony — stan od razu właściwy, a przejścia
-    // (CSS: `.site-nav[data-ready]`) włączamy dopiero po wymuszonym
-    // przeliczeniu stylów — pasek nie animuje się do kapsuły przy ładowaniu.
+    // (CSS: `.site-nav[data-ready]`) włączamy dopiero, gdy ten stan jest już
+    // narysowany — pasek nie animuje się do kapsuły przy ładowaniu.
     update();
-    void header.offsetHeight;
-    header.dataset.ready = "";
+    let ready = requestAnimationFrame(() => {
+      ready = requestAnimationFrame(() => (header.dataset.ready = ""));
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("stage:change", onScroll);
 
@@ -61,6 +62,7 @@ export function NavScroll() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("stage:change", onScroll);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(ready);
     };
   }, []);
 

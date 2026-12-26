@@ -202,7 +202,7 @@
   margin-bottom: 1.5rem;
 }
 
-.need h3 {
+.need :is(h2, h3) {
   font-size: var(--text-5xl);
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -210,12 +210,12 @@
   text-wrap: pretty;
 }
 
-.need[data-long] h3 {
+.need[data-long] :is(h2, h3) {
   font-size: var(--text-3xl);
   line-height: 1.2;
 }
 
-.need h3 span {
+.need :is(h2, h3) span {
   color: var(--color-voltage);
 }
 

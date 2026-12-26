@@ -12,7 +12,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { hasGpu, whenQuiet } from "./stage/start";
+import { hasGpu, pause, whenQuiet } from "./stage/start";
 
 function canRun() {
   const data = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -20,8 +20,7 @@ function canRun() {
     matchMedia("(min-width: 64rem)").matches &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches &&
     (navigator.hardwareConcurrency ?? 4) >= 4 &&
-    !data?.saveData &&
-    hasGpu()
+    !data?.saveData
   );
 }
 
@@ -32,23 +31,26 @@ export function Stage() {
     const root = document.documentElement;
     let gone = false;
     let stop: (() => void) | null = null;
+    let started = false;
 
-    const start = () => {
-      if (stop || !canRun()) return;
-      import("./stage/scene")
-        .then(({ mountStage }) => {
-          if (gone || !canvas.current) return;
-          stop = mountStage(canvas.current, () => {
-            root.dataset.stage = "live";
-            dispatchEvent(new Event("stage:change"));
-          });
-        })
-        .catch(() => {});
+    const start = async () => {
+      if (started || !canRun()) return;
+      started = true;
+      if (!(await hasGpu()) || gone) return;
+      const { mountStage } = await import("./stage/scene");
+      await pause();
+      if (gone || !canvas.current) return;
+      stop = mountStage(canvas.current, () => {
+        root.dataset.stage = "live";
+        dispatchEvent(new Event("stage:change"));
+      });
     };
+    /* Bez sceny zostają obrazy. */
+    const begin = () => void start().catch(() => {});
     /* Okno zwężone poniżej progu wraca do układu bez sceny. */
     const wide = matchMedia("(min-width: 64rem)");
     const onWidth = () => {
-      if (wide.matches) return start();
+      if (wide.matches) return begin();
       delete root.dataset.stage;
       dispatchEvent(new Event("stage:change"));
     };
@@ -59,7 +61,7 @@ export function Stage() {
       } else onWidth();
     };
 
-    const cancel = whenQuiet(start);
+    const cancel = whenQuiet(begin);
     wide.addEventListener("change", onWide);
     return () => {
       gone = true;
