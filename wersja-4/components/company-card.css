@@ -1,0 +1,200 @@
+/* ==========================================================================
+   Dane do faktury — karta z czarnego szkła (components/CompanyCard.tsx)
+
+   Krawędzie świecą jak w nawiasach znaku: zieleń z lewej, biel z góry.
+   Grubość robią dwie warstwy cofnięte w głąb, więc sama znika, gdy karta
+   ustawia się prosto. Ruch to wyłącznie `transform`.
+   ========================================================================== */
+
+.company {
+  display: grid;
+  gap: 3rem 5rem;
+}
+
+@media (min-width: 64rem) {
+  .company {
+    grid-template-columns: 1fr minmax(0, 46rem);
+    align-items: center;
+  }
+}
+
+.company-card {
+  --edge: linear-gradient(
+    128deg,
+    var(--color-voltage) 0%,
+    #b9ffb5 9%,
+    var(--color-signal) 24%,
+    #12281f 46%,
+    #1c2d2c 62%,
+    #dff3ee 82%,
+    #48605c 100%
+  );
+
+  position: relative;
+  border-radius: 1.75rem;
+}
+
+.company-card__face {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.5rem, 2.6vw, 2.75rem);
+  border: 2px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(140deg, #0a1a14, var(--color-obsydian) 58%) padding-box,
+    var(--edge) border-box;
+}
+
+/* Świetlówki ze sceny, widziane przez szkło. Trzymają się prawego górnego
+   rogu, z dala od tekstu. */
+.company-card__face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    102deg,
+    transparent 71%,
+    var(--color-voltage) 71.1% 71.9%,
+    transparent 72% 85%,
+    #e9fff4 85.1% 85.7%,
+    transparent 85.8%
+  );
+  mask-image: linear-gradient(to bottom, #000 1rem, transparent 6rem);
+}
+
+.company-card__mark {
+  position: relative;
+  width: auto;
+  height: 2.75rem;
+}
+
+.company-card dl {
+  position: relative;
+  display: grid;
+  gap: 2rem 2.5rem;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.company-card__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.company-card__address {
+  margin-top: 0.75rem;
+  color: var(--color-lichen);
+  line-height: 1.5;
+}
+
+.company-card__number dt {
+  color: var(--color-lichen);
+  font-size: var(--text-sm);
+}
+
+.company-card__number dd {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.company-card__digits {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.company-card__digits > span + span {
+  margin-left: 0.28em;
+}
+
+.company-card__copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background-color: var(--color-bone-12);
+  color: var(--color-bone);
+  cursor: pointer;
+  transition:
+    background-color 300ms var(--ease-out-quart),
+    color 300ms var(--ease-out-quart);
+}
+
+.company-card__copy:has([data-copied]) {
+  background-color: var(--color-voltage);
+  color: var(--color-obsydian);
+}
+
+.company-card__copy svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (hover: hover) {
+  .company-card__copy:hover {
+    background-color: var(--color-voltage);
+    color: var(--color-obsydian);
+  }
+}
+
+@media (min-width: 40rem) {
+  .company-card dl {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+
+  .company-card__who {
+    grid-column: 1 / -1;
+  }
+
+  .company-card__face::before {
+    mask-image: linear-gradient(to bottom, #000 8%, transparent 52%);
+  }
+}
+
+/* --- Perspektywa ---------------------------------------------------------
+   Tylko z myszką i bez ograniczonego ruchu, w pozostałych przypadkach
+   karta stoi prosto. Najechanie łapie nieruchomy rodzic, żeby karta nie
+   uciekała spod kursora przy krawędzi. */
+@media (min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .company__stage {
+    perspective: 90rem;
+    /* Patrzymy z prawej i trochę z dołu, wtedy widać boki szkła. */
+    perspective-origin: 140% 110%;
+  }
+
+  .company-card {
+    transform: rotateX(4deg) rotateY(-13deg) rotateZ(1deg);
+    transform-style: preserve-3d;
+    transition: transform 900ms var(--ease-out-expo);
+  }
+
+  .company-card::before,
+  .company-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(200deg, #dff3ee, #31453f 26%, #0b1713 55%, var(--color-signal));
+    transform: translateZ(-0.6rem);
+    transition: transform 900ms var(--ease-out-expo);
+  }
+
+  .company-card::after {
+    transform: translateZ(-1.2rem);
+  }
+
+  .company__stage:is(:hover, :has(:focus-visible)) .company-card,
+  .company__stage:is(:hover, :has(:focus-visible)) .company-card::before,
+  .company__stage:is(:hover, :has(:focus-visible)) .company-card::after {
+    transform: none;
+  }
+}

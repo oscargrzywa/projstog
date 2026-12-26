@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CopyValue } from "@/components/CopyValue";
+import { CompanyCard } from "@/components/CompanyCard";
 import { JsonLd } from "@/components/JsonLd";
 import { Picker } from "@/components/Picker";
 import { serviceGroups } from "@/components/service-groups";
 import { listServiceCategories } from "@/lib/cms";
 import { PageHero } from "@/components/PageHero";
-import { CEIDG_URL, CONTACT_PAGE } from "@/content/pages/contact";
+import { CONTACT_PAGE } from "@/content/pages/contact";
 import { getDictionary } from "@/content/dictionary";
 import { SITE } from "@/content/site";
 import { breadcrumbSchema } from "@/lib/schema";
 import { isLocale, metadataAlternates, publicPath } from "@/lib/routes";
-import { tidy } from "@/lib/typography";
 
 export async function generateMetadata({
   params,
@@ -40,13 +39,6 @@ export default async function ContactPage({
 
   const copy = CONTACT_PAGE[lang];
   const t = getDictionary(lang);
-  const invoice = [
-    SITE.legalName,
-    SITE.address.street,
-    `${SITE.address.postalCode} ${SITE.address.city}`,
-    `NIP ${SITE.nip}`,
-    `REGON ${SITE.regon}`,
-  ].join("\n");
   const categories = await listServiceCategories(lang);
 
   return (
@@ -91,60 +83,7 @@ export default async function ContactPage({
         <Picker locale={lang} groups={serviceGroups(categories)} />
       </section>
 
-      {/* Dane rejestrowe — identyczne z CEIDG i JSON-LD (NAP). */}
-      <section className="wrap pt-16 pb-20 lg:pt-28 lg:pb-32">
-        <div className="invoice">
-          <div className="invoice__top">
-            <h2 className="text-3xl">{copy.companyHeading}</h2>
-            <CopyValue
-              value={invoice}
-              copyLabel={copy.copyAllLabel}
-              copiedLabel={copy.copiedLabel}
-              className="btn btn--ink"
-            />
-          </div>
-
-          <dl>
-            <div className="invoice__who">
-              <dt className="sr-only">{copy.companyLabels.name}</dt>
-              <dd className="invoice__name">{SITE.legalName}</dd>
-              <dt className="sr-only">{copy.companyLabels.address}</dt>
-              <dd className="invoice__address">
-                {tidy(SITE.address.street)}
-                <br />
-                {SITE.address.postalCode} {SITE.address.city}
-              </dd>
-            </div>
-            {[
-              { label: copy.companyLabels.nip, value: SITE.nip, groups: [3, 6, 8] },
-              { label: copy.companyLabels.regon, value: SITE.regon, groups: [3, 6] },
-            ].map((item) => (
-              <div key={item.label} className="invoice__number">
-                <dt>{item.label}</dt>
-                <dd className="tabular">
-                  {/* Odstępy są tylko w wyglądzie, zaznaczony numer kopiuje się bez spacji. */}
-                  {[0, ...item.groups].map((from, i) => (
-                    <span key={from}>{item.value.slice(from, item.groups[i])}</span>
-                  ))}
-                </dd>
-                <dd>
-                  <CopyValue
-                    value={item.value}
-                    label={item.label}
-                    copyLabel={copy.copyLabel}
-                    copiedLabel={copy.copiedLabel}
-                    className="invoice__copy hit"
-                  />
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <a href={CEIDG_URL} target="_blank" rel="noopener noreferrer" className="invoice__copy hit">
-            {copy.companyLink}
-          </a>
-        </div>
-      </section>
+      <CompanyCard locale={lang} />
     </>
   );
 }

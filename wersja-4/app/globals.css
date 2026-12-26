@@ -435,97 +435,11 @@ p {
   display: none;
 }
 
-/* Dane do faktury: arkusz, na którym numery są największe. */
-.invoice {
-  padding: clamp(1.5rem, 4.5vw, 4.5rem);
-  border-radius: 2.25rem;
-  background-color: var(--color-bone);
-  color: var(--color-obsydian);
-}
-
-.invoice__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
-}
-
-.invoice dl {
-  display: grid;
-  gap: 2.5rem 4rem;
-  margin-block: clamp(2.5rem, 6vw, 6rem) clamp(2.5rem, 4vw, 4rem);
-}
-
-.invoice__who {
-  display: grid;
-  align-items: end;
-  gap: 1rem 4rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 2px solid currentColor;
-}
-
-.invoice__name {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.6vw, 3.5rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-}
-
-.invoice__address {
-  font-size: 1.125rem;
-  line-height: 1.5;
-}
-
-.invoice__number {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.5rem 1rem;
-}
-
-.invoice__number dt {
-  font-weight: 600;
-}
-
-.invoice__number .tabular {
-  display: flex;
-  grid-row: 2;
-  grid-column: 1 / -1;
-  gap: 0.28em;
-  font-family: var(--font-display);
-  font-size: clamp(2.125rem, 4.9vw, 5rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1;
-}
-
-.invoice__copy {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.28em;
-  cursor: pointer;
-}
-
-.invoice__copy:hover {
-  text-decoration-thickness: 3px;
-}
-
-@media (min-width: 64rem) {
-  .invoice dl {
-    grid-template-columns: 1.12fr 1fr;
-  }
-
-  .invoice__who {
-    grid-template-columns: 1fr auto;
-    grid-column: 1 / -1;
-  }
-}
-
 /* „Kopiuj" podmienia się na „Skopiowano" bez zmiany szerokości przycisku. */
+/* Oba napisy są w HTML-u naraz, więc nie mogą wpadać do zaznaczenia. */
 .swap {
   display: grid;
+  user-select: none;
 }
 
 .swap > span {

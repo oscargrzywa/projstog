@@ -13,6 +13,7 @@ export function CopyValue({
   label,
   copyLabel,
   copiedLabel,
+  icon = false,
   className,
 }: {
   value: string;
@@ -20,6 +21,8 @@ export function CopyValue({
   label?: string;
   copyLabel: string;
   copiedLabel: string;
+  /** Sama ikona zamiast napisu, gdy przycisk stoi zaraz przy wartości. */
+  icon?: boolean;
   className: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -43,13 +46,29 @@ export function CopyValue({
     <>
       <button type="button" onClick={copy} aria-label={label ? `${copyLabel} ${label}` : undefined} className={className}>
         <span className="swap" data-copied={copied || undefined}>
-          <span>{copyLabel}</span>
-          <span aria-hidden="true">{copiedLabel}</span>
+          <span>{icon ? <Icon d="M5.5 5.5v-3h8v8h-3M2.5 5.5h8v8h-8z" /> : copyLabel}</span>
+          <span aria-hidden="true">{icon ? <Icon d="M3 8.5l3.5 3.5L13 4.5" /> : copiedLabel}</span>
         </span>
       </button>
       <span role="status" className="sr-only">
         {copied ? [label, copiedLabel].filter(Boolean).join(": ") : ""}
       </span>
     </>
+  );
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
   );
 }
