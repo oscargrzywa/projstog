@@ -21,6 +21,7 @@ import { SITE } from "@/content/site";
 import { listCaseStudies, listPosts, listServiceCategories } from "@/lib/cms";
 import { personSchema } from "@/lib/schema";
 import { isLocale, metadataAlternates, publicPath } from "@/lib/routes";
+import { tidy } from "@/lib/typography";
 
 export async function generateMetadata({
   params,
@@ -67,7 +68,7 @@ export default async function HomePage({
     <>
       <JsonLd data={personSchema(lang)} />
 
-      <Hero title={t.home.h1}>
+      <Hero title={tidy(t.home.h1)}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <a href="#zapytanie" className="btn fill">
             {t.home.services.build}
