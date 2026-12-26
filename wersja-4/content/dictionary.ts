@@ -32,7 +32,7 @@ const pl = {
   },
 
   home: {
-    h1: "Strony internetowe w cenie znanej z góry.",
+    h1: "Strony internetowe, które zarabiają.",
     orCall: "Wolisz rozmowę? Zadzwoń",
 
     services: { heading: "Oferta", all: "Cała oferta", build: "Złóż zapytanie", open: "Zobacz realizację" },
@@ -98,7 +98,7 @@ const en: Dictionary = {
   },
 
   home: {
-    h1: "Websites at a price agreed upfront.",
+    h1: "Websites that earn their keep.",
     orCall: "Prefer to talk? Call",
 
     services: { heading: "Services", all: "All services", build: "Build your enquiry", open: "See the project" },
