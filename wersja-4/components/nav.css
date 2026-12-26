@@ -114,6 +114,24 @@ body:has(> main [data-nav-overlay]) .site-nav-spacer {
   opacity: 1;
 }
 
+/* --- Stan „poza kadrem" ------------------------------------------------
+   Przelot przez szklany znak na głównej: pasek wyjeżdża nad ekran, a kapsułą
+   staje się dopiero tam. Sam `translate`, bez opacity — przezroczysty rodzic
+   wyłącza rozmycie tła kapsuły. Fokus z klawiatury przywraca pasek. */
+.site-nav[data-ready] {
+  transition: translate 600ms var(--ease-out-expo);
+}
+
+.site-nav[data-hidden="true"]:not([data-menu-open="true"], :has(:focus-visible)) {
+  translate: 0 -8rem;
+
+  & .site-nav__bar,
+  & .site-nav__bar::before,
+  & .site-nav__logo-svg {
+    transition-delay: 400ms;
+  }
+}
+
 /* --- Logo ---------------------------------------------------------------- */
 
 .site-nav__brand {

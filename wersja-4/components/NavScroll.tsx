@@ -1,7 +1,10 @@
 "use client";
 
 /**
- * Stan przewinięcia nagłówka — ustawia `data-scrolled` na <header>.
+ * Stan przewinięcia nagłówka — ustawia na <header> dwa atrybuty:
+ * - `data-scrolled` — pasek zamienia się w kapsułę,
+ * - `data-hidden` — kamera leci przez szklany znak (sekcja `[data-dive]`
+ *   ze sceną 3D), więc pasek schodzi z kadru i wraca przy realizacjach.
  *
  * Renderuje tylko pusty, ukryty znacznik, z którego sięga do najbliższego
  * <header>. Cała reszta nawigacji zostaje Server Componentem, a wygląd
@@ -15,6 +18,16 @@ import { useEffect, useRef } from "react";
 // Po tylu pikselach pasek zamienia się w kapsułę.
 const THRESHOLD = 32;
 
+// Koniec przelotu — w tym samym miejscu scena gasi znak (stage/scene.ts).
+const DIVE_END = 0.97;
+
+function isDiving() {
+  if (document.documentElement.dataset.stage !== "live") return false;
+  const box = document.querySelector("[data-dive]")?.getBoundingClientRect();
+  if (!box) return false;
+  return -box.top / Math.max(1, box.height - innerHeight) < DIVE_END;
+}
+
 export function NavScroll() {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -23,14 +36,12 @@ export function NavScroll() {
     if (!header) return;
 
     let frame = 0;
-    let last: boolean | null = null;
 
     const update = () => {
       frame = 0;
       const scrolled = window.scrollY > THRESHOLD;
-      if (scrolled === last) return;
-      last = scrolled;
       header.dataset.scrolled = String(scrolled);
+      header.dataset.hidden = String(scrolled && isDiving());
     };
 
     const onScroll = () => {
@@ -44,9 +55,11 @@ export function NavScroll() {
     void header.offsetHeight;
     header.dataset.ready = "";
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("stage:change", onScroll);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("stage:change", onScroll);
       cancelAnimationFrame(frame);
     };
   }, []);

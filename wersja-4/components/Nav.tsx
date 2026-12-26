@@ -3,7 +3,7 @@
  *
  * Wszystkie linki są w HTML-u od razu, bez czekania na hydratację.
  * Wyspy klienckie są małe i robią po jednej rzeczy:
- * - NavScroll — `data-scrolled` na <header> (pasek → kapsuła),
+ * - NavScroll — `data-scrolled` (pasek → kapsuła) i `data-hidden` (przelot),
  * - NavLink — oznaczenie aktywnej podstrony,
  * - MobileMenu — stan otwarcia nakładki mobilnej,
  * - LanguageSwitcher — link do drugiej wersji językowej.
@@ -45,7 +45,7 @@ export async function Nav({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <header className="site-nav" data-scrolled="false" data-menu-open="false">
+      <header className="site-nav" data-scrolled="false" data-hidden="false" data-menu-open="false">
         <NavScroll />
 
         <div className="site-nav__bar">
