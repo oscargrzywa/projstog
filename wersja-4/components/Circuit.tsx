@@ -5,7 +5,8 @@
  * i te same ścieżki co w `stage/scene.ts`. Sam WebGL, bez three.js.
  *
  * Kolor nie zależy od WebGL: `--light` ustawia zwykłe tło tego płótna, więc
- * widać go od pierwszej klatki i tam, gdzie WebGL nie działa.
+ * widać go od pierwszej klatki i tam, gdzie WebGL nie działa. Ścieżki dochodzą
+ * po wczytaniu strony i tylko tam, gdzie rysuje je karta graficzna.
  */
 
 import { useEffect, useRef } from "react";
@@ -13,6 +14,7 @@ import { useEffect, useRef } from "react";
 import { PAGE_LIGHT } from "@/content/scene-colors";
 
 import { circuit, CIRCUIT_GLOW, CIRCUIT_VERTEX } from "./stage/circuit";
+import { isSoftware, pause, REAL_GPU, whenQuiet } from "./stage/start";
 import { lightOnScreen } from "./stage/tint";
 
 /* Te same wzory co w scenie. Tam barwy zamienia three.js, tu `screen()`. */
@@ -54,24 +56,30 @@ function build(gl: WebGLRenderingContext, vertex: string, fragment: string) {
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);
-    if (!shader) return null;
+    if (!shader) continue;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+  return program;
 }
 
 type Paint = (tint: number[], clock: number, shift: number) => void;
 
+type Board = { paint: Paint; resize: () => void };
+
 /** Przygotowuje płótno. Bez WebGL oddaje null i zostaje samo tło z CSS. */
-function painter(node: HTMLCanvasElement): { paint: Paint; resize: () => void } | null {
-  const gl = node.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return null;
+async function painter(node: HTMLCanvasElement): Promise<Board | null> {
+  const gl = node.getContext("webgl", { ...REAL_GPU, alpha: false, antialias: false, powerPreference: "low-power" });
+  if (!gl || isSoftware(gl)) return null;
   const wall = build(gl, WALL_VERTEX, WALL_FRAGMENT);
   const traces = build(gl, CIRCUIT_VERTEX, TRACE_FRAGMENT);
-  if (!wall || !traces) return null;
+  /* Karta buduje shadery obok strony, pytanie o wynik przed czasem by ją zatrzymało. */
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const done = (program: WebGLProgram) => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
+  while (!done(wall) || !done(traces)) await pause(16);
+  if (![wall, traces].every((program) => gl.getProgramParameter(program, gl.LINK_STATUS))) return null;
 
   const { data, stride, period } = circuit(Math.max(screen.width, innerWidth), Math.max(screen.height, innerHeight) + 900);
   const fill = gl.createBuffer();
@@ -84,6 +92,8 @@ function painter(node: HTMLCanvasElement): { paint: Paint; resize: () => void } 
   const wallAt = gl.getAttribLocation(wall, "aAt");
   const traceAt = ["aSpot", "aFlow"].map((name) => gl.getAttribLocation(traces, name));
   [wallAt, ...traceAt].forEach((at) => gl.enableVertexAttribArray(at));
+  const aim = () => traceAt.forEach((at, i) => gl.vertexAttribPointer(at, 4, gl.FLOAT, false, stride * 4, i * 16));
+  aim();
   const spot = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
   const wallTint = spot(wall, "uTint");
   const wallSize = spot(wall, "uSize");
@@ -114,7 +124,7 @@ function painter(node: HTMLCanvasElement): { paint: Paint; resize: () => void } 
       gl.enable(gl.BLEND);
       gl.useProgram(traces);
       gl.bindBuffer(gl.ARRAY_BUFFER, board);
-      traceAt.forEach((at, i) => gl.vertexAttribPointer(at, 4, gl.FLOAT, false, stride * 4, i * 16));
+      aim();
       gl.uniform3f(tintSpot, tint[0], tint[1], tint[2]);
       gl.uniform2f(size, node.clientWidth, node.clientHeight);
       gl.uniform1f(clockSpot, clock);
@@ -133,12 +143,14 @@ export function Circuit() {
     const scene = matchMedia("(min-width: 64rem) and (prefers-reduced-motion: no-preference)");
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     /* Płótno powstaje dopiero, gdy jest potrzebne: także po zwężeniu okna. */
-    let board: ReturnType<typeof painter> | undefined;
+    let board: Board | null | undefined;
+    let gone = false;
     let name: string = PAGE_LIGHT.green;
     let tint = linear(name);
     let goal = tint;
     let frame = 0;
     let timer = 0;
+    let quiet = false;
 
     const still = () => {
       tint = goal;
@@ -161,9 +173,16 @@ export function Circuit() {
       cancelAnimationFrame(frame);
       clearInterval(timer);
       if (document.hidden || scene.matches) return;
-      if (board === undefined) board = painter(node);
-      board?.resize();
       look();
+      if (quiet && board === undefined) {
+        board = null;
+        void painter(node).then((made) => {
+          if (gone || !made) return;
+          board = made;
+          run();
+        });
+      }
+      board?.resize();
       timer = window.setInterval(look, 150);
       if (!board) return;
       if (calm.matches) still();
@@ -187,7 +206,13 @@ export function Circuit() {
     scene.addEventListener("change", run);
     calm.addEventListener("change", run);
     run();
+    const cancel = whenQuiet(() => {
+      quiet = true;
+      run();
+    });
     return () => {
+      gone = true;
+      cancel();
       cancelAnimationFrame(frame);
       clearInterval(timer);
       sizes.disconnect();

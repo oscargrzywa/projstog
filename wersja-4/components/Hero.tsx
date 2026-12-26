@@ -47,6 +47,7 @@ export function Hero({ title, children }: { title: string; children: ReactNode }
           height={1100}
           sizes="100vw"
           loading="eager"
+          fetchPriority="high"
           className="hero__poster"
         />
         <div data-mark="still" aria-hidden="true" className="mark-slot hero__slot" />

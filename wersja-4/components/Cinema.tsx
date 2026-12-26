@@ -162,7 +162,7 @@ export function Cinema({
                       alt={item.cover.alt}
                       width={item.cover.width}
                       height={item.cover.height}
-                      sizes="92vw"
+                      sizes="(min-width: 57rem) 52rem, 92vw"
                       className="shot__image"
                     />
                   </CaseImage>

@@ -20,6 +20,7 @@ import {
   CylinderGeometry,
   DoubleSide,
   Group,
+  ImageBitmapLoader,
   InterleavedBuffer,
   InterleavedBufferAttribute,
   LineSegments,
@@ -37,11 +38,11 @@ import {
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
-  type Texture,
-  TextureLoader,
+  Texture,
   Vector2,
   Vector3,
   WebGLRenderer,
+  type WebGLRenderTarget,
   WireframeGeometry,
 } from "three";
 import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModifier.js";
@@ -51,6 +52,7 @@ import { clamp, reel, smooth } from "@/lib/reel";
 import { circuit, CIRCUIT_GLOW, CIRCUIT_VERTEX } from "./circuit";
 import { mountLenses } from "./lens";
 import { at, bubbleShape, extrude, strokeShape } from "./mark";
+import { pause } from "./start";
 import { tintOnScreen } from "./tint";
 
 const FOV = 26;
@@ -102,13 +104,14 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.transmissionResolutionScale = 0.5;
+  /* Sprawdzanie błędów shaderów czeka na kartę, więc tylko przy pracy nad stroną. */
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 1, 6000);
   const pmrem = new PMREMGenerator(renderer);
   const { room, dispose: disposeRoom } = studio();
-  const environment = pmrem.fromScene(room, 0.015);
-  scene.environment = environment.texture;
+  let environment: WebGLRenderTarget | null = null;
 
   /* --- Ściana ze światłem ------------------------------------------------- */
   const wall = {
@@ -290,14 +293,13 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
         gl_FragColor = vec4(uColor, (rim * 0.8 + trail) * uWire);
       }`,
   });
-  let cage: Group | null = new Group();
-  const tessellate = new TessellateModifier(16, 4);
-  for (const geometry of solids) {
-    const dense = tessellate.modify(geometry.clone());
+  let cage: Group | null = null;
+  const addCage = (geometry: BufferGeometry) => {
+    const dense = new TessellateModifier(16, 4).modify(geometry.clone());
+    if (!cage) tilt.add((cage = new Group()));
     cage.add(new LineSegments(new WireframeGeometry(dense), cageMaterial));
     dense.dispose();
-  }
-  tilt.add(cage);
+  };
   const dropCage = () => {
     cage?.children.forEach((line) => (line as LineSegments).geometry.dispose());
     if (cage) tilt.remove(cage);
@@ -305,7 +307,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   };
 
   /* --- Ekrany realizacji -------------------------------------------------- */
-  const loader = new TextureLoader();
+  /* Zdjęcia rozpakowuje przeglądarka w tle, od razu w układzie karty. */
+  const loader = new ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
   const textures = new Map<string, Texture>();
   const screenGeometry = new PlaneGeometry(PANEL.w, PANEL.h, 40, 1);
   /* Lekki łuk, jak ekran kinowy. */
@@ -365,7 +368,11 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       const mirror = new Mesh(screenGeometry, panelMaterial(uniforms, true));
       reelGroup.add(screen, mirror);
       if (!textures.has(src)) {
-        loader.load(src, (texture) => {
+        loader.load(src, (image) => {
+          if (gone) return;
+          const texture = new Texture(image);
+          texture.flipY = false;
+          texture.needsUpdate = true;
           texture.colorSpace = SRGBColorSpace;
           texture.anisotropy = 8;
           textures.set(src, texture);
@@ -384,8 +391,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   });
 
   /**
-   * Zanim scena się pokaże, rysuje raz wszystko, co ma. Sterownik kompiluje
-   * wtedy shadery, a nie dopiero w trakcie przewijania.
+   * Zanim scena się pokaże, rysuje raz wszystko, co ma, żeby nic nie powstawało
+   * dopiero w trakcie przewijania.
    */
   const warm = () => {
     const changed: { object: Object3D; visible: boolean; culled: boolean }[] = [];
@@ -402,6 +409,43 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       object.frustumCulled = culled;
     });
     scene.remove(...spares);
+  };
+
+  /**
+   * Klatka na sucho: zamiast rysować, zleca karcie shadery i czeka, aż będą
+   * gotowe. Karta liczy je obok strony, więc treść dalej przewija się i klika.
+   */
+  const compiled = async (draw: () => void) => {
+    const { render } = renderer;
+    renderer.render = (what, eye) => void renderer.compile(what, eye);
+    try {
+      draw();
+    } finally {
+      renderer.render = render;
+    }
+    /* `isReady` jest w three.js, brakuje go tylko w typach. */
+    const programs = () => (renderer.info.programs ?? []) as unknown as { isReady(): boolean }[];
+    while (!gone && !programs().every((program) => program.isReady())) await pause(16);
+  };
+
+  /** Start w krótkich krokach, każdy mieści się między klatkami. */
+  const prepare = async () => {
+    await compiled(() => pmrem.fromScene(room, 0.015).dispose());
+    if (gone) return;
+    environment = pmrem.fromScene(room, 0.015);
+    scene.environment = environment.texture;
+    for (const geometry of solids) {
+      await pause();
+      if (gone) return;
+      addCage(geometry);
+    }
+    await pause();
+    if (!gone) await compiled(warm);
+    if (gone) return;
+    warm();
+    await pause();
+    prepared = true;
+    if (!gone) run();
   };
 
   /* --- Lot klikniętego ekranu na podstronę --------------------------------- */
@@ -492,6 +536,8 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   let scanAt = 0;
   let picks = -1;
   let ready = false;
+  let prepared = false;
+  let gone = false;
   const full = ratio;
   let pace = 16;
   let before = 0;
@@ -665,7 +711,6 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
       wall.uGlow.value += (glow - wall.uGlow.value) * drift;
     }
 
-    if (!ready) warm();
     lenses.draw(width, height, ratio, wall.uCursor.value, wall.uGrain, flight ? [mark, reelGroup, flight.mesh] : [mark, reelGroup]);
     renderer.render(scene, camera);
     if (!ready) {
@@ -685,7 +730,7 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   }
   const run = () => {
     cancelAnimationFrame(frame);
-    if (document.hidden) return;
+    if (document.hidden || !prepared) return;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   };
@@ -705,9 +750,10 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
   addEventListener("stage:open", onOpen);
   document.addEventListener("visibilitychange", run);
   resize();
-  run();
+  void prepare();
 
   return () => {
+    gone = true;
     cancelAnimationFrame(frame);
     sizes.disconnect();
     removeEventListener("pointermove", onPointer);
@@ -728,7 +774,7 @@ export function mountStage(canvas: HTMLCanvasElement, onReady: () => void) {
     [glass, metal, cageMaterial, ...tubeMaterials, wallMesh.material, boardMesh.material].forEach((m) => m.dispose());
     [tubeGeometry, screenGeometry, wallMesh.geometry, boardGeometry].forEach((g) => g.dispose());
     disposeRoom();
-    environment.dispose();
+    environment?.dispose();
     pmrem.dispose();
     renderer.dispose();
   };

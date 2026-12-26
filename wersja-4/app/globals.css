@@ -624,3 +624,13 @@ p {
     }
   }
 }
+
+/* Telefon układa dalsze sekcje dopiero, gdy się do nich zbliżasz, więc strona
+   szybciej reaguje na początku. Treść i tak jest w HTML. */
+@media (max-width: 63.99rem) {
+  main > section:nth-of-type(n + 3),
+  body > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 60rem;
+  }
+}

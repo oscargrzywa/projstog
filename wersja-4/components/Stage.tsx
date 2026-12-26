@@ -5,11 +5,14 @@
  * przy przechodzeniu między podstronami.
  *
  * Włącza się tylko na urządzeniu, które ją udźwignie. Telefon, oszczędzanie
- * danych, ograniczony ruch i brak WebGL dostają te same treści z obrazami.
+ * danych, ograniczony ruch i brak karty graficznej dostają te same treści
+ * z obrazami. Startuje po wczytaniu strony, żeby nie opóźniać treści.
  * `data-stage="live"` na <html> przełącza układ w CSS.
  */
 
 import { useEffect, useRef } from "react";
+
+import { hasGpu, whenQuiet } from "./stage/start";
 
 function canRun() {
   const data = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -17,7 +20,8 @@ function canRun() {
     matchMedia("(min-width: 64rem)").matches &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches &&
     (navigator.hardwareConcurrency ?? 4) >= 4 &&
-    !data?.saveData
+    !data?.saveData &&
+    hasGpu()
   );
 }
 
@@ -55,10 +59,11 @@ export function Stage() {
       } else onWidth();
     };
 
-    start();
+    const cancel = whenQuiet(start);
     wide.addEventListener("change", onWide);
     return () => {
       gone = true;
+      cancel();
       wide.removeEventListener("change", onWide);
       delete root.dataset.stage;
       stop?.();
